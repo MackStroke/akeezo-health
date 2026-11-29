@@ -808,7 +808,7 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                     <img
                       alt="Doctor Consultation Model"
                       draggable={false}
-                      className="absolute bottom-0 right-0 max-h-full object-contain filter drop-shadow-xl"
+                      className="absolute bottom-0 right-0 max-h-full object-contain"
                       src="/uploads/treatments/free-banner-model-v2.png"
                       onError={(e) => {
                         e.currentTarget.src = "https://curemeabroad.com/v2/free-banner-model-v2.png";
