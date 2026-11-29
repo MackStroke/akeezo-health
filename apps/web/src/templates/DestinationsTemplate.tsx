@@ -16,6 +16,7 @@ import {
 import { SiteHeader } from "../components/SiteHeader.js";
 import { SiteFooter } from "../components/SiteFooter.js";
 import { DiscardConfirmDialog } from "../components/DiscardConfirmDialog.js";
+import { ShowcaseCard } from "../components/ShowcaseCard.js";
 import {
   ALL_DESTINATIONS,
   DESTINATION_REGIONS,
@@ -336,33 +337,14 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
     const isSaved = savedWishlist.includes(dest.slug);
 
     return (
-      <div
-        key={dest.id}
-        className="group flex h-full w-full flex-col rounded-3xl md:m-1 relative cursor-pointer"
-      >
-        {/* Top-Right Heart Wishlist Button (positioned outside anchor to avoid nested interactive elements) */}
-        <div className="absolute z-20 rounded-2xl rounded-r-none rounded-tr-3xl w-12 h-12 bg-white/40 backdrop-blur-xs right-0 top-0 flex items-center justify-center">
-          <button
-            type="button"
-            onClick={(e) => toggleWishlist(dest.slug, e)}
-            aria-label={`Save ${dest.name} to wishlist`}
-            className="bg-white relative z-20 rounded-full w-8 h-8 flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-all cursor-pointer"
-          >
-            <Heart
-              className={`w-4 h-4 transition-colors duration-200 ${
-                isSaved ? "fill-red-500 text-red-500" : "text-black hover:text-red-500"
-              }`}
-            />
-          </button>
-        </div>
-
-        <a
-          href={`/destinations/${dest.slug}`}
-          aria-label={`Learn More about ${dest.name}`}
-          className="flex flex-1 flex-col w-full h-full"
-        >
-          {/* Top Image Container */}
-          <div className="relative z-10 rounded-3xl h-[260px] bg-zinc-200 overflow-hidden shadow-xs">
+      <div key={dest.id} className="md:m-1 h-full w-full">
+        <ShowcaseCard
+          title={dest.name}
+          subtitle={dest.cityHighlights || dest.tagline}
+          image={dest.image || "/images/destination-placeholder.svg"}
+          fallbackImage="/images/destination-placeholder.svg"
+          imageHeightClass="h-[260px]"
+          imageElement={
             <img
               draggable={false}
               alt={dest.name}
@@ -378,29 +360,36 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
                 target.src = "/images/destination-placeholder.svg";
               }}
             />
-
-            {/* Top-Left Top Rated Pill */}
-            <span className="absolute top-3 left-3 bg-black/85 backdrop-blur-xs text-white text-xs font-semibold px-3 py-1 rounded-full shadow-xs">
+          }
+          href={`/destinations/${dest.slug}`}
+          ariaLabel={`Learn More about ${dest.name}`}
+          actionLabel="Learn More"
+          topRightNotch={
+            <button
+              type="button"
+              onClick={(e) => toggleWishlist(dest.slug, e)}
+              aria-label={`Save ${dest.name} to wishlist`}
+              className="bg-white relative z-20 rounded-full w-8 h-8 flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-all cursor-pointer"
+            >
+              <Heart
+                className={`w-4 h-4 transition-colors duration-200 ${
+                  isSaved ? "fill-red-500 text-red-500" : "text-black hover:text-red-500"
+                }`}
+              />
+            </button>
+          }
+          topLeftOverlay={
+            <span className="bg-ink/85 backdrop-blur-xs text-white text-xs font-semibold px-3 py-1 rounded-full shadow-xs">
               {dest.type === "city" ? "India Hub" : "Top Rated"}
             </span>
-          </div>
-
-          {/* Bottom Overlapping White Card Body */}
-          <div className="relative z-0 -mt-6 flex flex-1 flex-col bg-white shadow-md rounded-b-3xl md:px-4 px-3 pt-8 pb-4 border border-gray-100">
-            <div className="flex items-start justify-between gap-2">
-              <h3 className="text-xl font-semibold text-gray-900 group-hover:text-action transition-colors">
-                {dest.name}
-              </h3>
-              <span className="text-xs font-bold text-action bg-surface-teal px-2 py-0.5 rounded-full whitespace-nowrap">
-                Save ~{dest.savingsPercentage}%
-              </span>
-            </div>
-
-            <p className="mt-1 text-xs text-gray-500 line-clamp-1">
-              {dest.cityHighlights || dest.tagline}
-            </p>
-
-            <div className="mt-3 flex items-center gap-3 text-[11px] text-gray-400">
+          }
+          titleBadge={
+            <span className="text-xs font-bold text-action bg-surface-teal px-2 py-0.5 rounded-full whitespace-nowrap">
+              Save ~{dest.savingsPercentage}%
+            </span>
+          }
+          meta={
+            <div className="flex items-center gap-3 text-[11px] text-ink-muted">
               <span className="flex items-center gap-1">
                 <Building2 className="w-3.5 h-3.5 text-action" />
                 {dest.hospitalCount}+ Hospitals
@@ -410,16 +399,8 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
                 {dest.visaProcessingDays.split(" ")[0]} {dest.visaProcessingDays.split(" ")[1] || "Visa"}
               </span>
             </div>
-
-            {/* Action Link */}
-            <div className="mt-auto pt-4 border-t border-gray-100">
-              <span className="group/btn inline-flex items-center gap-1 whitespace-nowrap transition-all duration-150 text-[12px] md:text-xs font-medium text-black group-hover:text-action">
-                <span>Learn More</span>
-                <ChevronRight className="w-3.5 h-3.5 fill-current transition-transform duration-150 group-hover:translate-x-0.5" />
-              </span>
-            </div>
-          </div>
-        </a>
+          }
+        />
       </div>
     );
   };

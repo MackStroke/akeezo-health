@@ -23,6 +23,7 @@ import { SiteFooter } from "../components/SiteFooter.js";
 import { DoctorBookingModal } from "../components/DoctorBookingModal.js";
 import { DoctorStickyBottomBar } from "../components/DoctorStickyBottomBar.js";
 import { StickySectionSubnav, scrollToSectionWithHeaderOffset } from "../components/StickySectionSubnav.js";
+import { ShowcaseCard } from "../components/ShowcaseCard.js";
 import { ALL_DOCTORS, getDoctorDetail } from "../data/doctorsData.js";
 
 export interface DoctorDetailTemplateProps {
@@ -702,24 +703,21 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {similarDoctors.map((doc) => (
-                    <a
+                    <ShowcaseCard
                       key={doc.id}
+                      title={doc.name}
+                      subtitle={doc.hospital}
+                      image={doc.image}
+                      imageHeightClass="h-[180px]"
+                      imagePositionClass="object-top"
                       href={`/doctors/${doc.slug}`}
-                      className="group bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs hover:shadow-md transition block text-center"
-                    >
-                      <div className="w-20 h-20 rounded-full overflow-hidden mx-auto border-2 border-slate-100 group-hover:border-brand-teal transition mb-3">
-                        <img src={doc.image} alt={doc.name} className="w-full h-full object-cover" />
-                      </div>
-                      <div className="font-bold text-xs text-slate-900 truncate group-hover:text-action transition">
-                        {doc.name}
-                      </div>
-                      <div className="text-[11px] text-slate-500 truncate mt-0.5">{doc.hospital}</div>
-                      <div className="text-[10px] font-bold text-amber-500 flex items-center justify-center gap-1 mt-1">
-                        <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                        <span>{doc.rating}</span>
-                        <span className="text-slate-400">({doc.experience})</span>
-                      </div>
-                    </a>
+                      actionLabel="View Profile"
+                      titleBadge={
+                        <span className="text-[11px] font-bold text-action bg-surface-teal px-2 py-0.5 rounded-full whitespace-nowrap">
+                          {doc.experience}
+                        </span>
+                      }
+                    />
                   ))}
                 </div>
               </section>

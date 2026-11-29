@@ -252,11 +252,13 @@ describe("Medical Tourism Destinations Directory & Detail Pages Suite", () => {
     const destSectionCode = destMatch[0];
 
     assert.ok(
-      destSectionCode.includes('src={dest.image || "/images/destination-placeholder.svg"}'),
+      destSectionCode.includes('image={dest.image || "/images/destination-placeholder.svg"}') ||
+        destSectionCode.includes('src={dest.image || "/images/destination-placeholder.svg"}'),
       "Destination card img must use /images/destination-placeholder.svg when dest.image is not set"
     );
     assert.ok(
-      destSectionCode.includes('target.src = "/images/destination-placeholder.svg"'),
+      destSectionCode.includes('fallbackImage="/images/destination-placeholder.svg"') ||
+        destSectionCode.includes('target.src = "/images/destination-placeholder.svg"'),
       "Destination card onError must fallback to /images/destination-placeholder.svg"
     );
     assert.ok(

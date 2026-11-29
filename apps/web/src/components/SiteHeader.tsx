@@ -101,6 +101,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   }, [_activePath]);
 
   const isNavActive = (path: string) => {
+    if (path === "/") return currentPath === "/" || currentPath === "";
     if (path === "/destinations" || path === "/#destinations") return currentPath.startsWith("/destinations") || currentPath.includes("destinations");
     if (path === "/community" || path === "/#opinion") return currentPath.startsWith("/community") || currentPath.includes("opinion");
     if (path === "/blog") return currentPath === "/blog" || currentPath === "/blogs" || currentPath.startsWith("/blog/") || currentPath.startsWith("/blogs/");
@@ -466,6 +467,19 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
             <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5">
               <a
                 className={`whitespace-nowrap text-[0.95em] transition-colors py-0.5 ${
+                  isNavActive("/")
+                    ? "font-semibold text-action hover:text-action-hover"
+                    : "font-medium text-ink hover:text-action"
+                }`}
+                style={{
+                  color: isNavActive("/") ? "var(--nav-active, var(--action, #007A6C))" : undefined
+                }}
+                href="/"
+              >
+                Home
+              </a>
+              <a
+                className={`whitespace-nowrap text-[0.95em] transition-colors py-0.5 ${
                   isNavActive("/doctors")
                     ? "font-semibold text-action hover:text-action-hover"
                     : "font-medium text-ink hover:text-action"
@@ -612,6 +626,16 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
 
               {/* Mobile Nav Links - Privacy Policy strictly excluded */}
               <nav className="mt-6 flex flex-col gap-3.5 text-sm font-semibold text-ink">
+                <a
+                  href="/"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={`flex items-center justify-between py-2 hover:text-action ${
+                    isNavActive("/") ? "text-action font-bold" : ""
+                  }`}
+                >
+                  <span>Home</span>
+                  <ChevronRight className="size-4 text-ink-muted" />
+                </a>
                 <button
                   type="button"
                   onClick={() => {

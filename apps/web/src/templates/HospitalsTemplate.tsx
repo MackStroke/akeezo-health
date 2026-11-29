@@ -17,6 +17,7 @@ import { SiteHeader } from "../components/SiteHeader.js";
 import { SiteFooter } from "../components/SiteFooter.js";
 import { DiscardConfirmDialog } from "../components/DiscardConfirmDialog.js";
 import { scrollToSectionWithHeaderOffset } from "../components/StickySectionSubnav.js";
+import { ShowcaseCard } from "../components/ShowcaseCard.js";
 import { AKEEZO_PLACEHOLDER_IMAGE, handleImageError } from "../lib/imageFallback.js";
 import {
   type HospitalItem,
@@ -176,9 +177,16 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
     scrollToSectionWithHeaderOffset(tabId, 20);
   };
 
+  const getTopSliderStep = (slider: HTMLDivElement): number => {
+    const firstCard = slider.firstElementChild as HTMLElement | null;
+    if (!firstCard) return 320 + 24;
+    const gap = window.innerWidth >= 768 ? 24 : 16;
+    return firstCard.offsetWidth + gap;
+  };
+
   const scrollToHospital = (index: number) => {
     if (!topSliderRef.current) return;
-    const cardWidth = 360 + 24;
+    const cardWidth = getTopSliderStep(topSliderRef.current);
     topSliderRef.current.scrollTo({ left: index * cardWidth, behavior: "smooth" });
     setTopHospitalIndex(index);
   };
@@ -198,7 +206,7 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
     if (!slider) return;
     const handleScroll = () => {
       const scrollLeft = slider.scrollLeft;
-      const cardWidth = 360 + 24;
+      const cardWidth = getTopSliderStep(slider);
       const newIndex = Math.round(scrollLeft / cardWidth);
       setTopHospitalIndex(Math.min(TOP_HOSPITALS.length - 1, Math.max(0, newIndex)));
     };
@@ -569,55 +577,48 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                   {TOP_HOSPITALS.map((h, idx) => (
                     <div
                       key={h.id}
-                      className="relative cursor-pointer flex-shrink-0 w-[300px] sm:w-[360px] md:w-[420px] lg:w-[480px] bg-white rounded-2xl overflow-hidden border border-gray-200/80 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col group"
+                      className="flex-shrink-0 w-[260px] sm:w-[280px] md:w-[300px] lg:w-[320px]"
                     >
-                      {/* Image & Rank Badge */}
-                      <div className="relative h-56 md:h-64 w-full overflow-hidden bg-gray-100">
-                        <img
-                          src={h.image || AKEEZO_PLACEHOLDER_IMAGE}
-                          alt={h.name}
-                          loading="lazy"
-                          className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                          onError={(e) => handleImageError(e, h.fallbackImage)}
-                        />
-                        <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5">
-                          <span className="text-2xl font-black text-white [text-shadow:2px_2px_6px_rgba(0,0,0,0.6)]">
-                            #{h.rank || idx + 1}
-                          </span>
-                          <span className="text-[11px] font-semibold bg-white/95 text-gray-800 px-2 py-0.5 rounded-md shadow-xs backdrop-blur-xs">
-                            {h.rankBadge || `Top Ranked in ${h.country}`}
-                          </span>
-                        </div>
-                        <div className="absolute bottom-3 left-3 z-10 flex items-center gap-1.5 text-xs text-white bg-black/60 px-2.5 py-1 rounded-full backdrop-blur-xs">
-                          <MapPin className="w-3.5 h-3.5 text-brand-orange" />
-                          <span>
-                            {h.city}, {h.country}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Card Content */}
-                      <div className="p-4 md:p-5 flex-1 flex flex-col justify-between">
-                        <div>
-                          <div className="flex flex-wrap gap-1.5 mb-2">
+                      <ShowcaseCard
+                        title={h.name}
+                        subtitle={h.summary}
+                        image={h.image || AKEEZO_PLACEHOLDER_IMAGE}
+                        fallbackImage={AKEEZO_PLACEHOLDER_IMAGE}
+                        onImageError={(e) => handleImageError(e, h.fallbackImage)}
+                        imageHeightClass="h-44 md:h-48"
+                        href={h.href}
+                        actionLabel="Learn More"
+                        topLeftOverlay={
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xl font-black text-white [text-shadow:2px_2px_6px_rgba(0,0,0,0.6)]">
+                              #{h.rank || idx + 1}
+                            </span>
+                            <span className="text-[11px] font-semibold bg-white/95 text-ink px-2 py-0.5 rounded-full shadow-xs backdrop-blur-xs">
+                              {h.rankBadge || `Top Ranked in ${h.country}`}
+                            </span>
+                          </div>
+                        }
+                        bottomLeftOverlay={
+                          <div className="flex items-center gap-1 text-[11px] font-medium text-white bg-ink/80 px-2.5 py-0.5 rounded-full backdrop-blur-xs">
+                            <MapPin className="w-3 h-3 text-brand-orange" />
+                            <span>
+                              {h.city}, {h.country}
+                            </span>
+                          </div>
+                        }
+                        meta={
+                          <div className="flex flex-wrap gap-1.5">
                             {h.accreditations.map((acc: string) => (
                               <span
                                 key={acc}
-                                className="text-[10px] font-bold uppercase tracking-wider bg-orange-50 text-brand-orange border border-orange-200/50 px-2 py-0.5 rounded-sm"
+                                className="text-[10px] font-bold uppercase tracking-wider bg-surface-teal text-action border border-border-teal px-2 py-0.5 rounded-full"
                               >
                                 {acc}
                               </span>
                             ))}
                           </div>
-                          <h3 className="text-lg md:text-xl font-bold text-gray-900 group-hover:text-brand-orange transition-colors line-clamp-1">
-                            {h.name}
-                          </h3>
-                          <p className="text-xs md:text-sm text-gray-600 mt-2 line-clamp-3 leading-relaxed">
-                            {h.summary}
-                          </p>
-                        </div>
-
-                        <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
+                        }
+                        footerLeft={
                           <button
                             type="button"
                             onClick={(e) => {
@@ -625,20 +626,13 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                               e.stopPropagation();
                               handleOpenModal(h.name);
                             }}
-                            className="relative z-20 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-orange hover:text-brand-orange-hover cursor-pointer"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-orange hover:text-brand-orange-hover cursor-pointer"
                           >
                             <span>Free Quote</span>
                             <ArrowRight className="w-3.5 h-3.5" />
                           </button>
-                          <a
-                            href={h.href}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-gray-700 hover:text-black transition-colors after:absolute after:inset-0 after:z-[15]"
-                          >
-                            <span>Learn More</span>
-                            <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
-                          </a>
-                        </div>
-                      </div>
+                        }
+                      />
                     </div>
                   ))}
                 </div>
@@ -733,39 +727,24 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 {RECENTLY_VIEWED_HOSPITALS.map((h) => (
-                  <div
+                  <ShowcaseCard
                     key={h.id}
-                    className="relative flex items-stretch gap-3 rounded-2xl border border-border bg-white p-3 shadow-xs hover:shadow-md transition-shadow cursor-pointer group"
-                  >
-                    <div className="relative w-24 h-24 shrink-0 overflow-hidden rounded-xl bg-gray-100">
-                      <img
-                        src={h.image || AKEEZO_PLACEHOLDER_IMAGE}
-                        alt={h.name}
-                        loading="lazy"
-                        className="object-cover h-full w-full group-hover:scale-105 transition-transform duration-300"
-                        onError={(e) => handleImageError(e, h.fallbackImage)}
-                      />
-                    </div>
-                    <div className="flex min-w-0 flex-1 flex-col justify-center pr-2">
-                      <span className="text-[10px] font-semibold text-brand-orange uppercase">
+                    title={h.name}
+                    subtitle={h.summary}
+                    image={h.image || AKEEZO_PLACEHOLDER_IMAGE}
+                    fallbackImage={AKEEZO_PLACEHOLDER_IMAGE}
+                    onImageError={(e) => handleImageError(e, h.fallbackImage)}
+                    imageHeightClass="h-44"
+                    href={h.href}
+                    actionLabel="Learn More"
+                    topLeftOverlay={
+                      <span className="bg-ink/85 backdrop-blur-xs text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full shadow-xs">
                         {h.city}, {h.country}
                       </span>
-                      <h3 className="truncate text-sm font-semibold text-zinc-900 mt-0.5 group-hover:text-brand-orange transition-colors">
-                        {h.name}
-                      </h3>
-                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-gray-500">
-                        {h.summary}
-                      </p>
-                      <a
-                        href={h.href}
-                        className="mt-2 text-[11px] font-semibold text-gray-700 hover:text-black inline-flex items-center gap-1 after:absolute after:inset-0 after:z-10"
-                      >
-                        Learn More <ChevronRight className="w-3 h-3 text-gray-400" />
-                      </a>
-                    </div>
-                  </div>
+                    }
+                  />
                 ))}
               </div>
             </section>
@@ -811,86 +790,64 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                   {filteredHospitals.map((h) => {
                     const isLiked = !!wishlist[h.id];
                     return (
-                      <div
+                      <ShowcaseCard
                         key={h.id}
-                        className="relative cursor-pointer bg-white rounded-2xl shadow-xs hover:shadow-xl border border-gray-200/90 transition-all duration-300 flex flex-col overflow-hidden group/hospital-card"
-                      >
-                        {/* Hospital Cover Image */}
-                        <div className="relative h-48 w-full overflow-hidden bg-gray-100">
-                          <img
-                            src={h.image || AKEEZO_PLACEHOLDER_IMAGE}
-                            alt={h.name}
-                            loading="lazy"
-                            className="object-cover h-full w-full group-hover/hospital-card:scale-105 transition-transform duration-500"
-                            onError={(e) => handleImageError(e, h.fallbackImage)}
-                          />
-                          {/* Wishlist Heart Button */}
-                          <div className="absolute right-2 top-2 z-20">
-                            <button
-                              type="button"
-                              onClick={(e) => toggleWishlist(h.id, e)}
-                              aria-label={`Save ${h.name} to wishlist`}
-                              className="bg-white/90 hover:bg-white p-2 rounded-full shadow-md backdrop-blur-xs transition hover:scale-110 cursor-pointer"
-                            >
-                              <Heart
-                                className={`w-4 h-4 transition-colors ${
-                                  isLiked ? "fill-red-500 text-red-500" : "text-gray-700 hover:text-red-500"
-                                }`}
-                              />
-                            </button>
-                          </div>
-
-                          {/* Country badge */}
-                          <div className="absolute left-2.5 bottom-2.5 z-10 flex items-center gap-1 text-[11px] font-medium bg-black/60 text-white px-2.5 py-0.5 rounded-full backdrop-blur-xs">
+                        title={h.name}
+                        subtitle={h.summary}
+                        image={h.image || AKEEZO_PLACEHOLDER_IMAGE}
+                        fallbackImage={AKEEZO_PLACEHOLDER_IMAGE}
+                        onImageError={(e) => handleImageError(e, h.fallbackImage)}
+                        imageHeightClass="h-48"
+                        href={h.href}
+                        actionLabel="View Profile"
+                        topRightNotch={
+                          <button
+                            type="button"
+                            onClick={(e) => toggleWishlist(h.id, e)}
+                            aria-label={`Save ${h.name} to wishlist`}
+                            className="bg-white relative z-20 rounded-full w-8 h-8 flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-all cursor-pointer"
+                          >
+                            <Heart
+                              className={`w-4 h-4 transition-colors duration-200 ${
+                                isLiked ? "fill-red-500 text-red-500" : "text-ink hover:text-red-500"
+                              }`}
+                            />
+                          </button>
+                        }
+                        topLeftOverlay={
+                          <span className="inline-flex items-center gap-1 bg-ink/85 backdrop-blur-xs text-white text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-xs">
                             <MapPin className="w-3 h-3 text-brand-orange" />
                             <span>
                               {h.city}, {h.country}
                             </span>
+                          </span>
+                        }
+                        meta={
+                          <div className="flex flex-wrap gap-1">
+                            {h.accreditations.map((acc) => (
+                              <span
+                                key={acc}
+                                className="text-[10px] font-bold uppercase tracking-wider bg-surface-teal text-action border border-border-teal px-2 py-0.5 rounded-full"
+                              >
+                                {acc}
+                              </span>
+                            ))}
                           </div>
-                        </div>
-
-                        {/* Card Content */}
-                        <div className="p-4 flex-1 flex flex-col justify-between">
-                          <div>
-                            <div className="flex flex-wrap gap-1 mb-2">
-                              {h.accreditations.map((acc) => (
-                                <span
-                                  key={acc}
-                                  className="text-[9px] font-bold uppercase tracking-wider bg-orange-50 text-brand-orange border border-orange-200/50 px-1.5 py-0.5 rounded-xs"
-                                >
-                                  {acc}
-                                </span>
-                              ))}
-                            </div>
-                            <h3 className="text-base font-bold text-gray-900 group-hover/hospital-card:text-brand-orange transition-colors line-clamp-1">
-                              {h.name}
-                            </h3>
-                            <p className="text-xs text-gray-500 mt-2 line-clamp-2 leading-relaxed">
-                              {h.summary}
-                            </p>
-                          </div>
-
-                          <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                handleOpenModal(h.name);
-                              }}
-                              className="relative z-20 text-xs font-semibold text-brand-orange hover:text-brand-orange-hover cursor-pointer"
-                            >
-                              Get Quote
-                            </button>
-                            <a
-                              href={h.href}
-                              className="text-xs font-semibold text-gray-700 hover:text-black inline-flex items-center gap-1 after:absolute after:inset-0 after:z-[15]"
-                            >
-                              View Profile <ChevronRight className="w-3 h-3 text-gray-400" />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
+                        }
+                        footerLeft={
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              handleOpenModal(h.name);
+                            }}
+                            className="text-xs font-semibold text-brand-orange hover:text-brand-orange-hover cursor-pointer"
+                          >
+                            Get Quote
+                          </button>
+                        }
+                      />
                     );
                   })}
                 </div>

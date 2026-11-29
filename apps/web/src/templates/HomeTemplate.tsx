@@ -26,6 +26,7 @@ import {
 } from "../components/navigationData.js";
 import { SiteHeader } from "../components/SiteHeader.js";
 import { SiteFooter } from "../components/SiteFooter.js";
+import { ShowcaseCard } from "../components/ShowcaseCard.js";
 
 export { COUNTRIES, LANGUAGES, SPECIALTIES, DIRECTORY_TABS, formatEstimate };
 export type { CountryOption };
@@ -711,44 +712,53 @@ export const HomeTemplate: React.FC<HomeTemplateProps> = ({ data }) => {
                   { country: "Thailand", cityHighlights: "Bangkok, Phuket", savingsPercentage: 65, hospitalCount: 28, image: "/uploads/destinations/thailand.jpg", tagline: "Legendary patient hospitality" },
                   { country: "UAE", cityHighlights: "Dubai, Abu Dhabi", savingsPercentage: 45, hospitalCount: 18, image: "/uploads/destinations/uae.jpg", tagline: "Luxury healthcare facilities" },
                 ]
-            ).map((dest: any, idx: number) => (
-              <div
-                key={dest.country || idx}
-                className="group relative cursor-pointer overflow-hidden rounded-[20px] border border-border bg-white shadow-xs hover:shadow-md transition-all duration-300 flex flex-col"
-              >
-                <div className="h-44 w-full overflow-hidden bg-surface-muted relative">
-                  <img
-                    alt={dest.country}
-                    src={dest.image || "/images/destination-placeholder.svg"}
-                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    onError={(e) => {
-                      const target = e.currentTarget as HTMLImageElement;
-                      target.onerror = null;
-                      target.src = "/images/destination-placeholder.svg";
-                    }}
-                  />
-                  <div className="absolute top-3 right-3 bg-action text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-xs">
-                    Save {dest.savingsPercentage || 70}%
-                  </div>
-                </div>
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h3 className="text-lg font-bold text-ink group-hover:text-action transition-colors">{dest.country}</h3>
-                    <p className="text-xs text-ink-muted mt-1">{dest.cityHighlights || "Major healthcare hubs"}</p>
-                    <p className="text-xs text-ink-muted/80 mt-2 line-clamp-2">{dest.tagline || "Accredited surgical centers and specialists."}</p>
-                  </div>
-                  <div className="mt-4 pt-3 border-t border-border flex items-center justify-between text-xs">
-                    <span className="font-semibold text-action">{dest.hospitalCount || 25}+ Partner Hospitals</span>
-                    <a
-                      href={dest.slug ? `/destinations/${dest.slug}` : `/destinations/${(dest.country || "").toLowerCase().trim().replace(/\s+/g, "-")}`}
-                      className="font-bold text-brand-orange hover:underline after:absolute after:inset-0 after:z-10"
-                    >
-                      Explore &rarr;
-                    </a>
-                  </div>
-                </div>
-              </div>
-            ))}
+            ).map((dest: any, idx: number) => {
+              const destHref = dest.slug
+                ? `/destinations/${dest.slug}`
+                : `/destinations/${(dest.country || "").toLowerCase().trim().replace(/\s+/g, "-")}`;
+              return (
+                <ShowcaseCard
+                  key={dest.country || idx}
+                  title={dest.country}
+                  subtitle={dest.tagline || "Accredited surgical centers and specialists."}
+                  image={dest.image || "/images/destination-placeholder.svg"}
+                  fallbackImage="/images/destination-placeholder.svg"
+                  imageHeightClass="h-[220px]"
+                  imageElement={
+                    <img
+                      draggable={false}
+                      alt={dest.country}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                      src={dest.image || "/images/destination-placeholder.svg"}
+                      onError={(e) => {
+                        const target = e.currentTarget as HTMLImageElement;
+                        target.onerror = null;
+                        target.src = "/images/destination-placeholder.svg";
+                      }}
+                    />
+                  }
+                  href={destHref}
+                  actionLabel="Explore"
+                  topLeftOverlay={
+                    <span className="bg-ink/85 backdrop-blur-xs text-white text-xs font-semibold px-3 py-1 rounded-full shadow-xs">
+                      Top Rated
+                    </span>
+                  }
+                  titleBadge={
+                    <span className="text-xs font-bold text-action bg-surface-teal px-2 py-0.5 rounded-full whitespace-nowrap">
+                      Save ~{dest.savingsPercentage || 70}%
+                    </span>
+                  }
+                  meta={
+                    <div className="space-y-1 text-[11px] text-ink-muted">
+                      <p className="line-clamp-1">{dest.cityHighlights || "Major healthcare hubs"}</p>
+                      <p className="font-semibold text-action">{dest.hospitalCount || 25}+ Partner Hospitals</p>
+                    </div>
+                  }
+                />
+              );
+            })}
           </div>
         </div>
       </section>

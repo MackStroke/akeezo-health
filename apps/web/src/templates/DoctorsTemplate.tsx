@@ -10,7 +10,6 @@ import {
   Shield,
   CheckCircle2,
   X,
-  Clock,
   Stethoscope,
   MapPin,
   Sparkles
@@ -19,6 +18,7 @@ import { SiteHeader } from "../components/SiteHeader.js";
 import { SiteFooter } from "../components/SiteFooter.js";
 import { DiscardConfirmDialog } from "../components/DiscardConfirmDialog.js";
 import { scrollToSectionWithHeaderOffset } from "../components/StickySectionSubnav.js";
+import { ShowcaseCard } from "../components/ShowcaseCard.js";
 import { AKEEZO_PLACEHOLDER_IMAGE, handleImageError } from "../lib/imageFallback.js";
 import {
   ALL_DOCTORS,
@@ -675,66 +675,52 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
               className="flex gap-4 md:gap-5 overflow-x-auto scrollbar-hide pb-4 -mx-4 px-4 md:-mx-0 md:px-0 scroll-smooth"
             >
               {TOP_DOCTORS.map((doc) => (
-                <div
-                  key={doc.id}
-                  className="w-[260px] md:w-[280px] shrink-0 group flex flex-col bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden relative cursor-pointer"
-                >
-                  {/* Akeezo Theme Top Doctor Badge Overlay */}
-                  <div className="absolute z-10 right-3.5 top-3.5 drop-shadow-md">
-                    <DoctorTopBadge specialty={doc.specialty} />
-                  </div>
-
-                  {/* Wishlist Button */}
-                  <button
-                    onClick={(e) => toggleWishlist(doc.id, e)}
-                    className="absolute z-20 left-3.5 top-3.5 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm border border-gray-200 flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-white transition-colors cursor-pointer shadow-xs"
-                    aria-label="Add to wishlist"
-                  >
-                    <Heart
-                      className={`w-4 h-4 ${
-                        wishlist[doc.id] ? "fill-red-500 text-red-500" : "text-gray-500"
-                      }`}
-                    />
-                  </button>
-
-                  {/* Doctor Profile Image */}
-                  <div className="relative h-[210px] w-full bg-gradient-to-t from-gray-100 to-gray-50 overflow-hidden flex items-end justify-center">
-                    <img
-                      alt={doc.name}
-                      src={doc.image || AKEEZO_PLACEHOLDER_IMAGE}
-                      draggable={false}
-                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500 ease-out"
-                      onError={(e) => handleImageError(e, doc.imageFallback)}
-                    />
-                  </div>
-
-                  {/* Doctor Card Content */}
-                  <div className="p-4 flex-1 flex flex-col justify-between bg-white">
-                    <div>
-                      <h3 className="font-bold text-sm md:text-base text-gray-900 line-clamp-1 group-hover:text-brand-orange transition-colors">
-                        {doc.name}
-                      </h3>
-                      <p className="text-[11px] text-gray-500 font-medium line-clamp-1 mt-0.5">
-                        {doc.hospital}
-                      </p>
-
-                      <div className="mt-3 space-y-1.5 text-xs text-gray-600">
+                <div key={doc.id} className="w-[260px] md:w-[280px] shrink-0">
+                  <ShowcaseCard
+                    title={doc.name}
+                    subtitle={doc.hospital}
+                    image={doc.image || AKEEZO_PLACEHOLDER_IMAGE}
+                    fallbackImage={AKEEZO_PLACEHOLDER_IMAGE}
+                    onImageError={(e) => handleImageError(e, doc.imageFallback)}
+                    imageHeightClass="h-[210px]"
+                    imagePositionClass="object-top"
+                    href={doc.href}
+                    actionLabel="View Profile"
+                    topLeftOverlay={<DoctorTopBadge specialty={doc.specialty} compact />}
+                    topRightNotch={
+                      <button
+                        type="button"
+                        onClick={(e) => toggleWishlist(doc.id, e)}
+                        aria-label="Add to wishlist"
+                        className="bg-white relative z-20 rounded-full w-8 h-8 flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-all cursor-pointer"
+                      >
+                        <Heart
+                          className={`w-4 h-4 transition-colors duration-200 ${
+                            wishlist[doc.id] ? "fill-red-500 text-red-500" : "text-ink hover:text-red-500"
+                          }`}
+                        />
+                      </button>
+                    }
+                    titleBadge={
+                      <span className="text-[11px] font-bold text-action bg-surface-teal px-2 py-0.5 rounded-full whitespace-nowrap">
+                        {doc.experience}
+                      </span>
+                    }
+                    meta={
+                      <div className="space-y-1 text-[11px] text-ink-muted">
                         <div className="flex items-center gap-1.5">
                           <Stethoscope className="w-3.5 h-3.5 text-brand-orange shrink-0" />
                           <span className="truncate">{doc.specialty}</span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                          <span>Experience: {doc.experience}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                          <span className="truncate">{doc.city}, {doc.country}</span>
+                          <MapPin className="w-3.5 h-3.5 text-action shrink-0" />
+                          <span className="truncate">
+                            {doc.city}, {doc.country}
+                          </span>
                         </div>
                       </div>
-                    </div>
-
-                    <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
+                    }
+                    footerLeft={
                       <button
                         type="button"
                         onClick={(e) => {
@@ -742,20 +728,13 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                           e.stopPropagation();
                           handleOpenModal(doc);
                         }}
-                        className="relative z-20 text-xs font-semibold text-brand-orange hover:text-brand-orange-hover flex items-center gap-1 transition-colors cursor-pointer"
+                        className="text-xs font-semibold text-brand-orange hover:text-brand-orange-hover flex items-center gap-1 transition-colors cursor-pointer"
                       >
                         <span>Consult</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
-                      <a
-                        href={doc.href}
-                        className="text-xs font-medium text-gray-500 hover:text-black flex items-center gap-1 transition-colors after:absolute after:inset-0 after:z-[15]"
-                      >
-                        <span>View Profile</span>
-                        <ChevronRight className="w-3.5 h-3.5" />
-                      </a>
-                    </div>
-                  </div>
+                    }
+                  />
                 </div>
               ))}
             </div>
@@ -863,45 +842,26 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {RECENTLY_VIEWED_DOCTORS.map((doc) => (
-                <div
+                <ShowcaseCard
                   key={`recent-${doc.id}`}
-                  className="relative cursor-pointer group bg-white rounded-2xl border border-gray-200 p-4 shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
-                >
-                  <div className="flex gap-3">
-                    <img
-                      alt={doc.name}
-                      src={doc.image || AKEEZO_PLACEHOLDER_IMAGE}
-                      className="w-16 h-16 rounded-xl object-cover bg-gray-50 border border-gray-100 shrink-0"
-                      onError={(e) => handleImageError(e, doc.imageFallback)}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <h4 className="font-bold text-sm text-gray-900 truncate">
-                        {doc.name}
-                      </h4>
-                      <p className="text-xs text-brand-orange font-medium truncate mt-0.5">
-                        {doc.specialty}
-                      </p>
-                      <p className="text-[11px] text-gray-500 truncate mt-0.5">
-                        {doc.hospital}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
-                    <span className="text-[11px] text-gray-500 font-medium">
+                  title={doc.name}
+                  subtitle={doc.hospital}
+                  image={doc.image || AKEEZO_PLACEHOLDER_IMAGE}
+                  fallbackImage={AKEEZO_PLACEHOLDER_IMAGE}
+                  onImageError={(e) => handleImageError(e, doc.imageFallback)}
+                  imageHeightClass="h-[190px]"
+                  imagePositionClass="object-top"
+                  href={doc.href}
+                  actionLabel="View Profile"
+                  topLeftOverlay={<DoctorTopBadge specialty={doc.specialty} compact />}
+                  titleBadge={
+                    <span className="text-[11px] font-bold text-action bg-surface-teal px-2 py-0.5 rounded-full whitespace-nowrap">
                       {doc.experience}
                     </span>
-                    <a
-                      href={doc.href}
-                      className="text-xs font-semibold text-brand-orange hover:text-brand-orange-hover flex items-center gap-1 after:absolute after:inset-0 after:z-10"
-                    >
-                      <span>View Profile</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </a>
-                  </div>
-                </div>
+                  }
+                />
               ))}
             </div>
           </section>
@@ -948,71 +908,55 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
                 {filteredDoctors.map((doc) => (
-                  <div
+                  <ShowcaseCard
                     key={doc.id}
-                    className="group bg-white rounded-2xl border border-gray-200 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between overflow-hidden relative cursor-pointer"
-                  >
-                    {/* Akeezo Theme Top Doctor Badge */}
-                    <div className="absolute z-10 right-3 top-3 drop-shadow-md">
-                      <DoctorTopBadge specialty={doc.specialty} compact />
-                    </div>
-
-                    {/* Wishlist Button */}
-                    <button
-                      onClick={(e) => toggleWishlist(doc.id, e)}
-                      className="absolute z-20 left-3 top-3 w-7 h-7 rounded-full bg-white/90 backdrop-blur-sm border border-gray-200 flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-white transition-colors cursor-pointer shadow-xs"
-                      aria-label="Add to wishlist"
-                    >
-                      <Heart
-                        className={`w-3.5 h-3.5 ${
-                          wishlist[doc.id] ? "fill-red-500 text-red-500" : "text-gray-500"
-                        }`}
-                      />
-                    </button>
-
-                    {/* Photo with subtle gradient */}
-                    <div className="relative h-[190px] w-full bg-gradient-to-t from-gray-100 to-gray-50 flex items-end justify-center overflow-hidden">
-                      <img
-                        alt={doc.name}
-                        src={doc.image || AKEEZO_PLACEHOLDER_IMAGE}
-                        draggable={false}
-                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500 ease-out"
-                        onError={(e) => handleImageError(e, doc.imageFallback)}
-                      />
-                    </div>
-
-                    {/* Details */}
-                    <div className="p-4 flex-1 flex flex-col justify-between">
-                      <div>
-                        <h3 className="font-bold text-sm text-gray-900 group-hover:text-brand-orange transition-colors truncate">
-                          {doc.name}
-                        </h3>
-                        <p className="text-[11px] text-gray-500 truncate mt-0.5 font-medium">
-                          {doc.hospital}
-                        </p>
-
-                        <div className="mt-2.5 space-y-1 text-xs text-gray-600">
-                          <div className="flex items-center gap-1.5">
-                            <Stethoscope className="w-3.5 h-3.5 text-brand-orange shrink-0" />
-                            <span className="truncate">{doc.specialty}</span>
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <Clock className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                            <span>{doc.experience}</span>
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <MapPin className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                            <span className="truncate">{doc.city}, {doc.country}</span>
-                          </div>
+                    title={doc.name}
+                    subtitle={doc.hospital}
+                    image={doc.image || AKEEZO_PLACEHOLDER_IMAGE}
+                    fallbackImage={AKEEZO_PLACEHOLDER_IMAGE}
+                    onImageError={(e) => handleImageError(e, doc.imageFallback)}
+                    imageHeightClass="h-[195px]"
+                    imagePositionClass="object-top"
+                    href={doc.href}
+                    actionLabel="Profile"
+                    topLeftOverlay={<DoctorTopBadge specialty={doc.specialty} compact />}
+                    topRightNotch={
+                      <button
+                        type="button"
+                        onClick={(e) => toggleWishlist(doc.id, e)}
+                        aria-label="Add to wishlist"
+                        className="bg-white relative z-20 rounded-full w-8 h-8 flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-all cursor-pointer"
+                      >
+                        <Heart
+                          className={`w-4 h-4 transition-colors duration-200 ${
+                            wishlist[doc.id] ? "fill-red-500 text-red-500" : "text-ink hover:text-red-500"
+                          }`}
+                        />
+                      </button>
+                    }
+                    titleBadge={
+                      <span className="text-[11px] font-bold text-action bg-surface-teal px-2 py-0.5 rounded-full whitespace-nowrap">
+                        {doc.experience}
+                      </span>
+                    }
+                    meta={
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-1.5 text-[11px] text-ink-muted">
+                          <Stethoscope className="w-3.5 h-3.5 text-brand-orange shrink-0" />
+                          <span className="truncate">{doc.specialty}</span>
                         </div>
-
-                        {/* Accreditations tags */}
+                        <div className="flex items-center gap-1.5 text-[11px] text-ink-muted">
+                          <MapPin className="w-3.5 h-3.5 text-action shrink-0" />
+                          <span className="truncate">
+                            {doc.city}, {doc.country}
+                          </span>
+                        </div>
                         {doc.accreditations.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-3">
+                          <div className="flex flex-wrap gap-1 pt-1">
                             {doc.accreditations.map((acc) => (
                               <span
                                 key={acc}
-                                className="text-[10px] font-semibold bg-gray-100 text-gray-700 px-1.5 py-0.5 rounded-md"
+                                className="text-[10px] font-semibold bg-surface-muted text-ink px-2 py-0.5 rounded-full border border-border"
                               >
                                 {acc}
                               </span>
@@ -1020,31 +964,22 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                           </div>
                         )}
                       </div>
-
-                      {/* Card Actions */}
-                      <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            handleOpenModal(doc);
-                          }}
-                          className="relative z-20 text-xs font-semibold text-brand-orange hover:text-brand-orange-hover flex items-center gap-1 cursor-pointer"
-                        >
-                          <span>Consult</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
-                        <a
-                          href={doc.href}
-                          className="text-xs font-medium text-gray-500 hover:text-black flex items-center gap-1 after:absolute after:inset-0 after:z-[15]"
-                        >
-                          <span>Profile</span>
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        </a>
-                      </div>
-                    </div>
-                  </div>
+                    }
+                    footerLeft={
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleOpenModal(doc);
+                        }}
+                        className="text-xs font-semibold text-brand-orange hover:text-brand-orange-hover flex items-center gap-1 cursor-pointer"
+                      >
+                        <span>Consult</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    }
+                  />
                 ))}
               </div>
             )}

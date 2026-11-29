@@ -3,6 +3,7 @@ import type { PublicRouteResponseDTO } from "@akeezo/contracts";
 import { ArrowUpRight, Search, Calendar, ChevronRight } from "lucide-react";
 import { SiteHeader } from "../components/SiteHeader.js";
 import { SiteFooter } from "../components/SiteFooter.js";
+import { ShowcaseCard } from "../components/ShowcaseCard.js";
 import {
   FEATURED_BLOG_ARTICLE,
   LATEST_BLOG_POSTS,
@@ -287,37 +288,30 @@ export function BlogTemplate({ data }: BlogTemplateProps) {
                 </button>
               </div>
             ) : (
-              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-y-8 gap-x-0 sm:gap-x-6 md:gap-x-10 pb-16">
+              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 pb-16">
                 {filteredArticles.map((article) => (
-                  <a
+                  <ShowcaseCard
                     key={article.slug}
-                    className="flex flex-col mb-8 group"
+                    title={article.title}
+                    subtitle={article.excerpt}
+                    image={article.image}
+                    imageHeightClass="h-[210px]"
                     href={`/blogs/${article.slug}`}
-                  >
-                    <div className="relative w-full aspect-[16/9] rounded-xl overflow-hidden mb-4 bg-gray-100">
-                      <img
-                        alt={article.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="object-cover absolute inset-0 w-full h-full group-hover:scale-105 transition-transform duration-300"
-                        src={article.image}
-                      />
-                    </div>
-                    <p className="text-sm mt-2 text-zinc-500">
-                      Published On : {article.date}
-                    </p>
-                    <div className="flex items-start gap-2 mt-1">
-                      <h3 className="font-semibold text-lg line-clamp-2 flex-1 text-gray-900 group-hover:text-action transition">
-                        {article.title}
-                      </h3>
-                      <span className="mt-1 group-hover:translate-x-1 transition-transform shrink-0 text-gray-700 group-hover:text-action">
-                        <ArrowUpRight className="w-5 h-5" />
+                    actionLabel="Read Article"
+                    actionIcon={
+                      <ArrowUpRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    }
+                    topLeftOverlay={
+                      <span className="bg-ink/85 backdrop-blur-xs text-white text-xs font-semibold px-3 py-1 rounded-full shadow-xs">
+                        {article.category}
                       </span>
-                    </div>
-                    <p className="mt-2 text-sm line-clamp-3 text-neutral-500 leading-relaxed">
-                      {article.excerpt}
-                    </p>
-                  </a>
+                    }
+                    meta={
+                      <p className="text-[11px] font-medium text-ink-muted">
+                        Published On : {article.date}
+                      </p>
+                    }
+                  />
                 ))}
               </div>
             )}

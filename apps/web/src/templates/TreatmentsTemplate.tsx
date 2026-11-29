@@ -19,6 +19,7 @@ import {
 import { SiteHeader } from "../components/SiteHeader.js";
 import { SiteFooter } from "../components/SiteFooter.js";
 import { DiscardConfirmDialog } from "../components/DiscardConfirmDialog.js";
+import { ShowcaseCard } from "../components/ShowcaseCard.js";
 import { useCurrency } from "../context/CurrencyContext.js";
 import { AKEEZO_PLACEHOLDER_IMAGE, handleImageError } from "../lib/imageFallback.js";
 import {
@@ -124,7 +125,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
 
   const scrollToTreatment = (index: number) => {
     if (carouselRef.current) {
-      const cardWidth = 228;
+      const cardWidth = 264;
       carouselRef.current.scrollTo({
         left: index * cardWidth,
         behavior: "smooth"
@@ -135,7 +136,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
 
   const scrollCarousel = (direction: "left" | "right") => {
     if (carouselRef.current) {
-      const scrollAmount = 228 * 2; // card width (212px) + gap (16px)
+      const scrollAmount = 264 * 2;
       carouselRef.current.scrollBy({
         left: direction === "left" ? -scrollAmount : scrollAmount,
         behavior: "smooth"
@@ -148,7 +149,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
     if (!carousel) return;
     const handleScroll = () => {
       const scrollLeft = carousel.scrollLeft;
-      const cardWidth = 228;
+      const cardWidth = 264;
       const newIndex = Math.round(scrollLeft / cardWidth);
       setActiveDot(Math.min(dynamicTopTreatments.length - 1, Math.max(0, newIndex)));
     };
@@ -203,60 +204,28 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
     setConsultSuccess(true);
   };
 
-  // Render a standard treatment card matching audited reference composition
+  // Render a standard treatment card matching unified showcase card UI
   const renderCard = (treatment: TreatmentItem) => {
     return (
-      <div
+      <ShowcaseCard
         key={treatment.id}
-        className="relative group cursor-pointer md:shadow-[0_0px_13px_rgba(0,0,0,0.06)] md:border-0 shadow-md md:ml-0 ml-0.5 rounded-2xl md:mr-0 md:my-1 md:mb-1.5 mb-2 transition-all duration-200"
-      >
-        <div className="rounded-2xl z-[10] group hover:bg-surface-teal transition-colors duration-200 bg-white shrink-0 md:h-[253px] h-[269px] flex flex-col md:space-y-[6px] space-y-[10px] md:p-3 p-[11px] md:pb-2 border border-gray-100">
-          <div className="rounded-lg overflow-hidden w-full h-[131px] shrink-0 mb-1 bg-gray-50">
-            <img
-              draggable={false}
-              alt={treatment.title}
-              loading="lazy"
-              width={300}
-              height={240}
-              decoding="async"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              src={treatment.image || AKEEZO_PLACEHOLDER_IMAGE}
-              onError={(e) => handleImageError(e, treatment.fallbackImage)}
-            />
-          </div>
-          <div className="flex-1 min-w-0 transition-all duration-200 md:space-y-[6px] space-y-[10px]">
-            <h3 className="text-[16px] whitespace-nowrap truncate font-medium text-gray-900">
-              {treatment.title}
-            </h3>
-            <p className="text-sm leading-tight opacity-60 line-clamp-2 [overflow-wrap:anywhere] text-gray-600">
-              {treatment.description}
-            </p>
-          </div>
-          <div>
-            <a
-              className="group/btn inline-flex items-center gap-1 whitespace-nowrap transition-all duration-150 text-[12px] md:text-xs md:font-medium text-black hover:text-action after:absolute after:inset-0 after:z-20"
-              aria-label={`Learn more about ${treatment.title}, Learn More`}
-              href={treatment.href}
-            >
-              <span>Learn More</span>
-              <svg
-                aria-hidden="true"
-                className="fill-current transition-all duration-150 w-2 h-2 text-gray-700 group-hover/btn:text-action group-hover/btn:translate-x-0.5"
-                width="10"
-                height="18"
-                viewBox="0 0 10 18"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                  d="M0.970753 0.0175653C1.12634 0.0506155 1.2704 0.128803 1.38384 0.243151L8.65532 7.58007C8.74258 7.66784 8.81825 7.76569 8.88384 7.8701C8.90217 7.89899 8.92017 7.92798 8.93657 7.95799C8.94215 7.96822 8.94683 7.9789 8.9522 7.98924C8.96741 8.0186 8.98278 8.04782 8.99614 8.07811C9.001 8.089 9.00715 8.09934 9.01177 8.11034C9.01912 8.12785 9.02456 8.14633 9.0313 8.16405C9.03587 8.1763 9.03972 8.18879 9.04399 8.20116C9.10475 8.37299 9.13892 8.55288 9.14067 8.73436C9.14092 8.86602 9.12518 8.99677 9.09478 9.12401L9.0938 9.13085C9.07396 9.21527 9.04698 9.29823 9.01372 9.37792L9.00884 9.39257C8.97332 9.47688 8.93118 9.5581 8.88189 9.63475C8.85228 9.67727 8.81919 9.72217 8.78521 9.76464C8.75402 9.8045 8.72109 9.84292 8.6856 9.87889L8.67681 9.88768C8.65668 9.90804 8.6345 9.92614 8.61333 9.9453L1.41899 17.2295C1.30045 17.349 1.15064 17.4318 0.988331 17.4668C0.825885 17.5018 0.657646 17.4881 0.505909 17.4267C0.354215 17.3653 0.224893 17.2592 0.134815 17.1221C0.0447586 16.9849 -0.00173331 16.8221 4.94045e-05 16.6553L0.0264166 14.7373C0.0292721 14.5302 0.0723666 14.3244 0.15337 14.1318C0.234464 13.9392 0.352105 13.763 0.499073 13.6142L5.30962 8.74315L0.545948 3.93749C0.392813 3.78303 0.270926 3.59989 0.186573 3.3994C0.102243 3.19894 0.0574297 2.98442 0.0547369 2.76854L0.02544 0.798815C0.0233707 0.638956 0.0682529 0.483423 0.154346 0.35155C0.240462 0.219673 0.363529 0.117093 0.508838 0.0576043C0.654209 -0.00184612 0.815127 -0.0154387 0.970753 0.0175653Z"
-                />
-              </svg>
-            </a>
-          </div>
-        </div>
-      </div>
+        title={treatment.title}
+        subtitle={treatment.description}
+        image={treatment.image || AKEEZO_PLACEHOLDER_IMAGE}
+        fallbackImage={AKEEZO_PLACEHOLDER_IMAGE}
+        onImageError={(e) => handleImageError(e, treatment.fallbackImage)}
+        imageHeightClass="h-[175px]"
+        href={treatment.href}
+        ariaLabel={`Learn more about ${treatment.title}, Learn More`}
+        actionLabel="Learn More"
+        topLeftOverlay={
+          treatment.category ? (
+            <span className="bg-ink/85 backdrop-blur-xs text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full shadow-xs">
+              {treatment.category}
+            </span>
+          ) : undefined
+        }
+      />
     );
   };
 
@@ -787,56 +756,9 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                             <div
                               key={treatment.id}
                               className="shrink-0"
-                              style={{ width: "212px", marginRight: "16px" }}
+                              style={{ width: "248px", marginRight: "16px" }}
                             >
-                              <div className="relative group cursor-pointer md:shadow-[0_0px_13px_rgba(0,0,0,0.06)] md:border-0 shadow-md md:ml-0 ml-0.5 rounded-2xl md:mr-0 md:my-1 md:mb-1.5 mb-2 transition-all duration-200">
-                                <div className="rounded-2xl z-[10] group hover:bg-surface-teal transition-colors duration-200 bg-white shrink-0 md:h-[253px] h-[269px] flex flex-col md:space-y-[6px] space-y-[10px] md:p-3 p-[11px] md:pb-2 border border-gray-100">
-                                  <div className="rounded-lg overflow-hidden w-full h-[131px] shrink-0 mb-1 bg-gray-50">
-                                    <img
-                                      draggable={false}
-                                      alt={treatment.title}
-                                      loading="lazy"
-                                      width={300}
-                                      height={240}
-                                      decoding="async"
-                                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                      src={treatment.image || AKEEZO_PLACEHOLDER_IMAGE}
-                                      onError={(e) => handleImageError(e, treatment.fallbackImage)}
-                                    />
-                                  </div>
-                                  <div className="flex-1 min-w-0 transition-all duration-200 md:space-y-[6px] space-y-[10px]">
-                                    <h3 className="text-[16px] whitespace-nowrap truncate font-medium text-gray-900">
-                                      {treatment.title}
-                                    </h3>
-                                    <p className="text-sm leading-tight opacity-60 line-clamp-2 [overflow-wrap:anywhere] text-gray-600">
-                                      {treatment.description}
-                                    </p>
-                                  </div>
-                                  <div>
-                                    <a
-                                      className="group/btn inline-flex items-center gap-1 whitespace-nowrap transition-all duration-150 text-[12px] md:text-xs md:font-medium text-black hover:text-action after:absolute after:inset-0 after:z-20"
-                                      aria-label={`Learn more about ${treatment.title}, Learn More`}
-                                      href={treatment.href}
-                                    >
-                                      <span>Learn More</span>
-                                      <svg
-                                        aria-hidden="true"
-                                        className="fill-current transition-all duration-150 w-2 h-2 text-gray-700 group-hover/btn:text-action group-hover/btn:translate-x-0.5"
-                                        width="10"
-                                        height="18"
-                                        viewBox="0 0 10 18"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                      >
-                                        <path
-                                          fillRule="evenodd"
-                                          clipRule="evenodd"
-                                          d="M0.970753 0.0175653C1.12634 0.0506155 1.2704 0.128803 1.38384 0.243151L8.65532 7.58007C8.74258 7.66784 8.81825 7.76569 8.88384 7.8701C8.90217 7.89899 8.92017 7.92798 8.93657 7.95799C8.94215 7.96822 8.94683 7.9789 8.9522 7.98924C8.96741 8.0186 8.98278 8.04782 8.99614 8.07811C9.001 8.089 9.00715 8.09934 9.01177 8.11034C9.01912 8.12785 9.02456 8.14633 9.0313 8.16405C9.03587 8.1763 9.03972 8.18879 9.04399 8.20116C9.10475 8.37299 9.13892 8.55288 9.14067 8.73436C9.14092 8.86602 9.12518 8.99677 9.09478 9.12401L9.0938 9.13085C9.07396 9.21527 9.04698 9.29823 9.01372 9.37792L9.00884 9.39257C8.97332 9.47688 8.93118 9.5581 8.88189 9.63475C8.85228 9.67727 8.81919 9.72217 8.78521 9.76464C8.75402 9.8045 8.72109 9.84292 8.6856 9.87889L8.67681 9.88768C8.65668 9.90804 8.6345 9.92614 8.61333 9.9453L1.41899 17.2295C1.30045 17.349 1.15064 17.4318 0.988331 17.4668C0.825885 17.5018 0.657646 17.4881 0.505909 17.4267C0.354215 17.3653 0.224893 17.2592 0.134815 17.1221C0.0447586 16.9849 -0.00173331 16.8221 4.94045e-05 16.6553L0.0264166 14.7373C0.0292721 14.5302 0.0723666 14.3244 0.15337 14.1318C0.234464 13.9392 0.352105 13.763 0.499073 13.6142L5.30962 8.74315L0.545948 3.93749C0.392813 3.78303 0.270926 3.59989 0.186573 3.3994C0.102243 3.19894 0.0574297 2.98442 0.0547369 2.76854L0.02544 0.798815C0.0233707 0.638956 0.0682529 0.483423 0.154346 0.35155C0.240462 0.219673 0.363529 0.117093 0.508838 0.0576043C0.654209 -0.00184612 0.815127 -0.0154387 0.970753 0.0175653Z"
-                                        />
-                                      </svg>
-                                    </a>
-                                  </div>
-                                </div>
-                              </div>
+                              {renderCard(treatment)}
                             </div>
                           ))}
                         </div>

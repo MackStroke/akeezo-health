@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from "react";
 import type { PublicRouteResponseDTO, DestinationDetail } from "@akeezo/contracts";
 import {
-  Star,
   MapPin,
   Award,
   CheckCircle2,
@@ -21,6 +20,7 @@ import {
 import { SiteHeader } from "../components/SiteHeader.js";
 import { SiteFooter } from "../components/SiteFooter.js";
 import { StickySectionSubnav } from "../components/StickySectionSubnav.js";
+import { ShowcaseCard } from "../components/ShowcaseCard.js";
 import { useCurrency } from "../context/CurrencyContext.js";
 import {
   getDestinationDetail,
@@ -437,56 +437,42 @@ export function DestinationDetailTemplate({ data }: DestinationDetailTemplatePro
                     </a>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     {destination.hospitals.map((hosp) => (
-                      <div
+                      <ShowcaseCard
                         key={hosp.id}
-                        className="relative cursor-pointer group rounded-xl border border-border p-4 hover:border-action hover:shadow-sm transition-all flex flex-col justify-between bg-surface-muted/30"
-                      >
-                        <div>
-                          <div className="flex items-start justify-between gap-2 mb-2">
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-action bg-surface-teal px-2 py-0.5 rounded-md border border-border-teal">
-                              <MapPin className="size-3" />
-                              <span>{hosp.city}, {hosp.country}</span>
+                        title={hosp.name}
+                        subtitle={hosp.rankBadge}
+                        image={hosp.image || "/uploads/hospitals/hospital-default.jpg"}
+                        imageHeightClass="h-[185px]"
+                        href={`/hospitals/${hosp.slug}`}
+                        actionLabel="Hospital Details"
+                        topLeftOverlay={
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-white bg-ink/85 backdrop-blur-xs px-2.5 py-1 rounded-full shadow-xs">
+                            <MapPin className="size-3 text-brand-orange" />
+                            <span>
+                              {hosp.city}, {hosp.country}
                             </span>
-                            <div className="flex items-center gap-1 text-xs font-bold text-amber-600">
-                              <Star className="size-3.5 fill-amber-500 text-amber-500" />
-                              <span>{hosp.rating}</span>
-                            </div>
-                          </div>
-
-                          <h3 className="text-sm font-bold text-ink mb-1">
-                            {hosp.name}
-                          </h3>
-                          <div className="text-[11px] font-semibold text-ink-muted mb-2">
-                            {hosp.rankBadge}
-                          </div>
-
-                          <div className="flex flex-wrap gap-1 mb-3">
+                          </span>
+                        }
+                        titleBadge={
+                          <span className="text-[11px] font-bold text-action bg-surface-teal px-2 py-0.5 rounded-full whitespace-nowrap">
+                            {hosp.bedsCount} Beds
+                          </span>
+                        }
+                        meta={
+                          <div className="flex flex-wrap gap-1">
                             {hosp.accreditations.map((acc, i) => (
                               <span
                                 key={i}
-                                className="rounded bg-white border border-border text-[10px] font-extrabold text-emerald-800 px-1.5 py-0.5"
+                                className="rounded-full bg-surface-muted border border-border text-[10px] font-bold text-ink px-2 py-0.5"
                               >
                                 {acc}
                               </span>
                             ))}
                           </div>
-                        </div>
-
-                        <div className="pt-2 border-t border-border flex items-center justify-between">
-                          <span className="text-[11px] text-ink-muted">
-                            {hosp.bedsCount} Inpatient Beds
-                          </span>
-                          <a
-                            href={`/hospitals/${hosp.slug}`}
-                            className="text-xs font-bold text-action group-hover:underline inline-flex items-center gap-1 after:absolute after:inset-0 after:z-10"
-                          >
-                            <span>Hospital Details</span>
-                            <ArrowRight className="size-3" />
-                          </a>
-                        </div>
-                      </div>
+                        }
+                      />
                     ))}
                   </div>
                 </div>
@@ -513,34 +499,28 @@ export function DestinationDetailTemplate({ data }: DestinationDetailTemplatePro
                     </a>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     {destination.doctors.map((doc) => (
-                      <div
+                      <ShowcaseCard
                         key={doc.id}
-                        className="rounded-xl border border-border p-4 bg-surface-muted/30 hover:border-action transition-all flex items-center gap-3.5"
-                      >
-                        <div className="size-16 rounded-xl bg-surface-teal overflow-hidden shrink-0 border border-border">
-                          <img
-                            src={doc.image}
-                            alt={doc.name}
-                            className="size-full object-cover"
-                            loading="lazy"
-                          />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h3 className="text-sm font-bold text-ink truncate">{doc.name}</h3>
-                          <div className="text-xs text-action font-semibold truncate">{doc.specialty}</div>
-                          <div className="text-[11px] text-ink-muted truncate mt-0.5">{doc.hospital}</div>
-                          <div className="text-[11px] text-ink font-semibold mt-1 flex items-center gap-2">
-                            <span>{doc.experience}</span>
-                            <span>·</span>
-                            <span className="flex items-center text-amber-600">
-                              <Star className="size-3 fill-amber-500 text-amber-500 inline mr-0.5" />
-                              {doc.rating}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
+                        title={doc.name}
+                        subtitle={doc.hospital}
+                        image={doc.image || "/uploads/doctors/doctor-default.jpg"}
+                        imageHeightClass="h-[185px]"
+                        imagePositionClass="object-top"
+                        href={`/doctors/${doc.slug}`}
+                        actionLabel="View Profile"
+                        topLeftOverlay={
+                          <span className="bg-ink/85 backdrop-blur-xs text-white text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-xs">
+                            {doc.specialty}
+                          </span>
+                        }
+                        titleBadge={
+                          <span className="text-[11px] font-bold text-action bg-surface-teal px-2 py-0.5 rounded-full whitespace-nowrap">
+                            {doc.experience}
+                          </span>
+                        }
+                      />
                     ))}
                   </div>
                 </div>
