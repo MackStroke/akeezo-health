@@ -214,7 +214,6 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
         image={treatment.image || AKEEZO_PLACEHOLDER_IMAGE}
         fallbackImage={AKEEZO_PLACEHOLDER_IMAGE}
         onImageError={(e) => handleImageError(e, treatment.fallbackImage)}
-        imageHeightClass="h-[175px]"
         href={treatment.href}
         ariaLabel={`Learn more about ${treatment.title}, Learn More`}
         actionLabel="Learn More"
@@ -788,7 +787,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                     SECTION 3: PROMOTIONAL FREE CONSULTATION BANNER
                     ------------------------------------------------------------- */}
                 <div className="px-4 md:px-10 space-y-12 md:space-y-16">
-                  <div className="group flex flex-col lg:flex-row lg:items-stretch gap-6 lg:gap-8 relative overflow-hidden bg-surface-muted p-6 md:p-12 rounded-3xl border border-gray-100">
+                  <div className="group flex flex-col lg:flex-row lg:items-stretch gap-6 lg:gap-8 relative py-2">
                     <div className="order-1 flex flex-col items-center text-center lg:w-[42%] lg:items-start lg:justify-between lg:text-left">
                       <div className="flex flex-col items-center lg:items-start">
                         <h2 className="text-[28px] lg:text-[clamp(22px,4vw,44px)] leading-tight font-semibold text-gray-900">
