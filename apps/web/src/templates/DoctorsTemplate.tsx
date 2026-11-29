@@ -437,82 +437,80 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
             </div>
           </section>
 
-          {/* SECTION 2: STICKY TAB NAVIGATION & FILTER PILLS */}
+          {/* SECTION 2: UNIFIED STICKY TAB NAVIGATION & FILTER BAR */}
           <div
             data-slot="sticky-section-subnav"
-            className="sticky top-[51px] lg:top-[122px] z-40 bg-surface/95 backdrop-blur-md border-b border-border shadow-xs transition-colors motion-reduce:transition-none"
+            className="sticky top-[51px] lg:top-[122px] z-40 bg-surface/95 backdrop-blur-md border-b border-border shadow-xs transition-colors motion-reduce:transition-none py-2"
           >
-            {/* Tabs */}
-            <div className="relative flex items-center gap-2 border-b border-border/60">
-              <nav
-                aria-label="Doctors directory sections"
-                className="relative flex-1 min-w-0 flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none py-2"
-                style={{ WebkitOverflowScrolling: "touch" }}
-              >
-                {[
-                  {
-                    id: "top-doctors" as const,
-                    label: "Top Doctors",
-                    onClick: () => {
-                      setActiveTab("top-doctors");
-                      scrollToSection("top-doctors");
+            <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+              {/* Tabs (Left) */}
+              <div className="relative flex items-center min-w-0">
+                <nav
+                  aria-label="Doctors directory sections"
+                  className="flex-1 min-w-0 flex items-center gap-1 sm:gap-1.5 overflow-x-auto scrollbar-none"
+                  style={{ WebkitOverflowScrolling: "touch" }}
+                >
+                  {[
+                    {
+                      id: "top-doctors" as const,
+                      label: "Top Doctors",
+                      onClick: () => {
+                        setActiveTab("top-doctors");
+                        scrollToSection("top-doctors");
+                      },
                     },
-                  },
-                  {
-                    id: "recently-viewed" as const,
-                    label: "Recently Viewed",
-                    onClick: () => {
-                      setActiveTab("recently-viewed");
-                      scrollToSection("recently-viewed");
+                    {
+                      id: "recently-viewed" as const,
+                      label: "Recently Viewed",
+                      onClick: () => {
+                        setActiveTab("recently-viewed");
+                        scrollToSection("recently-viewed");
+                      },
                     },
-                  },
-                  {
-                    id: "all-doctors" as const,
-                    label: "Top Doctors Globally",
-                    onClick: () => {
-                      setActiveTab("all-doctors");
-                      scrollToSection("all-doctors");
+                    {
+                      id: "all-doctors" as const,
+                      label: "Top Doctors Globally",
+                      onClick: () => {
+                        setActiveTab("all-doctors");
+                        scrollToSection("all-doctors");
+                      },
                     },
-                  },
-                  {
-                    id: "compare" as const,
-                    label: "Compare Doctors",
-                    onClick: () => {
-                      setActiveTab("compare");
-                      handleOpenModal();
+                    {
+                      id: "compare" as const,
+                      label: "Compare Doctors",
+                      onClick: () => {
+                        setActiveTab("compare");
+                        handleOpenModal();
+                      },
                     },
-                  },
-                ].map((tab) => {
-                  const isActive = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      data-tab-id={tab.id}
-                      aria-current={isActive ? "location" : undefined}
-                      onClick={tab.onClick}
-                      className={`min-h-10 px-3.5 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap border-b-2 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action shrink-0 ${
-                        isActive
-                          ? "bg-surface-teal text-action border-b-action font-bold shadow-2xs"
-                          : "text-ink-muted hover:text-ink hover:bg-surface-muted border-b-transparent font-semibold"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </nav>
+                  ].map((tab) => {
+                    const isActive = activeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        data-tab-id={tab.id}
+                        aria-current={isActive ? "location" : undefined}
+                        onClick={tab.onClick}
+                        className={`min-h-9 px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap border-b-2 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action shrink-0 ${
+                          isActive
+                            ? "bg-surface-teal text-action border-b-action font-bold shadow-2xs"
+                            : "text-ink-muted hover:text-ink hover:bg-surface-muted border-b-transparent font-semibold"
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </nav>
+                <div
+                  aria-hidden="true"
+                  className="lg:hidden pointer-events-none w-5 self-stretch shrink-0 -ml-5 bg-gradient-to-l from-surface to-transparent"
+                />
+              </div>
 
-              {/* Subtle right-edge scroll hint on narrow viewports */}
-              <div
-                aria-hidden="true"
-                className="lg:hidden pointer-events-none w-6 self-stretch shrink-0 -ml-6 bg-gradient-to-l from-surface to-transparent"
-              />
-            </div>
-
-            {/* Filter Pills */}
-            <div className="py-2.5">
-              <div className="flex flex-nowrap items-center gap-2 overflow-x-auto py-0.5 md:flex-wrap md:gap-2.5 md:overflow-visible">
+              {/* Filter Pills (Right) */}
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -520,7 +518,7 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                     setSelectedCountry("All Countries");
                     setSearchQuery("");
                   }}
-                  className={`flex h-9 shrink-0 items-center rounded-lg px-3.5 text-xs sm:text-sm font-semibold leading-none transition-all cursor-pointer border ${
+                  className={`flex h-9 shrink-0 items-center rounded-lg px-3 text-xs font-semibold leading-none transition-all cursor-pointer border ${
                     selectedSpecialty === "All Specialties" && selectedCountry === "All Countries" && !searchQuery
                       ? "bg-action text-white border-action shadow-2xs"
                       : "bg-surface-muted/70 text-ink-muted border-border hover:text-ink hover:bg-surface-muted"
@@ -529,7 +527,7 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                   All Doctors
                 </button>
 
-                <span aria-hidden="true" className="mx-0.5 h-5 w-px shrink-0 self-center bg-border" />
+                <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border hidden sm:inline-block" />
 
                 {/* By Specialty Dropdown */}
                 <div className="relative shrink-0">
@@ -539,20 +537,20 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                       setIsSpecialtyDropdownOpen(!isSpecialtyDropdownOpen);
                       setIsCountryDropdownOpen(false);
                     }}
-                    className={`flex h-9 items-center gap-2 rounded-lg border px-3.5 text-xs sm:text-sm transition-all duration-150 cursor-pointer ${
+                    className={`flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs transition-all duration-150 cursor-pointer ${
                       selectedSpecialty !== "All Specialties"
                         ? "bg-surface-teal text-action border-action font-bold shadow-2xs"
                         : "bg-surface text-ink-muted border-border hover:border-action/60 hover:text-ink font-medium"
                     }`}
                   >
-                    <span className="truncate max-w-[150px]">
+                    <span className="truncate max-w-[140px]">
                       {selectedSpecialty === "All Specialties" ? "By Treatment" : selectedSpecialty}
                     </span>
-                    <ChevronDown className="w-4 h-4 shrink-0" />
+                    <ChevronDown className="w-3.5 h-3.5 shrink-0" />
                   </button>
 
                   {isSpecialtyDropdownOpen && (
-                    <div className="absolute left-0 mt-2 w-64 max-h-72 overflow-y-auto rounded-xl bg-surface p-1.5 shadow-xl border border-border z-50 animate-in fade-in zoom-in-95 duration-150">
+                    <div className="absolute left-0 xl:left-auto xl:right-0 mt-2 w-64 max-h-72 overflow-y-auto rounded-xl bg-surface p-1.5 shadow-xl border border-border z-50 animate-in fade-in zoom-in-95 duration-150">
                       {DOCTOR_SPECIALTIES.map((spec) => (
                         <button
                           key={spec}
@@ -582,20 +580,20 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                       setIsCountryDropdownOpen(!isCountryDropdownOpen);
                       setIsSpecialtyDropdownOpen(false);
                     }}
-                    className={`flex h-9 items-center gap-2 rounded-lg border px-3.5 text-xs sm:text-sm transition-all duration-150 cursor-pointer ${
+                    className={`flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs transition-all duration-150 cursor-pointer ${
                       selectedCountry !== "All Countries"
                         ? "bg-surface-teal text-action border-action font-bold shadow-2xs"
                         : "bg-surface text-ink-muted border-border hover:border-action/60 hover:text-ink font-medium"
                     }`}
                   >
-                    <span className="truncate max-w-[130px]">
+                    <span className="truncate max-w-[120px]">
                       {selectedCountry === "All Countries" ? "By Country" : selectedCountry}
                     </span>
-                    <ChevronDown className="w-4 h-4 shrink-0" />
+                    <ChevronDown className="w-3.5 h-3.5 shrink-0" />
                   </button>
 
                   {isCountryDropdownOpen && (
-                    <div className="absolute left-0 mt-2 w-56 max-h-72 overflow-y-auto rounded-xl bg-surface p-1.5 shadow-xl border border-border z-50 animate-in fade-in zoom-in-95 duration-150">
+                    <div className="absolute right-0 mt-2 w-56 max-h-72 overflow-y-auto rounded-xl bg-surface p-1.5 shadow-xl border border-border z-50 animate-in fade-in zoom-in-95 duration-150">
                       {DOCTOR_COUNTRIES.map((c) => (
                         <button
                           key={c}
@@ -625,7 +623,7 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                       setSelectedCountry("All Countries");
                       setSearchQuery("");
                     }}
-                    className="flex items-center gap-1 text-xs text-action hover:underline font-semibold ml-auto shrink-0 cursor-pointer"
+                    className="flex items-center gap-1 text-xs text-action hover:underline font-semibold shrink-0 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                     <span>Reset</span>
@@ -682,7 +680,6 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                     image={doc.image || AKEEZO_PLACEHOLDER_IMAGE}
                     fallbackImage={AKEEZO_PLACEHOLDER_IMAGE}
                     onImageError={(e) => handleImageError(e, doc.imageFallback)}
-                    imageHeightClass="h-[210px]"
                     imagePositionClass="object-top"
                     href={doc.href}
                     actionLabel="View Profile"
@@ -759,31 +756,31 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
 
           {/* SECTION 4: PROMOTIONAL SPLIT BANNER (AKEEZO IS FREE) */}
           <section className="my-12 md:my-16">
-            <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-navy via-navy/95 to-slate-900 text-white p-6 md:p-12 shadow-xl border border-gray-800">
-              <div className="grid md:grid-cols-2 gap-8 items-center relative z-10">
+            <div className="relative py-2">
+              <div className="grid md:grid-cols-2 gap-8 items-center">
                 <div>
-                  <div className="inline-flex items-center gap-2 bg-brand-orange/20 text-brand-orange border border-brand-orange/30 text-xs font-bold px-3 py-1 rounded-full mb-4">
+                  <div className="inline-flex items-center gap-2 bg-brand-orange/10 text-brand-orange border border-brand-orange/25 text-xs font-bold px-3 py-1 rounded-full mb-4">
                     <Shield className="w-3.5 h-3.5" />
                     <span>100% Free Patient Assistance</span>
                   </div>
-                  <h2 className="text-2xl md:text-4xl font-bold tracking-tight text-white mb-3">
+                  <h2 className="text-2xl md:text-4xl font-bold tracking-tight text-gray-900 mb-3">
                     AKEEZO Care Is Absolutely Free
                   </h2>
-                  <p className="text-gray-300 text-sm md:text-base leading-relaxed mb-6">
+                  <p className="text-gray-600 text-sm md:text-base leading-relaxed mb-6">
                     We connect you directly with world-class specialists and accredited hospitals without agency markups, agent fees, or hidden costs.
                   </p>
 
                   <div className="space-y-2.5 mb-8">
-                    <div className="flex items-center gap-2.5 text-xs md:text-sm text-gray-200">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <div className="flex items-center gap-2.5 text-xs md:text-sm text-gray-700 font-medium">
+                      <CheckCircle2 className="w-4 h-4 text-action shrink-0" />
                       <span>Zero fee guarantee — pay only direct hospital prices</span>
                     </div>
-                    <div className="flex items-center gap-2.5 text-xs md:text-sm text-gray-200">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <div className="flex items-center gap-2.5 text-xs md:text-sm text-gray-700 font-medium">
+                      <CheckCircle2 className="w-4 h-4 text-action shrink-0" />
                       <span>Free medical file review &amp; doctor recommendations</span>
                     </div>
-                    <div className="flex items-center gap-2.5 text-xs md:text-sm text-gray-200">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <div className="flex items-center gap-2.5 text-xs md:text-sm text-gray-700 font-medium">
+                      <CheckCircle2 className="w-4 h-4 text-action shrink-0" />
                       <span>Dedicated patient coordinator from day one</span>
                     </div>
                   </div>
@@ -798,7 +795,7 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                     </button>
                     <a
                       href="/cost-calculator"
-                      className="border border-white/30 text-white hover:bg-white/10 px-6 py-3 rounded-full text-sm font-semibold transition-all"
+                      className="border border-gray-300 text-gray-800 hover:bg-gray-100 hover:border-gray-400 px-6 py-3 rounded-full text-sm font-semibold transition-all"
                     >
                       Surgery Cost Calculator
                     </a>
@@ -811,23 +808,20 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                     <img
                       alt="Doctor Consultation Model"
                       draggable={false}
-                      className="absolute bottom-0 right-0 max-h-full object-contain filter drop-shadow-2xl"
+                      className="absolute bottom-0 right-0 max-h-full object-contain filter drop-shadow-xl"
                       src="/uploads/treatments/free-banner-model-v2.png"
                       onError={(e) => {
                         e.currentTarget.src = "https://curemeabroad.com/v2/free-banner-model-v2.png";
                       }}
                     />
-                    <div className="absolute top-4 left-4 bg-white/10 backdrop-blur-md border border-white/20 p-3 rounded-2xl shadow-lg text-white">
-                      <div className="text-[11px] text-gray-300">Global Network</div>
-                      <div className="text-lg font-bold">15,000+</div>
-                      <div className="text-[10px] text-emerald-400">Patients Assisted</div>
+                    <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-md border border-gray-200 p-3.5 rounded-2xl shadow-md text-gray-900">
+                      <div className="text-[11px] text-gray-500 font-medium">Global Network</div>
+                      <div className="text-lg font-bold text-gray-900">15,000+</div>
+                      <div className="text-[10px] font-semibold text-action">Patients Assisted</div>
                     </div>
                   </div>
                 </div>
               </div>
-
-              {/* Background Glow */}
-              <div className="absolute -top-24 -right-24 w-96 h-96 bg-brand-orange/15 rounded-full blur-3xl pointer-events-none" />
             </div>
           </section>
 
@@ -851,7 +845,6 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                   image={doc.image || AKEEZO_PLACEHOLDER_IMAGE}
                   fallbackImage={AKEEZO_PLACEHOLDER_IMAGE}
                   onImageError={(e) => handleImageError(e, doc.imageFallback)}
-                  imageHeightClass="h-[190px]"
                   imagePositionClass="object-top"
                   href={doc.href}
                   actionLabel="View Profile"
@@ -915,7 +908,6 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                     image={doc.image || AKEEZO_PLACEHOLDER_IMAGE}
                     fallbackImage={AKEEZO_PLACEHOLDER_IMAGE}
                     onImageError={(e) => handleImageError(e, doc.imageFallback)}
-                    imageHeightClass="h-[195px]"
                     imagePositionClass="object-top"
                     href={doc.href}
                     actionLabel="Profile"
