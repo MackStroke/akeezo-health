@@ -16,6 +16,7 @@ import {
 import { SiteHeader } from "../components/SiteHeader.js";
 import { SiteFooter } from "../components/SiteFooter.js";
 import { DiscardConfirmDialog } from "../components/DiscardConfirmDialog.js";
+import { scrollToSectionWithHeaderOffset } from "../components/StickySectionSubnav.js";
 import {
   type HospitalItem,
   ALL_HOSPITALS,
@@ -171,10 +172,7 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
       handleOpenModal("Hospital Comparison Consultation");
       return;
     }
-    const elem = document.getElementById(tabId);
-    if (elem) {
-      elem.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    scrollToSectionWithHeaderOffset(tabId, 80);
   };
 
   const scrollToHospital = (index: number) => {
@@ -359,7 +357,10 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
             </div>
 
             {/* Navigation Tabs and Filter Bar */}
-            <div className="md:px-10 px-4">
+            <div
+              data-slot="sticky-section-subnav"
+              className="sticky top-[51px] lg:top-[122px] z-30 bg-background/95 backdrop-blur-md pt-2.5 pb-3 md:px-10 px-4 border-b border-gray-200 shadow-2xs transition-all"
+            >
               <div className="pt-2 pb-0 relative border-b border-gray-200">
                 <div className="flex md:gap-8 gap-4 overflow-x-auto scrollbar-hide scroll-smooth" style={{ scrollbarWidth: "none" }}>
                   <button
@@ -503,7 +504,7 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
             </div>
 
             {/* Section 1: Top Hospitals */}
-            <section id="top-hospitals" className="pt-4 space-y-6">
+            <section id="top-hospitals" className="pt-4 space-y-6 scroll-mt-[170px] lg:scroll-mt-[230px]">
               <div className="px-4 md:px-10 flex items-center justify-between">
                 <div>
                   <h2 className="text-[20px] md:text-[32px] font-semibold leading-tight text-gray-900">
@@ -697,7 +698,7 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
             </div>
 
             {/* Section 2: Recently Viewed Hospitals */}
-            <section id="recently-viewed" className="px-4 md:px-10 space-y-4">
+            <section id="recently-viewed" className="px-4 md:px-10 space-y-4 scroll-mt-[170px] lg:scroll-mt-[230px]">
               <div>
                 <h2 className="text-[18px] md:text-[28px] font-semibold leading-tight text-gray-900">
                   Recently Viewed Hospital
@@ -747,7 +748,7 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
             </section>
 
             {/* Section 3: Explore All Hospitals Grid */}
-            <section id="all-hospitals" className="px-4 md:px-10 space-y-6 pb-16">
+            <section id="all-hospitals" className="px-4 md:px-10 space-y-6 pb-16 scroll-mt-[170px] lg:scroll-mt-[230px]">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-gray-200 pb-4">
                 <div>
                   <h2 className="text-[20px] md:text-[32px] font-semibold leading-tight text-gray-900">
