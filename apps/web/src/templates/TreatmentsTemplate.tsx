@@ -873,93 +873,91 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                           </div>
 
                           {/* Mid-Grid Callout Banner: "Make Confident Healthcare Decisions" */}
-                          <div className="w-full my-12 relative bg-white overflow-hidden flex md:gap-4 gap-6 md:rounded-3xl rounded-2xl md:flex-row flex-col items-center md:justify-between justify-center text-xl font-semibold border border-gray-100 shadow-xs">
-                            <div className="md:text-left text-center md:pl-10 md:space-y-8 space-y-4 md:py-10 p-6">
-                              <div className="mb-6">
-                                <h2 className="md:text-4xl text-2xl leading-tight md:leading-tight font-bold text-gray-900">
+                          <div className="my-12 rounded-3xl overflow-hidden bg-white border border-gray-200/80 shadow-sm grid grid-cols-1 lg:grid-cols-12 items-stretch">
+                            {/* Left Content Panel */}
+                            <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6 text-center lg:text-left">
+                              <div className="space-y-4">
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-teal border border-border-teal px-3 py-1 text-xs font-bold text-action">
+                                  <Shield className="size-3.5" />
+                                  <span>Verified Care Guidance</span>
+                                </span>
+                                <h2 className="text-2xl sm:text-3xl lg:text-[34px] leading-tight font-bold text-gray-900 tracking-tight">
                                   {confidentHealthcareTitle}
                                 </h2>
-                                <p className="opacity-80 md:text-sm text-[13px] text-gray-600 font-normal leading-relaxed mt-1">
+                                <p className="text-sm sm:text-base text-ink-muted leading-relaxed max-w-xl mx-auto lg:mx-0">
                                   {confidentHealthcareSubtitle}
                                 </p>
                               </div>
-                              <button
-                                type="button"
-                                onClick={() => setIsConsultModalOpen(true)}
-                                className="group/btn inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-normal transition-colors duration-200 h-11 px-5 text-sm cursor-pointer shadow-sm hover:opacity-95"
-                                style={{
-                                  backgroundColor: "var(--confident-banner-bg, var(--action, #007A6C))",
-                                  color: "var(--confident-banner-text, #ffffff)",
-                                }}
-                              >
-                                <span>Get Started</span>
-                                <ArrowRight className="size-4 shrink-0 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
-                              </button>
+
+                              <div className="space-y-5">
+                                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs sm:text-sm font-medium text-gray-700">
+                                  <span className="inline-flex items-center gap-1.5">
+                                    <CheckCircle2 className="size-4 text-action shrink-0" />
+                                    Accredited Hospitals
+                                  </span>
+                                  <span className="inline-flex items-center gap-1.5">
+                                    <CheckCircle2 className="size-4 text-action shrink-0" />
+                                    Transparent Quotes
+                                  </span>
+                                  <span className="inline-flex items-center gap-1.5">
+                                    <CheckCircle2 className="size-4 text-action shrink-0" />
+                                    Free Coordination
+                                  </span>
+                                </div>
+
+                                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3">
+                                  <button
+                                    type="button"
+                                    onClick={() => setIsConsultModalOpen(true)}
+                                    className="group/btn inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-all duration-200 h-11 px-6 text-sm cursor-pointer shadow-sm hover:opacity-95"
+                                    style={{
+                                      backgroundColor: "var(--confident-banner-bg, var(--action, #007A6C))",
+                                      color: "var(--confident-banner-text, #ffffff)",
+                                    }}
+                                  >
+                                    <span>Get Started</span>
+                                    <ArrowRight className="size-4 shrink-0 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
+                                  </button>
+                                  <a
+                                    href="/cost-calculator"
+                                    className="inline-flex items-center justify-center rounded-full border border-gray-200 bg-surface-muted/70 hover:bg-surface-muted px-5 h-11 text-sm font-semibold text-gray-800 transition-colors"
+                                  >
+                                    Compare Procedure Costs
+                                  </a>
+                                </div>
+                              </div>
                             </div>
 
-                            {/* Desktop Pill (Right) */}
+                            {/* Right Visual Panel */}
                             <div
-                              className="confident-banner-pill md:absolute md:flex hidden right-0 top-1/2 md:-translate-y-1/2 md:p-7 p-4 items-center justify-between md:gap-12 gap-6 text-white md:pr-10 font-normal md:w-[58%] w-full overflow-hidden md:rounded-r-3xl rounded-r-2xl md:rounded-l-full rounded-l-full shadow-inner"
+                              className="confident-banner-pill lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-5"
                               style={{
                                 backgroundColor: "var(--confident-banner-bg, var(--action, #007A6C))",
                                 color: "var(--confident-banner-text, #ffffff)",
                               }}
                             >
-                              <div className="md:w-[280px] md:h-[280px] w-full aspect-square bg-white rounded-full overflow-hidden shrink-0 border-4 border-white/20">
+                              <div className="w-full overflow-hidden rounded-2xl aspect-[16/10] lg:aspect-[4/3] bg-white/10 ring-1 ring-white/20">
                                 <img
                                   draggable={false}
                                   alt="Confident Healthcare"
                                   loading="lazy"
-                                  width={280}
-                                  height={280}
+                                  width={560}
+                                  height={420}
                                   decoding="async"
-                                  className="w-full h-full object-cover rounded-full"
+                                  className="w-full h-full object-cover"
                                   src="/uploads/treatments/confident-banner.jpg"
-                                  onError={(e) => {
-                                    (e.currentTarget as HTMLImageElement).src =
-                                      "https://curemeabroad.com/v2/all-treatment/banner.jpg";
-                                  }}
+                                  onError={handleImageError}
                                 />
                               </div>
-                              <p
-                                className="md:text-xl text-sm md:p-0 px-2 md:pb-0 pb-4 font-medium leading-snug"
-                                style={{ color: "var(--confident-banner-text, #ffffff)" }}
-                              >
-                                {confidentHealthcareSubtitle}
-                              </p>
-                            </div>
-
-                            {/* Mobile Pill */}
-                            <div
-                              style={{
-                                borderRadius: "100px 20px 20px 100px",
-                                backgroundColor: "var(--confident-banner-bg, var(--action, #007A6C))",
-                                color: "var(--confident-banner-text, #ffffff)",
-                              }}
-                              className="confident-banner-pill md:hidden p-4 flex items-center justify-between gap-[20px] text-white font-normal w-full overflow-hidden"
-                            >
-                              <div className="w-[120px] h-[120px] aspect-square bg-white rounded-full overflow-hidden shrink-0 border-2 border-white/20">
-                                <img
-                                  draggable={false}
-                                  alt="Confident Healthcare"
-                                  loading="lazy"
-                                  width={120}
-                                  height={120}
-                                  decoding="async"
-                                  className="w-full h-full object-cover rounded-full"
-                                  src="/uploads/treatments/confident-banner.jpg"
-                                  onError={(e) => {
-                                    (e.currentTarget as HTMLImageElement).src =
-                                      "https://curemeabroad.com/v2/all-treatment/banner.jpg";
-                                  }}
-                                />
+                              <div className="flex items-start gap-3">
+                                <Award className="size-5 shrink-0 mt-0.5 opacity-90" />
+                                <p
+                                  className="text-sm sm:text-base font-medium leading-snug"
+                                  style={{ color: "var(--confident-banner-text, #ffffff)" }}
+                                >
+                                  Compare real patient outcomes, accredited surgical teams, and all-inclusive care estimates before you travel.
+                                </p>
                               </div>
-                              <p
-                                className="text-[14px] leading-tight font-medium"
-                                style={{ color: "var(--confident-banner-text, #ffffff)" }}
-                              >
-                                {confidentHealthcareSubtitle}
-                              </p>
                             </div>
                           </div>
 
