@@ -79,7 +79,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   }, [_activePath]);
 
   const isNavActive = (path: string) => {
-    if (path === "/#destinations") return currentPath.includes("destinations");
+    if (path === "/destinations" || path === "/#destinations") return currentPath.startsWith("/destinations") || currentPath.includes("destinations");
     if (path === "/community" || path === "/#opinion") return currentPath.startsWith("/community") || currentPath.includes("opinion");
     if (path === "/blog") return currentPath === "/blog" || currentPath === "/blogs" || currentPath.startsWith("/blog/") || currentPath.startsWith("/blogs/");
     if (path === "/treatments") return currentPath.startsWith("/treatments");
@@ -431,14 +431,14 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
               </a>
               <a
                 className={`whitespace-nowrap text-[0.95em] transition-colors py-0.5 ${
-                  isNavActive("/#destinations")
+                  isNavActive("/destinations")
                     ? "font-semibold text-action hover:text-action-hover"
                     : "font-medium text-ink hover:text-action"
                 }`}
                 style={{
-                  color: isNavActive("/#destinations") ? "var(--nav-active, var(--action, #007A6C))" : undefined
+                  color: isNavActive("/destinations") ? "var(--nav-active, var(--action, #007A6C))" : undefined
                 }}
-                href="/#destinations"
+                href="/destinations"
               >
                 Destinations
               </a>
@@ -566,7 +566,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                   <ChevronRight className="size-4 text-ink-muted" />
                 </a>
                 <a
-                  href="/#destinations"
+                  href="/destinations"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="flex items-center justify-between py-2 hover:text-action"
                 >
