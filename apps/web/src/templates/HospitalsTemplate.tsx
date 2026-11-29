@@ -368,50 +368,50 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
             {/* Navigation Tabs and Filter Bar */}
             <div
               data-slot="sticky-section-subnav"
-              className="sticky top-[51px] lg:top-[122px] z-40 bg-surface/95 backdrop-blur-md border-b border-border shadow-xs transition-colors motion-reduce:transition-none md:px-10 px-4"
+              className="sticky top-[51px] lg:top-[122px] z-40 bg-surface/95 backdrop-blur-md border-b border-border shadow-xs transition-colors motion-reduce:transition-none md:px-10 px-4 py-2"
             >
-              <div className="relative flex items-center gap-2 border-b border-border/60">
-                <nav
-                  aria-label="Hospitals directory sections"
-                  className="relative flex-1 min-w-0 flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none py-2"
-                  style={{ WebkitOverflowScrolling: "touch" }}
-                >
-                  {[
-                    { id: "top-hospitals" as const, label: "Top Hospitals" },
-                    { id: "recently-viewed" as const, label: "Recently Viewed" },
-                    { id: "all-hospitals" as const, label: "Explore Hospitals" },
-                    { id: "compare" as const, label: "Compare Hospitals" },
-                  ].map((tab) => {
-                    const isActive = activeTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        data-tab-id={tab.id}
-                        aria-current={isActive ? "location" : undefined}
-                        onClick={() => handleTabClick(tab.id)}
-                        className={`min-h-10 px-3.5 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap border-b-2 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action shrink-0 ${
-                          isActive
-                            ? "bg-surface-teal text-action border-b-action font-bold shadow-2xs"
-                            : "text-ink-muted hover:text-ink hover:bg-surface-muted border-b-transparent font-semibold"
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    );
-                  })}
-                </nav>
+              <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
+                <div className="relative flex items-center min-w-0">
+                  <nav
+                    aria-label="Hospitals directory sections"
+                    className="flex-1 min-w-0 flex items-center gap-1 sm:gap-1.5 overflow-x-auto scrollbar-none"
+                    style={{ WebkitOverflowScrolling: "touch" }}
+                  >
+                    {[
+                      { id: "top-hospitals" as const, label: "Top Hospitals" },
+                      { id: "recently-viewed" as const, label: "Recently Viewed" },
+                      { id: "all-hospitals" as const, label: "Explore Hospitals" },
+                      { id: "compare" as const, label: "Compare Hospitals" },
+                    ].map((tab) => {
+                      const isActive = activeTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          data-tab-id={tab.id}
+                          aria-current={isActive ? "location" : undefined}
+                          onClick={() => handleTabClick(tab.id)}
+                          className={`min-h-9 px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap border-b-2 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action shrink-0 ${
+                            isActive
+                              ? "bg-surface-teal text-action border-b-action font-bold shadow-2xs"
+                              : "text-ink-muted hover:text-ink hover:bg-surface-muted border-b-transparent font-semibold"
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+                  </nav>
 
-                {/* Subtle right-edge scroll hint on narrow viewports */}
-                <div
-                  aria-hidden="true"
-                  className="lg:hidden pointer-events-none w-6 self-stretch shrink-0 -ml-6 bg-gradient-to-l from-surface to-transparent"
-                />
-              </div>
+                  {/* Subtle right-edge scroll hint on narrow viewports */}
+                  <div
+                    aria-hidden="true"
+                    className="lg:hidden pointer-events-none w-5 self-stretch shrink-0 -ml-5 bg-gradient-to-l from-surface to-transparent"
+                  />
+                </div>
 
-              {/* Filters */}
-              <div className="py-2.5">
-                <div className="flex flex-nowrap items-center gap-2 overflow-x-auto py-0.5 md:flex-wrap md:gap-2.5 md:overflow-visible">
+                {/* Filters */}
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() => {
@@ -419,7 +419,7 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                       setSelectedTreatment("All Treatments");
                       setSearchQuery("");
                     }}
-                    className={`flex h-9 shrink-0 items-center rounded-lg px-3.5 text-xs sm:text-sm font-semibold leading-none transition-all cursor-pointer border ${
+                    className={`flex h-9 shrink-0 items-center rounded-lg px-3 text-xs font-semibold leading-none transition-all cursor-pointer border ${
                       selectedCountry === "All Countries" && selectedTreatment === "All Treatments" && !searchQuery
                         ? "bg-action text-white border-action shadow-2xs"
                         : "bg-surface-muted/70 text-ink-muted border-border hover:text-ink hover:bg-surface-muted"
@@ -428,7 +428,7 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                     All Hospitals
                   </button>
 
-                  <span aria-hidden="true" className="mx-0.5 h-5 w-px shrink-0 self-center bg-border" />
+                  <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border hidden sm:inline-block" />
 
                   {/* By Treatment Dropdown */}
                   <div className="relative inline-block shrink-0">
@@ -438,20 +438,20 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                         setIsTreatmentDropdownOpen(!isTreatmentDropdownOpen);
                         setIsCountryDropdownOpen(false);
                       }}
-                      className={`flex cursor-pointer select-none items-center justify-between rounded-lg transition-all duration-150 border h-9 px-3.5 text-xs sm:text-sm gap-2 ${
+                      className={`flex cursor-pointer select-none items-center justify-between rounded-lg transition-all duration-150 border h-9 px-3 text-xs gap-1.5 ${
                         selectedTreatment !== "All Treatments"
                           ? "bg-surface-teal text-action border-action font-bold shadow-2xs"
                           : "bg-surface text-ink-muted border-border hover:border-action/60 hover:text-ink font-medium"
                       }`}
                     >
-                      <span className="truncate whitespace-nowrap text-left capitalize">
+                      <span className="truncate whitespace-nowrap text-left capitalize max-w-[140px]">
                         {selectedTreatment === "All Treatments" ? "By Treatment" : selectedTreatment}
                       </span>
-                      <ChevronDown className="w-4 h-4 shrink-0" />
+                      <ChevronDown className="w-3.5 h-3.5 shrink-0" />
                     </button>
 
                     {isTreatmentDropdownOpen && (
-                      <div className="absolute left-0 mt-2 w-64 max-h-72 overflow-y-auto bg-surface rounded-xl shadow-xl border border-border py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+                      <div className="absolute left-0 xl:left-auto xl:right-0 mt-2 w-64 max-h-72 overflow-y-auto bg-surface rounded-xl shadow-xl border border-border py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
                         {HOSPITAL_TREATMENTS.map((tr) => (
                           <button
                             key={tr}
@@ -481,20 +481,20 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                         setIsCountryDropdownOpen(!isCountryDropdownOpen);
                         setIsTreatmentDropdownOpen(false);
                       }}
-                      className={`flex cursor-pointer select-none items-center justify-between rounded-lg transition-all duration-150 border h-9 px-3.5 text-xs sm:text-sm gap-2 ${
+                      className={`flex cursor-pointer select-none items-center justify-between rounded-lg transition-all duration-150 border h-9 px-3 text-xs gap-1.5 ${
                         selectedCountry !== "All Countries"
                           ? "bg-surface-teal text-action border-action font-bold shadow-2xs"
                           : "bg-surface text-ink-muted border-border hover:border-action/60 hover:text-ink font-medium"
                       }`}
                     >
-                      <span className="truncate whitespace-nowrap text-left capitalize">
+                      <span className="truncate whitespace-nowrap text-left capitalize max-w-[120px]">
                         {selectedCountry === "All Countries" ? "By Country" : selectedCountry}
                       </span>
-                      <ChevronDown className="w-4 h-4 shrink-0" />
+                      <ChevronDown className="w-3.5 h-3.5 shrink-0" />
                     </button>
 
                     {isCountryDropdownOpen && (
-                      <div className="absolute left-0 mt-2 w-48 max-h-72 overflow-y-auto bg-surface rounded-xl shadow-xl border border-border py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+                      <div className="absolute right-0 mt-2 w-48 max-h-72 overflow-y-auto bg-surface rounded-xl shadow-xl border border-border py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
                         {HOSPITAL_COUNTRIES.map((c) => (
                           <button
                             key={c}
@@ -524,7 +524,7 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                         setSelectedTreatment("All Treatments");
                         setSearchQuery("");
                       }}
-                      className="flex items-center gap-1 text-xs text-action hover:underline font-semibold ml-auto shrink-0 cursor-pointer"
+                      className="flex items-center gap-1 text-xs text-action hover:underline font-semibold shrink-0 cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                       <span>Reset</span>
@@ -585,7 +585,6 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                         image={h.image || AKEEZO_PLACEHOLDER_IMAGE}
                         fallbackImage={AKEEZO_PLACEHOLDER_IMAGE}
                         onImageError={(e) => handleImageError(e, h.fallbackImage)}
-                        imageHeightClass="h-44 md:h-48"
                         href={h.href}
                         actionLabel="Learn More"
                         topLeftOverlay={
@@ -658,7 +657,7 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
 
             {/* Promotional Split Banner: AKEEZO Is Absolutely Free */}
             <div className="px-4 md:px-10">
-              <div className="rounded-3xl bg-gradient-to-r from-orange-50/80 via-white to-teal-50/70 border border-orange-200/60 p-6 md:p-10 shadow-sm relative overflow-hidden">
+              <div className="relative py-2">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left">
                     <span className="inline-flex items-center gap-1.5 bg-brand-orange/10 text-brand-orange text-xs font-semibold px-3 py-1.5 rounded-full mb-3">
@@ -697,7 +696,7 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                       src="/uploads/hospitals/free-banner-model-v2.png"
                       alt="Get a free consultation with AKEEZO"
                       loading="lazy"
-                      className="hidden lg:block max-h-[300px] object-contain drop-shadow-md hover:scale-102 transition-transform duration-300"
+                      className="hidden lg:block max-h-[300px] object-contain hover:scale-102 transition-transform duration-300"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src = "/uploads/treatments/free-banner-model-v2.png";
                       }}
@@ -706,7 +705,7 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                       src="/uploads/hospitals/free-banner-girl.png"
                       alt="Get a free consultation with AKEEZO"
                       loading="lazy"
-                      className="lg:hidden max-h-[220px] object-contain drop-shadow-md"
+                      className="lg:hidden max-h-[220px] object-contain"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src = "/uploads/treatments/free-banner-girl.png";
                       }}
@@ -736,7 +735,6 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                     image={h.image || AKEEZO_PLACEHOLDER_IMAGE}
                     fallbackImage={AKEEZO_PLACEHOLDER_IMAGE}
                     onImageError={(e) => handleImageError(e, h.fallbackImage)}
-                    imageHeightClass="h-44"
                     href={h.href}
                     actionLabel="Learn More"
                     topLeftOverlay={
@@ -797,7 +795,6 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                         image={h.image || AKEEZO_PLACEHOLDER_IMAGE}
                         fallbackImage={AKEEZO_PLACEHOLDER_IMAGE}
                         onImageError={(e) => handleImageError(e, h.fallbackImage)}
-                        imageHeightClass="h-48"
                         href={h.href}
                         actionLabel="View Profile"
                         topRightNotch={
