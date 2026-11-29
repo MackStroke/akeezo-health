@@ -1,10 +1,12 @@
 import { Router } from "express";
 import mongoose from "mongoose";
 import { RouteEntry, ContentRevision, Page, SiteSettings, ChangelogModel, BlogPostModel, EnquiryModel, CommunityThreadModel } from "../db/models/index.js";
-import { getDoctorDetail, getHospitalDetail, CURATED_COMMUNITY_THREADS, getCommunityThreadBySlug, ALL_DESTINATIONS, DEFAULT_DESTINATIONS_LANDING_PAYLOAD, getDestinationDetail } from "@akeezo/contracts";
+import { getDoctorDetail, getHospitalDetail, CURATED_COMMUNITY_THREADS, getCommunityThreadBySlug, ALL_DESTINATIONS, DEFAULT_DESTINATIONS_LANDING_PAYLOAD } from "@akeezo/contracts";
 import { toSafeSiteSettings } from "../ssr/renderer.js";
 import { SEED_TREATMENTS } from "../seeds/pageCmsSeedData.js";
 import { resolveAboutStats } from "../utils/aboutStats.js";
+import { resolveAboutReviews } from "../utils/aboutReviews.js";
+import { resolveEnrichedDestinationDetail } from "../utils/destinationEnricher.js";
 import { caseManagementRouter } from "./caseManagementRoutes.js";
 import { authRouter } from "./authRoutes.js";
 import { cmsAdminRouter } from "./cmsAdminRoutes.js";
@@ -869,10 +871,15 @@ apiRouter.get("/route", async (req, res) => {
                     catch { }
                 }
                 const { stats: resolvedStats, liveStats } = await resolveAboutStats(aboutPayload.stats);
-                aboutPayload = {
+                const aboutWithStats = {
                     ...aboutPayload,
                     stats: resolvedStats,
                     liveStats,
+                };
+                const reviewsSection = resolveAboutReviews(aboutWithStats, settingsDoc);
+                aboutPayload = {
+                    ...aboutWithStats,
+                    reviewsSection,
                 };
                 const aboutDto = {
                     pageKind: "about",
@@ -959,7 +966,7 @@ apiRouter.get("/route", async (req, res) => {
                     fallbackDestinations = ALL_DESTINATIONS;
                 }
                 if (isDetail) {
-                    const destination = getDestinationDetail(slug, fallbackDestinations);
+                    const destination = await resolveEnrichedDestinationDetail(slug, fallbackDestinations);
                     if (destination) {
                         const detailDto = {
                             pageKind: "destinationDetail",
@@ -967,7 +974,7 @@ apiRouter.get("/route", async (req, res) => {
                             locale,
                             seo: {
                                 title: destination.title,
-                                description: destination.subheadline,
+                                description: destination.seoDescription || destination.subheadline,
                                 canonicalPath: `/destinations/${destination.slug || slug}`,
                                 robots: "index,follow",
                                 schemaKind: "MedicalWebPage"
@@ -1209,10 +1216,15 @@ apiRouter.get("/route", async (req, res) => {
         let finalPayload = revision?.payload || {};
         if (routeEntry.pageKind === "about" || normalizedPath === "/about" || normalizedPath === "/about-us") {
             const { stats, liveStats } = await resolveAboutStats(finalPayload.stats);
-            finalPayload = {
+            const aboutWithStats = {
                 ...finalPayload,
                 stats,
                 liveStats,
+            };
+            const reviewsSection = resolveAboutReviews(aboutWithStats, settingsDoc);
+            finalPayload = {
+                ...aboutWithStats,
+                reviewsSection,
             };
         }
         const dto = {
@@ -1324,7 +1336,7 @@ apiRouter.get("/destinations/:slug", async (req, res) => {
                 }
             }
         }
-        const destination = getDestinationDetail(req.params.slug, fallbackDestinations);
+        const destination = await resolveEnrichedDestinationDetail(req.params.slug, fallbackDestinations);
         if (!destination) {
             res.status(404).json({ error: { code: "NOT_FOUND", message: "Destination not found" } });
             return;

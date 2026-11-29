@@ -1651,6 +1651,672 @@ export declare const AboutStatsSchema: z.ZodObject<{
     countriesServed?: string | undefined;
 }>;
 export type AboutStats = z.infer<typeof AboutStatsSchema>;
+export declare const AboutTestimonialItemSchema: z.ZodObject<{
+    id: z.ZodString;
+    authorName: z.ZodString;
+    authorRoleOrLocation: z.ZodDefault<z.ZodString>;
+    avatarUrl: z.ZodDefault<z.ZodString>;
+    rating: z.ZodDefault<z.ZodNumber>;
+    quote: z.ZodString;
+    source: z.ZodDefault<z.ZodEnum<["google", "trustpilot", "manual"]>>;
+    sourceLabel: z.ZodDefault<z.ZodString>;
+    dateLabel: z.ZodOptional<z.ZodString>;
+    featured: z.ZodDefault<z.ZodBoolean>;
+    active: z.ZodDefault<z.ZodBoolean>;
+    order: z.ZodDefault<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    id: string;
+    avatarUrl: string;
+    quote: string;
+    source: "manual" | "google" | "trustpilot";
+    authorName: string;
+    rating: number;
+    order: number;
+    active: boolean;
+    featured: boolean;
+    authorRoleOrLocation: string;
+    sourceLabel: string;
+    dateLabel?: string | undefined;
+}, {
+    id: string;
+    quote: string;
+    authorName: string;
+    avatarUrl?: string | undefined;
+    source?: "manual" | "google" | "trustpilot" | undefined;
+    rating?: number | undefined;
+    order?: number | undefined;
+    active?: boolean | undefined;
+    featured?: boolean | undefined;
+    authorRoleOrLocation?: string | undefined;
+    sourceLabel?: string | undefined;
+    dateLabel?: string | undefined;
+}>;
+export type AboutTestimonialItem = z.infer<typeof AboutTestimonialItemSchema>;
+export declare const ReviewBreakdownBarSchema: z.ZodObject<{
+    stars: z.ZodNumber;
+    count: z.ZodDefault<z.ZodNumber>;
+    percentage: z.ZodDefault<z.ZodNumber>;
+}, "strip", z.ZodTypeAny, {
+    stars: number;
+    count: number;
+    percentage: number;
+}, {
+    stars: number;
+    count?: number | undefined;
+    percentage?: number | undefined;
+}>;
+export type ReviewBreakdownBar = z.infer<typeof ReviewBreakdownBarSchema>;
+export declare const ReviewsSummaryMetricsSchema: z.ZodObject<{
+    googleRating: z.ZodDefault<z.ZodString>;
+    googleReviewCount: z.ZodDefault<z.ZodNumber>;
+    googleProfileUrl: z.ZodDefault<z.ZodString>;
+    googleBreakdown: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        stars: z.ZodNumber;
+        count: z.ZodDefault<z.ZodNumber>;
+        percentage: z.ZodDefault<z.ZodNumber>;
+    }, "strip", z.ZodTypeAny, {
+        stars: number;
+        count: number;
+        percentage: number;
+    }, {
+        stars: number;
+        count?: number | undefined;
+        percentage?: number | undefined;
+    }>, "many">>;
+    trustpilotRating: z.ZodDefault<z.ZodString>;
+    trustpilotReviewCount: z.ZodDefault<z.ZodNumber>;
+    trustpilotProfileUrl: z.ZodDefault<z.ZodString>;
+    patientsWorldwideLabel: z.ZodDefault<z.ZodString>;
+    patientsCountriesLabel: z.ZodDefault<z.ZodString>;
+    patientsWorldwideQuote: z.ZodDefault<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    googleRating: string;
+    googleReviewCount: number;
+    googleProfileUrl: string;
+    googleBreakdown: {
+        stars: number;
+        count: number;
+        percentage: number;
+    }[];
+    trustpilotRating: string;
+    trustpilotReviewCount: number;
+    trustpilotProfileUrl: string;
+    patientsWorldwideLabel: string;
+    patientsCountriesLabel: string;
+    patientsWorldwideQuote: string;
+}, {
+    googleRating?: string | undefined;
+    googleReviewCount?: number | undefined;
+    googleProfileUrl?: string | undefined;
+    googleBreakdown?: {
+        stars: number;
+        count?: number | undefined;
+        percentage?: number | undefined;
+    }[] | undefined;
+    trustpilotRating?: string | undefined;
+    trustpilotReviewCount?: number | undefined;
+    trustpilotProfileUrl?: string | undefined;
+    patientsWorldwideLabel?: string | undefined;
+    patientsCountriesLabel?: string | undefined;
+    patientsWorldwideQuote?: string | undefined;
+}>;
+export type ReviewsSummaryMetrics = z.infer<typeof ReviewsSummaryMetricsSchema>;
+export declare const AboutReviewsIntegrationStatusSchema: z.ZodObject<{
+    googleStatus: z.ZodDefault<z.ZodEnum<["connected", "unconfigured", "error", "manual"]>>;
+    googleLastSyncedAt: z.ZodOptional<z.ZodString>;
+    googleLastError: z.ZodOptional<z.ZodString>;
+    trustpilotStatus: z.ZodDefault<z.ZodEnum<["connected", "unconfigured", "error", "manual"]>>;
+    trustpilotLastSyncedAt: z.ZodOptional<z.ZodString>;
+    trustpilotLastError: z.ZodOptional<z.ZodString>;
+    usingFallback: z.ZodDefault<z.ZodBoolean>;
+    resolvedFrom: z.ZodDefault<z.ZodEnum<["live", "manual", "hybrid"]>>;
+}, "strip", z.ZodTypeAny, {
+    googleStatus: "error" | "manual" | "connected" | "unconfigured";
+    trustpilotStatus: "error" | "manual" | "connected" | "unconfigured";
+    usingFallback: boolean;
+    resolvedFrom: "manual" | "live" | "hybrid";
+    googleLastSyncedAt?: string | undefined;
+    googleLastError?: string | undefined;
+    trustpilotLastSyncedAt?: string | undefined;
+    trustpilotLastError?: string | undefined;
+}, {
+    googleStatus?: "error" | "manual" | "connected" | "unconfigured" | undefined;
+    googleLastSyncedAt?: string | undefined;
+    googleLastError?: string | undefined;
+    trustpilotStatus?: "error" | "manual" | "connected" | "unconfigured" | undefined;
+    trustpilotLastSyncedAt?: string | undefined;
+    trustpilotLastError?: string | undefined;
+    usingFallback?: boolean | undefined;
+    resolvedFrom?: "manual" | "live" | "hybrid" | undefined;
+}>;
+export type AboutReviewsIntegrationStatus = z.infer<typeof AboutReviewsIntegrationStatusSchema>;
+export declare const AboutReviewsSectionSchema: z.ZodObject<{
+    sectionHeading: z.ZodDefault<z.ZodString>;
+    sectionSubheading: z.ZodDefault<z.ZodString>;
+    activeSourceMode: z.ZodDefault<z.ZodEnum<["auto", "manual"]>>;
+    fallbackWhenBroken: z.ZodDefault<z.ZodBoolean>;
+    manualSummary: z.ZodDefault<z.ZodObject<{
+        googleRating: z.ZodDefault<z.ZodString>;
+        googleReviewCount: z.ZodDefault<z.ZodNumber>;
+        googleProfileUrl: z.ZodDefault<z.ZodString>;
+        googleBreakdown: z.ZodDefault<z.ZodArray<z.ZodObject<{
+            stars: z.ZodNumber;
+            count: z.ZodDefault<z.ZodNumber>;
+            percentage: z.ZodDefault<z.ZodNumber>;
+        }, "strip", z.ZodTypeAny, {
+            stars: number;
+            count: number;
+            percentage: number;
+        }, {
+            stars: number;
+            count?: number | undefined;
+            percentage?: number | undefined;
+        }>, "many">>;
+        trustpilotRating: z.ZodDefault<z.ZodString>;
+        trustpilotReviewCount: z.ZodDefault<z.ZodNumber>;
+        trustpilotProfileUrl: z.ZodDefault<z.ZodString>;
+        patientsWorldwideLabel: z.ZodDefault<z.ZodString>;
+        patientsCountriesLabel: z.ZodDefault<z.ZodString>;
+        patientsWorldwideQuote: z.ZodDefault<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        googleRating: string;
+        googleReviewCount: number;
+        googleProfileUrl: string;
+        googleBreakdown: {
+            stars: number;
+            count: number;
+            percentage: number;
+        }[];
+        trustpilotRating: string;
+        trustpilotReviewCount: number;
+        trustpilotProfileUrl: string;
+        patientsWorldwideLabel: string;
+        patientsCountriesLabel: string;
+        patientsWorldwideQuote: string;
+    }, {
+        googleRating?: string | undefined;
+        googleReviewCount?: number | undefined;
+        googleProfileUrl?: string | undefined;
+        googleBreakdown?: {
+            stars: number;
+            count?: number | undefined;
+            percentage?: number | undefined;
+        }[] | undefined;
+        trustpilotRating?: string | undefined;
+        trustpilotReviewCount?: number | undefined;
+        trustpilotProfileUrl?: string | undefined;
+        patientsWorldwideLabel?: string | undefined;
+        patientsCountriesLabel?: string | undefined;
+        patientsWorldwideQuote?: string | undefined;
+    }>>;
+    manualTestimonials: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        authorName: z.ZodString;
+        authorRoleOrLocation: z.ZodDefault<z.ZodString>;
+        avatarUrl: z.ZodDefault<z.ZodString>;
+        rating: z.ZodDefault<z.ZodNumber>;
+        quote: z.ZodString;
+        source: z.ZodDefault<z.ZodEnum<["google", "trustpilot", "manual"]>>;
+        sourceLabel: z.ZodDefault<z.ZodString>;
+        dateLabel: z.ZodOptional<z.ZodString>;
+        featured: z.ZodDefault<z.ZodBoolean>;
+        active: z.ZodDefault<z.ZodBoolean>;
+        order: z.ZodDefault<z.ZodNumber>;
+    }, "strip", z.ZodTypeAny, {
+        id: string;
+        avatarUrl: string;
+        quote: string;
+        source: "manual" | "google" | "trustpilot";
+        authorName: string;
+        rating: number;
+        order: number;
+        active: boolean;
+        featured: boolean;
+        authorRoleOrLocation: string;
+        sourceLabel: string;
+        dateLabel?: string | undefined;
+    }, {
+        id: string;
+        quote: string;
+        authorName: string;
+        avatarUrl?: string | undefined;
+        source?: "manual" | "google" | "trustpilot" | undefined;
+        rating?: number | undefined;
+        order?: number | undefined;
+        active?: boolean | undefined;
+        featured?: boolean | undefined;
+        authorRoleOrLocation?: string | undefined;
+        sourceLabel?: string | undefined;
+        dateLabel?: string | undefined;
+    }>, "many">>;
+    syncedSummary: z.ZodOptional<z.ZodObject<{
+        googleRating: z.ZodDefault<z.ZodString>;
+        googleReviewCount: z.ZodDefault<z.ZodNumber>;
+        googleProfileUrl: z.ZodDefault<z.ZodString>;
+        googleBreakdown: z.ZodDefault<z.ZodArray<z.ZodObject<{
+            stars: z.ZodNumber;
+            count: z.ZodDefault<z.ZodNumber>;
+            percentage: z.ZodDefault<z.ZodNumber>;
+        }, "strip", z.ZodTypeAny, {
+            stars: number;
+            count: number;
+            percentage: number;
+        }, {
+            stars: number;
+            count?: number | undefined;
+            percentage?: number | undefined;
+        }>, "many">>;
+        trustpilotRating: z.ZodDefault<z.ZodString>;
+        trustpilotReviewCount: z.ZodDefault<z.ZodNumber>;
+        trustpilotProfileUrl: z.ZodDefault<z.ZodString>;
+        patientsWorldwideLabel: z.ZodDefault<z.ZodString>;
+        patientsCountriesLabel: z.ZodDefault<z.ZodString>;
+        patientsWorldwideQuote: z.ZodDefault<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        googleRating: string;
+        googleReviewCount: number;
+        googleProfileUrl: string;
+        googleBreakdown: {
+            stars: number;
+            count: number;
+            percentage: number;
+        }[];
+        trustpilotRating: string;
+        trustpilotReviewCount: number;
+        trustpilotProfileUrl: string;
+        patientsWorldwideLabel: string;
+        patientsCountriesLabel: string;
+        patientsWorldwideQuote: string;
+    }, {
+        googleRating?: string | undefined;
+        googleReviewCount?: number | undefined;
+        googleProfileUrl?: string | undefined;
+        googleBreakdown?: {
+            stars: number;
+            count?: number | undefined;
+            percentage?: number | undefined;
+        }[] | undefined;
+        trustpilotRating?: string | undefined;
+        trustpilotReviewCount?: number | undefined;
+        trustpilotProfileUrl?: string | undefined;
+        patientsWorldwideLabel?: string | undefined;
+        patientsCountriesLabel?: string | undefined;
+        patientsWorldwideQuote?: string | undefined;
+    }>>;
+    syncedTestimonials: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        authorName: z.ZodString;
+        authorRoleOrLocation: z.ZodDefault<z.ZodString>;
+        avatarUrl: z.ZodDefault<z.ZodString>;
+        rating: z.ZodDefault<z.ZodNumber>;
+        quote: z.ZodString;
+        source: z.ZodDefault<z.ZodEnum<["google", "trustpilot", "manual"]>>;
+        sourceLabel: z.ZodDefault<z.ZodString>;
+        dateLabel: z.ZodOptional<z.ZodString>;
+        featured: z.ZodDefault<z.ZodBoolean>;
+        active: z.ZodDefault<z.ZodBoolean>;
+        order: z.ZodDefault<z.ZodNumber>;
+    }, "strip", z.ZodTypeAny, {
+        id: string;
+        avatarUrl: string;
+        quote: string;
+        source: "manual" | "google" | "trustpilot";
+        authorName: string;
+        rating: number;
+        order: number;
+        active: boolean;
+        featured: boolean;
+        authorRoleOrLocation: string;
+        sourceLabel: string;
+        dateLabel?: string | undefined;
+    }, {
+        id: string;
+        quote: string;
+        authorName: string;
+        avatarUrl?: string | undefined;
+        source?: "manual" | "google" | "trustpilot" | undefined;
+        rating?: number | undefined;
+        order?: number | undefined;
+        active?: boolean | undefined;
+        featured?: boolean | undefined;
+        authorRoleOrLocation?: string | undefined;
+        sourceLabel?: string | undefined;
+        dateLabel?: string | undefined;
+    }>, "many">>;
+    integrationStatus: z.ZodOptional<z.ZodObject<{
+        googleStatus: z.ZodDefault<z.ZodEnum<["connected", "unconfigured", "error", "manual"]>>;
+        googleLastSyncedAt: z.ZodOptional<z.ZodString>;
+        googleLastError: z.ZodOptional<z.ZodString>;
+        trustpilotStatus: z.ZodDefault<z.ZodEnum<["connected", "unconfigured", "error", "manual"]>>;
+        trustpilotLastSyncedAt: z.ZodOptional<z.ZodString>;
+        trustpilotLastError: z.ZodOptional<z.ZodString>;
+        usingFallback: z.ZodDefault<z.ZodBoolean>;
+        resolvedFrom: z.ZodDefault<z.ZodEnum<["live", "manual", "hybrid"]>>;
+    }, "strip", z.ZodTypeAny, {
+        googleStatus: "error" | "manual" | "connected" | "unconfigured";
+        trustpilotStatus: "error" | "manual" | "connected" | "unconfigured";
+        usingFallback: boolean;
+        resolvedFrom: "manual" | "live" | "hybrid";
+        googleLastSyncedAt?: string | undefined;
+        googleLastError?: string | undefined;
+        trustpilotLastSyncedAt?: string | undefined;
+        trustpilotLastError?: string | undefined;
+    }, {
+        googleStatus?: "error" | "manual" | "connected" | "unconfigured" | undefined;
+        googleLastSyncedAt?: string | undefined;
+        googleLastError?: string | undefined;
+        trustpilotStatus?: "error" | "manual" | "connected" | "unconfigured" | undefined;
+        trustpilotLastSyncedAt?: string | undefined;
+        trustpilotLastError?: string | undefined;
+        usingFallback?: boolean | undefined;
+        resolvedFrom?: "manual" | "live" | "hybrid" | undefined;
+    }>>;
+    resolvedSummary: z.ZodOptional<z.ZodObject<{
+        googleRating: z.ZodDefault<z.ZodString>;
+        googleReviewCount: z.ZodDefault<z.ZodNumber>;
+        googleProfileUrl: z.ZodDefault<z.ZodString>;
+        googleBreakdown: z.ZodDefault<z.ZodArray<z.ZodObject<{
+            stars: z.ZodNumber;
+            count: z.ZodDefault<z.ZodNumber>;
+            percentage: z.ZodDefault<z.ZodNumber>;
+        }, "strip", z.ZodTypeAny, {
+            stars: number;
+            count: number;
+            percentage: number;
+        }, {
+            stars: number;
+            count?: number | undefined;
+            percentage?: number | undefined;
+        }>, "many">>;
+        trustpilotRating: z.ZodDefault<z.ZodString>;
+        trustpilotReviewCount: z.ZodDefault<z.ZodNumber>;
+        trustpilotProfileUrl: z.ZodDefault<z.ZodString>;
+        patientsWorldwideLabel: z.ZodDefault<z.ZodString>;
+        patientsCountriesLabel: z.ZodDefault<z.ZodString>;
+        patientsWorldwideQuote: z.ZodDefault<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        googleRating: string;
+        googleReviewCount: number;
+        googleProfileUrl: string;
+        googleBreakdown: {
+            stars: number;
+            count: number;
+            percentage: number;
+        }[];
+        trustpilotRating: string;
+        trustpilotReviewCount: number;
+        trustpilotProfileUrl: string;
+        patientsWorldwideLabel: string;
+        patientsCountriesLabel: string;
+        patientsWorldwideQuote: string;
+    }, {
+        googleRating?: string | undefined;
+        googleReviewCount?: number | undefined;
+        googleProfileUrl?: string | undefined;
+        googleBreakdown?: {
+            stars: number;
+            count?: number | undefined;
+            percentage?: number | undefined;
+        }[] | undefined;
+        trustpilotRating?: string | undefined;
+        trustpilotReviewCount?: number | undefined;
+        trustpilotProfileUrl?: string | undefined;
+        patientsWorldwideLabel?: string | undefined;
+        patientsCountriesLabel?: string | undefined;
+        patientsWorldwideQuote?: string | undefined;
+    }>>;
+    resolvedTestimonials: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        authorName: z.ZodString;
+        authorRoleOrLocation: z.ZodDefault<z.ZodString>;
+        avatarUrl: z.ZodDefault<z.ZodString>;
+        rating: z.ZodDefault<z.ZodNumber>;
+        quote: z.ZodString;
+        source: z.ZodDefault<z.ZodEnum<["google", "trustpilot", "manual"]>>;
+        sourceLabel: z.ZodDefault<z.ZodString>;
+        dateLabel: z.ZodOptional<z.ZodString>;
+        featured: z.ZodDefault<z.ZodBoolean>;
+        active: z.ZodDefault<z.ZodBoolean>;
+        order: z.ZodDefault<z.ZodNumber>;
+    }, "strip", z.ZodTypeAny, {
+        id: string;
+        avatarUrl: string;
+        quote: string;
+        source: "manual" | "google" | "trustpilot";
+        authorName: string;
+        rating: number;
+        order: number;
+        active: boolean;
+        featured: boolean;
+        authorRoleOrLocation: string;
+        sourceLabel: string;
+        dateLabel?: string | undefined;
+    }, {
+        id: string;
+        quote: string;
+        authorName: string;
+        avatarUrl?: string | undefined;
+        source?: "manual" | "google" | "trustpilot" | undefined;
+        rating?: number | undefined;
+        order?: number | undefined;
+        active?: boolean | undefined;
+        featured?: boolean | undefined;
+        authorRoleOrLocation?: string | undefined;
+        sourceLabel?: string | undefined;
+        dateLabel?: string | undefined;
+    }>, "many">>;
+}, "strip", z.ZodTypeAny, {
+    sectionHeading: string;
+    sectionSubheading: string;
+    activeSourceMode: "auto" | "manual";
+    fallbackWhenBroken: boolean;
+    manualSummary: {
+        googleRating: string;
+        googleReviewCount: number;
+        googleProfileUrl: string;
+        googleBreakdown: {
+            stars: number;
+            count: number;
+            percentage: number;
+        }[];
+        trustpilotRating: string;
+        trustpilotReviewCount: number;
+        trustpilotProfileUrl: string;
+        patientsWorldwideLabel: string;
+        patientsCountriesLabel: string;
+        patientsWorldwideQuote: string;
+    };
+    manualTestimonials: {
+        id: string;
+        avatarUrl: string;
+        quote: string;
+        source: "manual" | "google" | "trustpilot";
+        authorName: string;
+        rating: number;
+        order: number;
+        active: boolean;
+        featured: boolean;
+        authorRoleOrLocation: string;
+        sourceLabel: string;
+        dateLabel?: string | undefined;
+    }[];
+    syncedTestimonials: {
+        id: string;
+        avatarUrl: string;
+        quote: string;
+        source: "manual" | "google" | "trustpilot";
+        authorName: string;
+        rating: number;
+        order: number;
+        active: boolean;
+        featured: boolean;
+        authorRoleOrLocation: string;
+        sourceLabel: string;
+        dateLabel?: string | undefined;
+    }[];
+    syncedSummary?: {
+        googleRating: string;
+        googleReviewCount: number;
+        googleProfileUrl: string;
+        googleBreakdown: {
+            stars: number;
+            count: number;
+            percentage: number;
+        }[];
+        trustpilotRating: string;
+        trustpilotReviewCount: number;
+        trustpilotProfileUrl: string;
+        patientsWorldwideLabel: string;
+        patientsCountriesLabel: string;
+        patientsWorldwideQuote: string;
+    } | undefined;
+    integrationStatus?: {
+        googleStatus: "error" | "manual" | "connected" | "unconfigured";
+        trustpilotStatus: "error" | "manual" | "connected" | "unconfigured";
+        usingFallback: boolean;
+        resolvedFrom: "manual" | "live" | "hybrid";
+        googleLastSyncedAt?: string | undefined;
+        googleLastError?: string | undefined;
+        trustpilotLastSyncedAt?: string | undefined;
+        trustpilotLastError?: string | undefined;
+    } | undefined;
+    resolvedSummary?: {
+        googleRating: string;
+        googleReviewCount: number;
+        googleProfileUrl: string;
+        googleBreakdown: {
+            stars: number;
+            count: number;
+            percentage: number;
+        }[];
+        trustpilotRating: string;
+        trustpilotReviewCount: number;
+        trustpilotProfileUrl: string;
+        patientsWorldwideLabel: string;
+        patientsCountriesLabel: string;
+        patientsWorldwideQuote: string;
+    } | undefined;
+    resolvedTestimonials?: {
+        id: string;
+        avatarUrl: string;
+        quote: string;
+        source: "manual" | "google" | "trustpilot";
+        authorName: string;
+        rating: number;
+        order: number;
+        active: boolean;
+        featured: boolean;
+        authorRoleOrLocation: string;
+        sourceLabel: string;
+        dateLabel?: string | undefined;
+    }[] | undefined;
+}, {
+    sectionHeading?: string | undefined;
+    sectionSubheading?: string | undefined;
+    activeSourceMode?: "auto" | "manual" | undefined;
+    fallbackWhenBroken?: boolean | undefined;
+    manualSummary?: {
+        googleRating?: string | undefined;
+        googleReviewCount?: number | undefined;
+        googleProfileUrl?: string | undefined;
+        googleBreakdown?: {
+            stars: number;
+            count?: number | undefined;
+            percentage?: number | undefined;
+        }[] | undefined;
+        trustpilotRating?: string | undefined;
+        trustpilotReviewCount?: number | undefined;
+        trustpilotProfileUrl?: string | undefined;
+        patientsWorldwideLabel?: string | undefined;
+        patientsCountriesLabel?: string | undefined;
+        patientsWorldwideQuote?: string | undefined;
+    } | undefined;
+    manualTestimonials?: {
+        id: string;
+        quote: string;
+        authorName: string;
+        avatarUrl?: string | undefined;
+        source?: "manual" | "google" | "trustpilot" | undefined;
+        rating?: number | undefined;
+        order?: number | undefined;
+        active?: boolean | undefined;
+        featured?: boolean | undefined;
+        authorRoleOrLocation?: string | undefined;
+        sourceLabel?: string | undefined;
+        dateLabel?: string | undefined;
+    }[] | undefined;
+    syncedSummary?: {
+        googleRating?: string | undefined;
+        googleReviewCount?: number | undefined;
+        googleProfileUrl?: string | undefined;
+        googleBreakdown?: {
+            stars: number;
+            count?: number | undefined;
+            percentage?: number | undefined;
+        }[] | undefined;
+        trustpilotRating?: string | undefined;
+        trustpilotReviewCount?: number | undefined;
+        trustpilotProfileUrl?: string | undefined;
+        patientsWorldwideLabel?: string | undefined;
+        patientsCountriesLabel?: string | undefined;
+        patientsWorldwideQuote?: string | undefined;
+    } | undefined;
+    syncedTestimonials?: {
+        id: string;
+        quote: string;
+        authorName: string;
+        avatarUrl?: string | undefined;
+        source?: "manual" | "google" | "trustpilot" | undefined;
+        rating?: number | undefined;
+        order?: number | undefined;
+        active?: boolean | undefined;
+        featured?: boolean | undefined;
+        authorRoleOrLocation?: string | undefined;
+        sourceLabel?: string | undefined;
+        dateLabel?: string | undefined;
+    }[] | undefined;
+    integrationStatus?: {
+        googleStatus?: "error" | "manual" | "connected" | "unconfigured" | undefined;
+        googleLastSyncedAt?: string | undefined;
+        googleLastError?: string | undefined;
+        trustpilotStatus?: "error" | "manual" | "connected" | "unconfigured" | undefined;
+        trustpilotLastSyncedAt?: string | undefined;
+        trustpilotLastError?: string | undefined;
+        usingFallback?: boolean | undefined;
+        resolvedFrom?: "manual" | "live" | "hybrid" | undefined;
+    } | undefined;
+    resolvedSummary?: {
+        googleRating?: string | undefined;
+        googleReviewCount?: number | undefined;
+        googleProfileUrl?: string | undefined;
+        googleBreakdown?: {
+            stars: number;
+            count?: number | undefined;
+            percentage?: number | undefined;
+        }[] | undefined;
+        trustpilotRating?: string | undefined;
+        trustpilotReviewCount?: number | undefined;
+        trustpilotProfileUrl?: string | undefined;
+        patientsWorldwideLabel?: string | undefined;
+        patientsCountriesLabel?: string | undefined;
+        patientsWorldwideQuote?: string | undefined;
+    } | undefined;
+    resolvedTestimonials?: {
+        id: string;
+        quote: string;
+        authorName: string;
+        avatarUrl?: string | undefined;
+        source?: "manual" | "google" | "trustpilot" | undefined;
+        rating?: number | undefined;
+        order?: number | undefined;
+        active?: boolean | undefined;
+        featured?: boolean | undefined;
+        authorRoleOrLocation?: string | undefined;
+        sourceLabel?: string | undefined;
+        dateLabel?: string | undefined;
+    }[] | undefined;
+}>;
+export type AboutReviewsSection = z.infer<typeof AboutReviewsSectionSchema>;
 export declare const AboutPagePayloadSchema: z.ZodObject<{
     headline: z.ZodDefault<z.ZodString>;
     subheadline: z.ZodDefault<z.ZodString>;
@@ -1721,6 +2387,532 @@ export declare const AboutPagePayloadSchema: z.ZodObject<{
         bio?: string | undefined;
         credentials?: string | undefined;
     }>, "many">>;
+    reviewsSection: z.ZodOptional<z.ZodObject<{
+        sectionHeading: z.ZodDefault<z.ZodString>;
+        sectionSubheading: z.ZodDefault<z.ZodString>;
+        activeSourceMode: z.ZodDefault<z.ZodEnum<["auto", "manual"]>>;
+        fallbackWhenBroken: z.ZodDefault<z.ZodBoolean>;
+        manualSummary: z.ZodDefault<z.ZodObject<{
+            googleRating: z.ZodDefault<z.ZodString>;
+            googleReviewCount: z.ZodDefault<z.ZodNumber>;
+            googleProfileUrl: z.ZodDefault<z.ZodString>;
+            googleBreakdown: z.ZodDefault<z.ZodArray<z.ZodObject<{
+                stars: z.ZodNumber;
+                count: z.ZodDefault<z.ZodNumber>;
+                percentage: z.ZodDefault<z.ZodNumber>;
+            }, "strip", z.ZodTypeAny, {
+                stars: number;
+                count: number;
+                percentage: number;
+            }, {
+                stars: number;
+                count?: number | undefined;
+                percentage?: number | undefined;
+            }>, "many">>;
+            trustpilotRating: z.ZodDefault<z.ZodString>;
+            trustpilotReviewCount: z.ZodDefault<z.ZodNumber>;
+            trustpilotProfileUrl: z.ZodDefault<z.ZodString>;
+            patientsWorldwideLabel: z.ZodDefault<z.ZodString>;
+            patientsCountriesLabel: z.ZodDefault<z.ZodString>;
+            patientsWorldwideQuote: z.ZodDefault<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            googleRating: string;
+            googleReviewCount: number;
+            googleProfileUrl: string;
+            googleBreakdown: {
+                stars: number;
+                count: number;
+                percentage: number;
+            }[];
+            trustpilotRating: string;
+            trustpilotReviewCount: number;
+            trustpilotProfileUrl: string;
+            patientsWorldwideLabel: string;
+            patientsCountriesLabel: string;
+            patientsWorldwideQuote: string;
+        }, {
+            googleRating?: string | undefined;
+            googleReviewCount?: number | undefined;
+            googleProfileUrl?: string | undefined;
+            googleBreakdown?: {
+                stars: number;
+                count?: number | undefined;
+                percentage?: number | undefined;
+            }[] | undefined;
+            trustpilotRating?: string | undefined;
+            trustpilotReviewCount?: number | undefined;
+            trustpilotProfileUrl?: string | undefined;
+            patientsWorldwideLabel?: string | undefined;
+            patientsCountriesLabel?: string | undefined;
+            patientsWorldwideQuote?: string | undefined;
+        }>>;
+        manualTestimonials: z.ZodDefault<z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            authorName: z.ZodString;
+            authorRoleOrLocation: z.ZodDefault<z.ZodString>;
+            avatarUrl: z.ZodDefault<z.ZodString>;
+            rating: z.ZodDefault<z.ZodNumber>;
+            quote: z.ZodString;
+            source: z.ZodDefault<z.ZodEnum<["google", "trustpilot", "manual"]>>;
+            sourceLabel: z.ZodDefault<z.ZodString>;
+            dateLabel: z.ZodOptional<z.ZodString>;
+            featured: z.ZodDefault<z.ZodBoolean>;
+            active: z.ZodDefault<z.ZodBoolean>;
+            order: z.ZodDefault<z.ZodNumber>;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            avatarUrl: string;
+            quote: string;
+            source: "manual" | "google" | "trustpilot";
+            authorName: string;
+            rating: number;
+            order: number;
+            active: boolean;
+            featured: boolean;
+            authorRoleOrLocation: string;
+            sourceLabel: string;
+            dateLabel?: string | undefined;
+        }, {
+            id: string;
+            quote: string;
+            authorName: string;
+            avatarUrl?: string | undefined;
+            source?: "manual" | "google" | "trustpilot" | undefined;
+            rating?: number | undefined;
+            order?: number | undefined;
+            active?: boolean | undefined;
+            featured?: boolean | undefined;
+            authorRoleOrLocation?: string | undefined;
+            sourceLabel?: string | undefined;
+            dateLabel?: string | undefined;
+        }>, "many">>;
+        syncedSummary: z.ZodOptional<z.ZodObject<{
+            googleRating: z.ZodDefault<z.ZodString>;
+            googleReviewCount: z.ZodDefault<z.ZodNumber>;
+            googleProfileUrl: z.ZodDefault<z.ZodString>;
+            googleBreakdown: z.ZodDefault<z.ZodArray<z.ZodObject<{
+                stars: z.ZodNumber;
+                count: z.ZodDefault<z.ZodNumber>;
+                percentage: z.ZodDefault<z.ZodNumber>;
+            }, "strip", z.ZodTypeAny, {
+                stars: number;
+                count: number;
+                percentage: number;
+            }, {
+                stars: number;
+                count?: number | undefined;
+                percentage?: number | undefined;
+            }>, "many">>;
+            trustpilotRating: z.ZodDefault<z.ZodString>;
+            trustpilotReviewCount: z.ZodDefault<z.ZodNumber>;
+            trustpilotProfileUrl: z.ZodDefault<z.ZodString>;
+            patientsWorldwideLabel: z.ZodDefault<z.ZodString>;
+            patientsCountriesLabel: z.ZodDefault<z.ZodString>;
+            patientsWorldwideQuote: z.ZodDefault<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            googleRating: string;
+            googleReviewCount: number;
+            googleProfileUrl: string;
+            googleBreakdown: {
+                stars: number;
+                count: number;
+                percentage: number;
+            }[];
+            trustpilotRating: string;
+            trustpilotReviewCount: number;
+            trustpilotProfileUrl: string;
+            patientsWorldwideLabel: string;
+            patientsCountriesLabel: string;
+            patientsWorldwideQuote: string;
+        }, {
+            googleRating?: string | undefined;
+            googleReviewCount?: number | undefined;
+            googleProfileUrl?: string | undefined;
+            googleBreakdown?: {
+                stars: number;
+                count?: number | undefined;
+                percentage?: number | undefined;
+            }[] | undefined;
+            trustpilotRating?: string | undefined;
+            trustpilotReviewCount?: number | undefined;
+            trustpilotProfileUrl?: string | undefined;
+            patientsWorldwideLabel?: string | undefined;
+            patientsCountriesLabel?: string | undefined;
+            patientsWorldwideQuote?: string | undefined;
+        }>>;
+        syncedTestimonials: z.ZodDefault<z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            authorName: z.ZodString;
+            authorRoleOrLocation: z.ZodDefault<z.ZodString>;
+            avatarUrl: z.ZodDefault<z.ZodString>;
+            rating: z.ZodDefault<z.ZodNumber>;
+            quote: z.ZodString;
+            source: z.ZodDefault<z.ZodEnum<["google", "trustpilot", "manual"]>>;
+            sourceLabel: z.ZodDefault<z.ZodString>;
+            dateLabel: z.ZodOptional<z.ZodString>;
+            featured: z.ZodDefault<z.ZodBoolean>;
+            active: z.ZodDefault<z.ZodBoolean>;
+            order: z.ZodDefault<z.ZodNumber>;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            avatarUrl: string;
+            quote: string;
+            source: "manual" | "google" | "trustpilot";
+            authorName: string;
+            rating: number;
+            order: number;
+            active: boolean;
+            featured: boolean;
+            authorRoleOrLocation: string;
+            sourceLabel: string;
+            dateLabel?: string | undefined;
+        }, {
+            id: string;
+            quote: string;
+            authorName: string;
+            avatarUrl?: string | undefined;
+            source?: "manual" | "google" | "trustpilot" | undefined;
+            rating?: number | undefined;
+            order?: number | undefined;
+            active?: boolean | undefined;
+            featured?: boolean | undefined;
+            authorRoleOrLocation?: string | undefined;
+            sourceLabel?: string | undefined;
+            dateLabel?: string | undefined;
+        }>, "many">>;
+        integrationStatus: z.ZodOptional<z.ZodObject<{
+            googleStatus: z.ZodDefault<z.ZodEnum<["connected", "unconfigured", "error", "manual"]>>;
+            googleLastSyncedAt: z.ZodOptional<z.ZodString>;
+            googleLastError: z.ZodOptional<z.ZodString>;
+            trustpilotStatus: z.ZodDefault<z.ZodEnum<["connected", "unconfigured", "error", "manual"]>>;
+            trustpilotLastSyncedAt: z.ZodOptional<z.ZodString>;
+            trustpilotLastError: z.ZodOptional<z.ZodString>;
+            usingFallback: z.ZodDefault<z.ZodBoolean>;
+            resolvedFrom: z.ZodDefault<z.ZodEnum<["live", "manual", "hybrid"]>>;
+        }, "strip", z.ZodTypeAny, {
+            googleStatus: "error" | "manual" | "connected" | "unconfigured";
+            trustpilotStatus: "error" | "manual" | "connected" | "unconfigured";
+            usingFallback: boolean;
+            resolvedFrom: "manual" | "live" | "hybrid";
+            googleLastSyncedAt?: string | undefined;
+            googleLastError?: string | undefined;
+            trustpilotLastSyncedAt?: string | undefined;
+            trustpilotLastError?: string | undefined;
+        }, {
+            googleStatus?: "error" | "manual" | "connected" | "unconfigured" | undefined;
+            googleLastSyncedAt?: string | undefined;
+            googleLastError?: string | undefined;
+            trustpilotStatus?: "error" | "manual" | "connected" | "unconfigured" | undefined;
+            trustpilotLastSyncedAt?: string | undefined;
+            trustpilotLastError?: string | undefined;
+            usingFallback?: boolean | undefined;
+            resolvedFrom?: "manual" | "live" | "hybrid" | undefined;
+        }>>;
+        resolvedSummary: z.ZodOptional<z.ZodObject<{
+            googleRating: z.ZodDefault<z.ZodString>;
+            googleReviewCount: z.ZodDefault<z.ZodNumber>;
+            googleProfileUrl: z.ZodDefault<z.ZodString>;
+            googleBreakdown: z.ZodDefault<z.ZodArray<z.ZodObject<{
+                stars: z.ZodNumber;
+                count: z.ZodDefault<z.ZodNumber>;
+                percentage: z.ZodDefault<z.ZodNumber>;
+            }, "strip", z.ZodTypeAny, {
+                stars: number;
+                count: number;
+                percentage: number;
+            }, {
+                stars: number;
+                count?: number | undefined;
+                percentage?: number | undefined;
+            }>, "many">>;
+            trustpilotRating: z.ZodDefault<z.ZodString>;
+            trustpilotReviewCount: z.ZodDefault<z.ZodNumber>;
+            trustpilotProfileUrl: z.ZodDefault<z.ZodString>;
+            patientsWorldwideLabel: z.ZodDefault<z.ZodString>;
+            patientsCountriesLabel: z.ZodDefault<z.ZodString>;
+            patientsWorldwideQuote: z.ZodDefault<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            googleRating: string;
+            googleReviewCount: number;
+            googleProfileUrl: string;
+            googleBreakdown: {
+                stars: number;
+                count: number;
+                percentage: number;
+            }[];
+            trustpilotRating: string;
+            trustpilotReviewCount: number;
+            trustpilotProfileUrl: string;
+            patientsWorldwideLabel: string;
+            patientsCountriesLabel: string;
+            patientsWorldwideQuote: string;
+        }, {
+            googleRating?: string | undefined;
+            googleReviewCount?: number | undefined;
+            googleProfileUrl?: string | undefined;
+            googleBreakdown?: {
+                stars: number;
+                count?: number | undefined;
+                percentage?: number | undefined;
+            }[] | undefined;
+            trustpilotRating?: string | undefined;
+            trustpilotReviewCount?: number | undefined;
+            trustpilotProfileUrl?: string | undefined;
+            patientsWorldwideLabel?: string | undefined;
+            patientsCountriesLabel?: string | undefined;
+            patientsWorldwideQuote?: string | undefined;
+        }>>;
+        resolvedTestimonials: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            authorName: z.ZodString;
+            authorRoleOrLocation: z.ZodDefault<z.ZodString>;
+            avatarUrl: z.ZodDefault<z.ZodString>;
+            rating: z.ZodDefault<z.ZodNumber>;
+            quote: z.ZodString;
+            source: z.ZodDefault<z.ZodEnum<["google", "trustpilot", "manual"]>>;
+            sourceLabel: z.ZodDefault<z.ZodString>;
+            dateLabel: z.ZodOptional<z.ZodString>;
+            featured: z.ZodDefault<z.ZodBoolean>;
+            active: z.ZodDefault<z.ZodBoolean>;
+            order: z.ZodDefault<z.ZodNumber>;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            avatarUrl: string;
+            quote: string;
+            source: "manual" | "google" | "trustpilot";
+            authorName: string;
+            rating: number;
+            order: number;
+            active: boolean;
+            featured: boolean;
+            authorRoleOrLocation: string;
+            sourceLabel: string;
+            dateLabel?: string | undefined;
+        }, {
+            id: string;
+            quote: string;
+            authorName: string;
+            avatarUrl?: string | undefined;
+            source?: "manual" | "google" | "trustpilot" | undefined;
+            rating?: number | undefined;
+            order?: number | undefined;
+            active?: boolean | undefined;
+            featured?: boolean | undefined;
+            authorRoleOrLocation?: string | undefined;
+            sourceLabel?: string | undefined;
+            dateLabel?: string | undefined;
+        }>, "many">>;
+    }, "strip", z.ZodTypeAny, {
+        sectionHeading: string;
+        sectionSubheading: string;
+        activeSourceMode: "auto" | "manual";
+        fallbackWhenBroken: boolean;
+        manualSummary: {
+            googleRating: string;
+            googleReviewCount: number;
+            googleProfileUrl: string;
+            googleBreakdown: {
+                stars: number;
+                count: number;
+                percentage: number;
+            }[];
+            trustpilotRating: string;
+            trustpilotReviewCount: number;
+            trustpilotProfileUrl: string;
+            patientsWorldwideLabel: string;
+            patientsCountriesLabel: string;
+            patientsWorldwideQuote: string;
+        };
+        manualTestimonials: {
+            id: string;
+            avatarUrl: string;
+            quote: string;
+            source: "manual" | "google" | "trustpilot";
+            authorName: string;
+            rating: number;
+            order: number;
+            active: boolean;
+            featured: boolean;
+            authorRoleOrLocation: string;
+            sourceLabel: string;
+            dateLabel?: string | undefined;
+        }[];
+        syncedTestimonials: {
+            id: string;
+            avatarUrl: string;
+            quote: string;
+            source: "manual" | "google" | "trustpilot";
+            authorName: string;
+            rating: number;
+            order: number;
+            active: boolean;
+            featured: boolean;
+            authorRoleOrLocation: string;
+            sourceLabel: string;
+            dateLabel?: string | undefined;
+        }[];
+        syncedSummary?: {
+            googleRating: string;
+            googleReviewCount: number;
+            googleProfileUrl: string;
+            googleBreakdown: {
+                stars: number;
+                count: number;
+                percentage: number;
+            }[];
+            trustpilotRating: string;
+            trustpilotReviewCount: number;
+            trustpilotProfileUrl: string;
+            patientsWorldwideLabel: string;
+            patientsCountriesLabel: string;
+            patientsWorldwideQuote: string;
+        } | undefined;
+        integrationStatus?: {
+            googleStatus: "error" | "manual" | "connected" | "unconfigured";
+            trustpilotStatus: "error" | "manual" | "connected" | "unconfigured";
+            usingFallback: boolean;
+            resolvedFrom: "manual" | "live" | "hybrid";
+            googleLastSyncedAt?: string | undefined;
+            googleLastError?: string | undefined;
+            trustpilotLastSyncedAt?: string | undefined;
+            trustpilotLastError?: string | undefined;
+        } | undefined;
+        resolvedSummary?: {
+            googleRating: string;
+            googleReviewCount: number;
+            googleProfileUrl: string;
+            googleBreakdown: {
+                stars: number;
+                count: number;
+                percentage: number;
+            }[];
+            trustpilotRating: string;
+            trustpilotReviewCount: number;
+            trustpilotProfileUrl: string;
+            patientsWorldwideLabel: string;
+            patientsCountriesLabel: string;
+            patientsWorldwideQuote: string;
+        } | undefined;
+        resolvedTestimonials?: {
+            id: string;
+            avatarUrl: string;
+            quote: string;
+            source: "manual" | "google" | "trustpilot";
+            authorName: string;
+            rating: number;
+            order: number;
+            active: boolean;
+            featured: boolean;
+            authorRoleOrLocation: string;
+            sourceLabel: string;
+            dateLabel?: string | undefined;
+        }[] | undefined;
+    }, {
+        sectionHeading?: string | undefined;
+        sectionSubheading?: string | undefined;
+        activeSourceMode?: "auto" | "manual" | undefined;
+        fallbackWhenBroken?: boolean | undefined;
+        manualSummary?: {
+            googleRating?: string | undefined;
+            googleReviewCount?: number | undefined;
+            googleProfileUrl?: string | undefined;
+            googleBreakdown?: {
+                stars: number;
+                count?: number | undefined;
+                percentage?: number | undefined;
+            }[] | undefined;
+            trustpilotRating?: string | undefined;
+            trustpilotReviewCount?: number | undefined;
+            trustpilotProfileUrl?: string | undefined;
+            patientsWorldwideLabel?: string | undefined;
+            patientsCountriesLabel?: string | undefined;
+            patientsWorldwideQuote?: string | undefined;
+        } | undefined;
+        manualTestimonials?: {
+            id: string;
+            quote: string;
+            authorName: string;
+            avatarUrl?: string | undefined;
+            source?: "manual" | "google" | "trustpilot" | undefined;
+            rating?: number | undefined;
+            order?: number | undefined;
+            active?: boolean | undefined;
+            featured?: boolean | undefined;
+            authorRoleOrLocation?: string | undefined;
+            sourceLabel?: string | undefined;
+            dateLabel?: string | undefined;
+        }[] | undefined;
+        syncedSummary?: {
+            googleRating?: string | undefined;
+            googleReviewCount?: number | undefined;
+            googleProfileUrl?: string | undefined;
+            googleBreakdown?: {
+                stars: number;
+                count?: number | undefined;
+                percentage?: number | undefined;
+            }[] | undefined;
+            trustpilotRating?: string | undefined;
+            trustpilotReviewCount?: number | undefined;
+            trustpilotProfileUrl?: string | undefined;
+            patientsWorldwideLabel?: string | undefined;
+            patientsCountriesLabel?: string | undefined;
+            patientsWorldwideQuote?: string | undefined;
+        } | undefined;
+        syncedTestimonials?: {
+            id: string;
+            quote: string;
+            authorName: string;
+            avatarUrl?: string | undefined;
+            source?: "manual" | "google" | "trustpilot" | undefined;
+            rating?: number | undefined;
+            order?: number | undefined;
+            active?: boolean | undefined;
+            featured?: boolean | undefined;
+            authorRoleOrLocation?: string | undefined;
+            sourceLabel?: string | undefined;
+            dateLabel?: string | undefined;
+        }[] | undefined;
+        integrationStatus?: {
+            googleStatus?: "error" | "manual" | "connected" | "unconfigured" | undefined;
+            googleLastSyncedAt?: string | undefined;
+            googleLastError?: string | undefined;
+            trustpilotStatus?: "error" | "manual" | "connected" | "unconfigured" | undefined;
+            trustpilotLastSyncedAt?: string | undefined;
+            trustpilotLastError?: string | undefined;
+            usingFallback?: boolean | undefined;
+            resolvedFrom?: "manual" | "live" | "hybrid" | undefined;
+        } | undefined;
+        resolvedSummary?: {
+            googleRating?: string | undefined;
+            googleReviewCount?: number | undefined;
+            googleProfileUrl?: string | undefined;
+            googleBreakdown?: {
+                stars: number;
+                count?: number | undefined;
+                percentage?: number | undefined;
+            }[] | undefined;
+            trustpilotRating?: string | undefined;
+            trustpilotReviewCount?: number | undefined;
+            trustpilotProfileUrl?: string | undefined;
+            patientsWorldwideLabel?: string | undefined;
+            patientsCountriesLabel?: string | undefined;
+            patientsWorldwideQuote?: string | undefined;
+        } | undefined;
+        resolvedTestimonials?: {
+            id: string;
+            quote: string;
+            authorName: string;
+            avatarUrl?: string | undefined;
+            source?: "manual" | "google" | "trustpilot" | undefined;
+            rating?: number | undefined;
+            order?: number | undefined;
+            active?: boolean | undefined;
+            featured?: boolean | undefined;
+            authorRoleOrLocation?: string | undefined;
+            sourceLabel?: string | undefined;
+            dateLabel?: string | undefined;
+        }[] | undefined;
+    }>>;
 }, "strip", z.ZodTypeAny, {
     headline: string;
     subheadline: string;
@@ -1749,6 +2941,112 @@ export declare const AboutPagePayloadSchema: z.ZodObject<{
         bio: string;
         credentials: string;
     }[];
+    reviewsSection?: {
+        sectionHeading: string;
+        sectionSubheading: string;
+        activeSourceMode: "auto" | "manual";
+        fallbackWhenBroken: boolean;
+        manualSummary: {
+            googleRating: string;
+            googleReviewCount: number;
+            googleProfileUrl: string;
+            googleBreakdown: {
+                stars: number;
+                count: number;
+                percentage: number;
+            }[];
+            trustpilotRating: string;
+            trustpilotReviewCount: number;
+            trustpilotProfileUrl: string;
+            patientsWorldwideLabel: string;
+            patientsCountriesLabel: string;
+            patientsWorldwideQuote: string;
+        };
+        manualTestimonials: {
+            id: string;
+            avatarUrl: string;
+            quote: string;
+            source: "manual" | "google" | "trustpilot";
+            authorName: string;
+            rating: number;
+            order: number;
+            active: boolean;
+            featured: boolean;
+            authorRoleOrLocation: string;
+            sourceLabel: string;
+            dateLabel?: string | undefined;
+        }[];
+        syncedTestimonials: {
+            id: string;
+            avatarUrl: string;
+            quote: string;
+            source: "manual" | "google" | "trustpilot";
+            authorName: string;
+            rating: number;
+            order: number;
+            active: boolean;
+            featured: boolean;
+            authorRoleOrLocation: string;
+            sourceLabel: string;
+            dateLabel?: string | undefined;
+        }[];
+        syncedSummary?: {
+            googleRating: string;
+            googleReviewCount: number;
+            googleProfileUrl: string;
+            googleBreakdown: {
+                stars: number;
+                count: number;
+                percentage: number;
+            }[];
+            trustpilotRating: string;
+            trustpilotReviewCount: number;
+            trustpilotProfileUrl: string;
+            patientsWorldwideLabel: string;
+            patientsCountriesLabel: string;
+            patientsWorldwideQuote: string;
+        } | undefined;
+        integrationStatus?: {
+            googleStatus: "error" | "manual" | "connected" | "unconfigured";
+            trustpilotStatus: "error" | "manual" | "connected" | "unconfigured";
+            usingFallback: boolean;
+            resolvedFrom: "manual" | "live" | "hybrid";
+            googleLastSyncedAt?: string | undefined;
+            googleLastError?: string | undefined;
+            trustpilotLastSyncedAt?: string | undefined;
+            trustpilotLastError?: string | undefined;
+        } | undefined;
+        resolvedSummary?: {
+            googleRating: string;
+            googleReviewCount: number;
+            googleProfileUrl: string;
+            googleBreakdown: {
+                stars: number;
+                count: number;
+                percentage: number;
+            }[];
+            trustpilotRating: string;
+            trustpilotReviewCount: number;
+            trustpilotProfileUrl: string;
+            patientsWorldwideLabel: string;
+            patientsCountriesLabel: string;
+            patientsWorldwideQuote: string;
+        } | undefined;
+        resolvedTestimonials?: {
+            id: string;
+            avatarUrl: string;
+            quote: string;
+            source: "manual" | "google" | "trustpilot";
+            authorName: string;
+            rating: number;
+            order: number;
+            active: boolean;
+            featured: boolean;
+            authorRoleOrLocation: string;
+            sourceLabel: string;
+            dateLabel?: string | undefined;
+        }[] | undefined;
+    } | undefined;
 }, {
     headline?: string | undefined;
     subheadline?: string | undefined;
@@ -1777,6 +3075,112 @@ export declare const AboutPagePayloadSchema: z.ZodObject<{
         bio?: string | undefined;
         credentials?: string | undefined;
     }[] | undefined;
+    reviewsSection?: {
+        sectionHeading?: string | undefined;
+        sectionSubheading?: string | undefined;
+        activeSourceMode?: "auto" | "manual" | undefined;
+        fallbackWhenBroken?: boolean | undefined;
+        manualSummary?: {
+            googleRating?: string | undefined;
+            googleReviewCount?: number | undefined;
+            googleProfileUrl?: string | undefined;
+            googleBreakdown?: {
+                stars: number;
+                count?: number | undefined;
+                percentage?: number | undefined;
+            }[] | undefined;
+            trustpilotRating?: string | undefined;
+            trustpilotReviewCount?: number | undefined;
+            trustpilotProfileUrl?: string | undefined;
+            patientsWorldwideLabel?: string | undefined;
+            patientsCountriesLabel?: string | undefined;
+            patientsWorldwideQuote?: string | undefined;
+        } | undefined;
+        manualTestimonials?: {
+            id: string;
+            quote: string;
+            authorName: string;
+            avatarUrl?: string | undefined;
+            source?: "manual" | "google" | "trustpilot" | undefined;
+            rating?: number | undefined;
+            order?: number | undefined;
+            active?: boolean | undefined;
+            featured?: boolean | undefined;
+            authorRoleOrLocation?: string | undefined;
+            sourceLabel?: string | undefined;
+            dateLabel?: string | undefined;
+        }[] | undefined;
+        syncedSummary?: {
+            googleRating?: string | undefined;
+            googleReviewCount?: number | undefined;
+            googleProfileUrl?: string | undefined;
+            googleBreakdown?: {
+                stars: number;
+                count?: number | undefined;
+                percentage?: number | undefined;
+            }[] | undefined;
+            trustpilotRating?: string | undefined;
+            trustpilotReviewCount?: number | undefined;
+            trustpilotProfileUrl?: string | undefined;
+            patientsWorldwideLabel?: string | undefined;
+            patientsCountriesLabel?: string | undefined;
+            patientsWorldwideQuote?: string | undefined;
+        } | undefined;
+        syncedTestimonials?: {
+            id: string;
+            quote: string;
+            authorName: string;
+            avatarUrl?: string | undefined;
+            source?: "manual" | "google" | "trustpilot" | undefined;
+            rating?: number | undefined;
+            order?: number | undefined;
+            active?: boolean | undefined;
+            featured?: boolean | undefined;
+            authorRoleOrLocation?: string | undefined;
+            sourceLabel?: string | undefined;
+            dateLabel?: string | undefined;
+        }[] | undefined;
+        integrationStatus?: {
+            googleStatus?: "error" | "manual" | "connected" | "unconfigured" | undefined;
+            googleLastSyncedAt?: string | undefined;
+            googleLastError?: string | undefined;
+            trustpilotStatus?: "error" | "manual" | "connected" | "unconfigured" | undefined;
+            trustpilotLastSyncedAt?: string | undefined;
+            trustpilotLastError?: string | undefined;
+            usingFallback?: boolean | undefined;
+            resolvedFrom?: "manual" | "live" | "hybrid" | undefined;
+        } | undefined;
+        resolvedSummary?: {
+            googleRating?: string | undefined;
+            googleReviewCount?: number | undefined;
+            googleProfileUrl?: string | undefined;
+            googleBreakdown?: {
+                stars: number;
+                count?: number | undefined;
+                percentage?: number | undefined;
+            }[] | undefined;
+            trustpilotRating?: string | undefined;
+            trustpilotReviewCount?: number | undefined;
+            trustpilotProfileUrl?: string | undefined;
+            patientsWorldwideLabel?: string | undefined;
+            patientsCountriesLabel?: string | undefined;
+            patientsWorldwideQuote?: string | undefined;
+        } | undefined;
+        resolvedTestimonials?: {
+            id: string;
+            quote: string;
+            authorName: string;
+            avatarUrl?: string | undefined;
+            source?: "manual" | "google" | "trustpilot" | undefined;
+            rating?: number | undefined;
+            order?: number | undefined;
+            active?: boolean | undefined;
+            featured?: boolean | undefined;
+            authorRoleOrLocation?: string | undefined;
+            sourceLabel?: string | undefined;
+            dateLabel?: string | undefined;
+        }[] | undefined;
+    } | undefined;
 }>;
 export type AboutPagePayload = z.infer<typeof AboutPagePayloadSchema>;
 export declare const UpdatePagePayloadDTO: z.ZodObject<{

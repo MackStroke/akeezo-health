@@ -21,16 +21,23 @@ import {
 import { useTheme } from "../context/ThemeContext.js";
 import {
   THEME_PRESETS,
+  AKEEZO_BRAND_PRIMARY,
+  AKEEZO_BRAND_SECONDARY,
+  getWcagContrastRatio,
   type WebsiteTheme,
   type AdminTheme,
 } from "@akeezo/contracts";
+import { AkeezoPaletteSystemPanel } from "./AkeezoPaletteSystemPanel.js";
 
 export const ThemeStudioView: React.FC = () => {
   const {
     websiteTheme,
     adminTheme,
+    autoHarmonize,
+    setAutoHarmonize,
     updateWebsiteToken,
     updateAdminToken,
+    harmonizeFromBrandColors,
     applyPreset,
     resetToDefaults,
     saveTheme,
@@ -41,7 +48,7 @@ export const ThemeStudioView: React.FC = () => {
 
   const [activeScope, setActiveScope] = useState<"website" | "admin">("website");
   const [activeCategory, setActiveCategory] = useState<
-    "colors" | "surfaces" | "typography" | "geometry"
+    "colors" | "palette" | "surfaces" | "typography" | "geometry"
   >("colors");
   const [presetTarget, setPresetTarget] = useState<"both" | "active">("both");
 
@@ -314,54 +321,104 @@ export const ThemeStudioView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT COLUMN (7 COLS): TOKEN CONTROLS */}
         <div className="lg:col-span-7 space-y-4">
+          {/* Auto-Harmonize Color Theory Engine Banner */}
+          <div className="rounded-2xl border border-[#BFF1EF] bg-[#F0FCFB] p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <div className="text-xs font-bold text-[#003431] flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-[#00736E]" />
+                <span>Akeezo Color Theory &amp; WCAG AA Algo Engine</span>
+              </div>
+              <p className="text-[11px] text-[#00504C]">
+                Changing Primary 01 / 02 or Light/Dark mode automatically derives 50–950 scales, subtle surfaces, cool neutrals, and AA-compliant white-text button shades (&ge; 4.5:1).
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <label className="inline-flex items-center gap-1.5 text-xs font-bold text-[#003431] bg-white px-2.5 py-1.5 rounded-xl border border-[#BFF1EF] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={autoHarmonize}
+                  onChange={(e) => setAutoHarmonize(e.target.checked)}
+                  className="rounded text-[#00736E]"
+                />
+                <span>Auto-Harmonize</span>
+              </label>
+              <button
+                type="button"
+                onClick={() =>
+                  harmonizeFromBrandColors({
+                    primaryColor: AKEEZO_BRAND_PRIMARY,
+                    secondaryColor: AKEEZO_BRAND_SECONDARY,
+                    mode: "light",
+                    target: "both",
+                  })
+                }
+                className="px-3 py-1.5 text-[11px] font-bold text-white bg-[#00736E] hover:bg-[#00504C] rounded-xl cursor-pointer transition"
+              >
+                Apply Akeezo Classic
+              </button>
+            </div>
+          </div>
+
           {/* Subcategory switcher */}
-          <div className="flex gap-2 p-1 bg-slate-100 rounded-xl">
+          <div className="flex flex-wrap gap-1.5 p-1 bg-slate-100 rounded-xl">
             <button
               type="button"
               onClick={() => setActiveCategory("colors")}
-              className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 ${
+              className={`flex-1 py-1.5 px-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 whitespace-nowrap ${
                 activeCategory === "colors"
                   ? "bg-white text-slate-800 shadow-xs"
                   : "text-slate-500 hover:text-slate-800"
               }`}
             >
-              <Palette className="w-3.5 h-3.5 text-[#007A6C]" />
-              <span>Palette & Actions</span>
+              <Palette className="w-3.5 h-3.5 text-[#00736E]" />
+              <span>Palette &amp; Actions</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveCategory("palette")}
+              className={`flex-1 py-1.5 px-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                activeCategory === "palette"
+                  ? "bg-white text-slate-800 shadow-xs"
+                  : "text-slate-500 hover:text-slate-800"
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#00736E]" />
+              <span>Scales (50–950) &amp; CSS</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveCategory("surfaces")}
-              className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 ${
+              className={`flex-1 py-1.5 px-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 whitespace-nowrap ${
                 activeCategory === "surfaces"
                   ? "bg-white text-slate-800 shadow-xs"
                   : "text-slate-500 hover:text-slate-800"
               }`}
             >
-              <Layers className="w-3.5 h-3.5 text-[#007A6C]" />
-              <span>Surfaces & Borders</span>
+              <Layers className="w-3.5 h-3.5 text-[#00736E]" />
+              <span>Surfaces &amp; Borders</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveCategory("typography")}
-              className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 ${
+              className={`flex-1 py-1.5 px-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 whitespace-nowrap ${
                 activeCategory === "typography"
                   ? "bg-white text-slate-800 shadow-xs"
                   : "text-slate-500 hover:text-slate-800"
               }`}
             >
-              <Type className="w-3.5 h-3.5 text-[#007A6C]" />
+              <Type className="w-3.5 h-3.5 text-[#00736E]" />
               <span>Typography</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveCategory("geometry")}
-              className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 ${
+              className={`flex-1 py-1.5 px-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 whitespace-nowrap ${
                 activeCategory === "geometry"
                   ? "bg-white text-slate-800 shadow-xs"
                   : "text-slate-500 hover:text-slate-800"
               }`}
             >
-              <Sliders className="w-3.5 h-3.5 text-[#007A6C]" />
+              <Sliders className="w-3.5 h-3.5 text-[#00736E]" />
               <span>Corner Radii</span>
             </button>
           </div>
@@ -375,10 +432,29 @@ export const ThemeStudioView: React.FC = () => {
                 borderColor: "var(--admin-border, #E2E8F0)",
               }}
             >
+              {activeCategory === "palette" && (
+                <AkeezoPaletteSystemPanel
+                  websiteTheme={websiteTheme}
+                  onApplyHarmonized={() =>
+                    harmonizeFromBrandColors({
+                      primaryColor: websiteTheme.primaryColor,
+                      secondaryColor: websiteTheme.secondaryColor,
+                      mode: websiteTheme.mode,
+                      target: "both",
+                    })
+                  }
+                />
+              )}
+
               {activeCategory === "colors" && (
                 <div className="space-y-4">
-                  <div className="text-xs font-bold" style={{ color: "var(--admin-text, #1E293B)" }}>
-                    Primary Brand & Interaction Palette
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold" style={{ color: "var(--admin-text, #131F24)" }}>
+                      Primary Brand &amp; Interaction Palette
+                    </span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                      White Text CTA Contrast: {getWcagContrastRatio("#FFFFFF", websiteTheme.actionColor)}:1 (AA &ge; 4.5)
+                    </span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <ColorField
@@ -722,6 +798,20 @@ export const ThemeStudioView: React.FC = () => {
                 borderColor: "var(--admin-border, #E2E8F0)",
               }}
             >
+              {activeCategory === "palette" && (
+                <AkeezoPaletteSystemPanel
+                  websiteTheme={websiteTheme}
+                  onApplyHarmonized={() =>
+                    harmonizeFromBrandColors({
+                      primaryColor: websiteTheme.primaryColor,
+                      secondaryColor: websiteTheme.secondaryColor,
+                      mode: websiteTheme.mode,
+                      target: "both",
+                    })
+                  }
+                />
+              )}
+
               {activeCategory === "colors" && (
                 <div className="space-y-4">
                   <div className="text-xs font-bold" style={{ color: "var(--admin-text, #1E293B)" }}>

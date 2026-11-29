@@ -26,6 +26,7 @@ import {
   Scale,
 } from "lucide-react";
 import { CatalogueItemsManager, type CatalogueItemType } from "./CatalogueItemsManager.js";
+import { AboutTestimonialsManager } from "./AboutTestimonialsManager.js";
 
 interface PageOption {
   slug: string;
@@ -804,6 +805,56 @@ export const PageContentTab: React.FC = () => {
                         </div>
                       </div>
                     </div>
+
+                    {/* Section 5: Testimonials, Google Reviews & Trustpilot */}
+                    <AboutTestimonialsManager
+                      reviewsSection={payload.reviewsSection}
+                      onChange={(nextReviewsSection) =>
+                        setPayload({
+                          ...payload,
+                          reviewsSection: nextReviewsSection,
+                        })
+                      }
+                      onSaveAboutPage={async (overrideReviewsSection) => {
+                        const updatedPayload = {
+                          ...payload,
+                          reviewsSection: overrideReviewsSection ?? payload.reviewsSection,
+                        };
+                        setPayload(updatedPayload);
+                        setSaving(true);
+                        setSaveErrorMsg("");
+                        try {
+                          const token =
+                            typeof window !== "undefined"
+                              ? localStorage.getItem("akeezo_auth_token")
+                              : null;
+                          const res = await fetch(`/api/v1/admin/pages/${selectedSlug}`, {
+                            method: "PUT",
+                            headers: {
+                              "Content-Type": "application/json",
+                              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                            },
+                            body: JSON.stringify({
+                              payload: updatedPayload,
+                              seo,
+                              publishImmediately: true,
+                            }),
+                          });
+                          const json = await res.json();
+                          if (!res.ok) {
+                            throw new Error(json?.error?.message || "Failed to publish About reviews");
+                          }
+                          if (json?.data?.revision?.payload) {
+                            setPayload(json.data.revision.payload);
+                          }
+                          setSaveSuccessMsg("About testimonials & review integrations published live!");
+                        } catch (err: any) {
+                          setSaveErrorMsg(err?.message || "Failed to publish About reviews");
+                        } finally {
+                          setSaving(false);
+                        }
+                      }}
+                    />
                   </div>
                 )}
               </div>

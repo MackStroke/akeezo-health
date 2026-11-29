@@ -5,6 +5,7 @@ import mongoose from "mongoose";
 import { SiteSettings, Page, ContentRevision, RouteEntry, EnquiryModel, PatientModel, CaseModel, CaseAuditLogModel, HospitalModel, PartnerModel, UserModel, MediaAssetModel, RedirectModel, ChangelogModel, BlogPostModel, QuoteModel, CommunityThreadModel, } from "../db/models/index.js";
 import { CURATED_COMMUNITY_THREADS, ALL_DESTINATIONS, DEFAULT_DESTINATIONS_LANDING_PAYLOAD } from "@akeezo/contracts";
 import { resolveAboutStats } from "../utils/aboutStats.js";
+import { resolveAboutReviews, syncAboutReviewsFromProviders } from "../utils/aboutReviews.js";
 import { hashPassword, verifyPassword, escapeRegex, verifyToken, requireAuth, requireRole, FALLBACK_USERS, } from "../utils/auth.js";
 import { DEFAULT_WEBSITE_THEME, DEFAULT_ADMIN_THEME, THEME_PRESETS, sanitizeCssValue, DEFAULT_MEDIA_OPTIMIZATION_SETTINGS, MediaOptimizationSettingsSchema, DEFAULT_PLATFORM_INTEGRATIONS, CreateChangelogDTO, UpdateChangelogDTO, CreateBlogPostDTO, UpdateBlogPostDTO, calculateSeoContentScore, DEFAULT_CAROUSEL_SLIDES, DEFAULT_CURRENCY_SETTINGS, DEFAULT_CURRENCY_RATES, } from "@akeezo/contracts";
 import { optimizeMediaBuffer, saveOptimizedFilesToDisk, optimizeExistingMediaDoc, getActiveMediaSettings, } from "../services/mediaOptimizationService.js";
@@ -640,6 +641,14 @@ function maskIntegrationsForClient(integrations) {
             ...base.googleAnalytics,
             ...(raw.googleAnalytics || {}),
         },
+        googleReviews: {
+            ...base.googleReviews,
+            ...(raw.googleReviews || {}),
+        },
+        trustpilot: {
+            ...base.trustpilot,
+            ...(raw.trustpilot || {}),
+        },
         googleAnalyticsId: raw.googleAnalytics?.measurementId ||
             raw.googleAnalyticsId ||
             base.googleAnalyticsId ||
@@ -659,6 +668,30 @@ function maskIntegrationsForClient(integrations) {
     }
     // Strip raw API key from client payload so it is never exposed in plaintext
     result.gemini.apiKey = "";
+    // Mask Google Reviews API key (do not fabricate dummy mask if unconfigured)
+    const gReviewsKey = result.googleReviews?.apiKey || "";
+    if (gReviewsKey && gReviewsKey.length > 4) {
+        result.googleReviews.apiKeyMasked = `${gReviewsKey.substring(0, 4)}${"•".repeat(Math.max(12, gReviewsKey.length - 4))}`;
+    }
+    else if (gReviewsKey) {
+        result.googleReviews.apiKeyMasked = "••••••";
+    }
+    else {
+        result.googleReviews.apiKeyMasked = "";
+    }
+    result.googleReviews.apiKey = "";
+    // Mask Trustpilot API key
+    const tpKey = result.trustpilot?.apiKey || "";
+    if (tpKey && tpKey.length > 4) {
+        result.trustpilot.apiKeyMasked = `${tpKey.substring(0, 4)}${"•".repeat(Math.max(12, tpKey.length - 4))}`;
+    }
+    else if (tpKey) {
+        result.trustpilot.apiKeyMasked = "••••••";
+    }
+    else {
+        result.trustpilot.apiKeyMasked = "";
+    }
+    result.trustpilot.apiKey = "";
     return result;
 }
 function processIntegrationsPayload(newIntegrations, existingIntegrations) {
@@ -690,6 +723,14 @@ function processIntegrationsPayload(newIntegrations, existingIntegrations) {
             ...(base.googleAnalytics || DEFAULT_PLATFORM_INTEGRATIONS.googleAnalytics),
             ...(newIntegrations.googleAnalytics || {}),
         },
+        googleReviews: {
+            ...(base.googleReviews || DEFAULT_PLATFORM_INTEGRATIONS.googleReviews),
+            ...(newIntegrations.googleReviews || {}),
+        },
+        trustpilot: {
+            ...(base.trustpilot || DEFAULT_PLATFORM_INTEGRATIONS.trustpilot),
+            ...(newIntegrations.trustpilot || {}),
+        },
     };
     // Secret preservation:
     // If the admin didn't alter the masked key or passed bullets, preserve the raw existing secret!
@@ -708,6 +749,42 @@ function processIntegrationsPayload(newIntegrations, existingIntegrations) {
         const prefix = merged.gemini.apiKey.substring(0, 6);
         merged.gemini.apiKeyMasked = `${prefix}${"•".repeat(Math.max(16, merged.gemini.apiKey.length - 6))}`;
         merged.gemini.status = "active";
+    }
+    // Google Reviews API Key preservation / clear support
+    if (newIntegrations.googleReviews) {
+        const incomingGKey = newIntegrations.googleReviews.apiKey;
+        if (newIntegrations.googleReviews.clearApiKey) {
+            merged.googleReviews.apiKey = "";
+            merged.googleReviews.apiKeyMasked = "";
+        }
+        else if (!incomingGKey || incomingGKey.includes("•")) {
+            merged.googleReviews.apiKey = base.googleReviews?.apiKey || "";
+        }
+        else {
+            merged.googleReviews.apiKey = incomingGKey.trim();
+        }
+        delete merged.googleReviews.clearApiKey;
+        if (merged.googleReviews.mode === "manual_only") {
+            merged.googleReviews.status = "manual";
+        }
+    }
+    // Trustpilot API Key preservation / clear support
+    if (newIntegrations.trustpilot) {
+        const incomingTKey = newIntegrations.trustpilot.apiKey;
+        if (newIntegrations.trustpilot.clearApiKey) {
+            merged.trustpilot.apiKey = "";
+            merged.trustpilot.apiKeyMasked = "";
+        }
+        else if (!incomingTKey || incomingTKey.includes("•")) {
+            merged.trustpilot.apiKey = base.trustpilot?.apiKey || "";
+        }
+        else {
+            merged.trustpilot.apiKey = incomingTKey.trim();
+        }
+        delete merged.trustpilot.clearApiKey;
+        if (merged.trustpilot.mode === "manual_only") {
+            merged.trustpilot.status = "manual";
+        }
     }
     // Sync GA4 measurement ID
     if (merged.googleAnalytics?.measurementId) {
@@ -1192,6 +1269,97 @@ cmsAdminRouter.post("/integrations/test/google-analytics", async (req, res) => {
         return res.status(500).json({ ok: false, error: err.message });
     }
 });
+// POST /api/v1/admin/integrations/test/google-reviews
+cmsAdminRouter.post("/integrations/test/google-reviews", async (req, res) => {
+    try {
+        const { placeId, apiKey, profileUrl } = req.body || {};
+        const result = await syncAboutReviewsFromProviders({
+            providers: ["google"],
+            overrideGoogle: { placeId, apiKey, profileUrl },
+            persist: true,
+        });
+        const g = result.google;
+        if (!g || !g.ok) {
+            return res.json({
+                ok: false,
+                status: g?.status || "error",
+                latencyMs: g?.latencyMs || 0,
+                error: g?.error || "Google Reviews sync failed. Falling back to Admin manual testimonials.",
+                message: g?.error || "Google Reviews sync failed. Falling back to Admin manual testimonials.",
+                reviewsSection: result.reviewsSection,
+            });
+        }
+        return res.json({
+            ok: true,
+            status: "connected",
+            latencyMs: g.latencyMs,
+            rating: g.rating,
+            reviewCount: g.reviewCount,
+            syncedCount: g.reviews.length,
+            message: `Connected to Google Places (${g.rating || "4.8"}★, ${g.reviewCount || g.reviews.length} total, synced ${g.reviews.length} reviews).`,
+            reviewsSection: result.reviewsSection,
+        });
+    }
+    catch (err) {
+        return res.status(500).json({ ok: false, error: err.message });
+    }
+});
+// POST /api/v1/admin/integrations/test/trustpilot
+cmsAdminRouter.post("/integrations/test/trustpilot", async (req, res) => {
+    try {
+        const { businessUnitId, domain, apiKey, profileUrl } = req.body || {};
+        const result = await syncAboutReviewsFromProviders({
+            providers: ["trustpilot"],
+            overrideTrustpilot: { businessUnitId, domain, apiKey, profileUrl },
+            persist: true,
+        });
+        const t = result.trustpilot;
+        if (!t || !t.ok) {
+            return res.json({
+                ok: false,
+                status: t?.status || "error",
+                latencyMs: t?.latencyMs || 0,
+                error: t?.error || "Trustpilot sync failed. Falling back to Admin manual testimonials.",
+                message: t?.error || "Trustpilot sync failed. Falling back to Admin manual testimonials.",
+                reviewsSection: result.reviewsSection,
+            });
+        }
+        return res.json({
+            ok: true,
+            status: "connected",
+            latencyMs: t.latencyMs,
+            rating: t.rating,
+            reviewCount: t.reviewCount,
+            syncedCount: t.reviews.length,
+            message: `Connected to Trustpilot (TrustScore ${t.rating || "4.2"}, ${t.reviewCount || t.reviews.length} reviews, synced ${t.reviews.length} latest).`,
+            reviewsSection: result.reviewsSection,
+        });
+    }
+    catch (err) {
+        return res.status(500).json({ ok: false, error: err.message });
+    }
+});
+// POST /api/v1/admin/about/reviews/sync
+cmsAdminRouter.post("/about/reviews/sync", async (req, res) => {
+    try {
+        const { providers, googleReviews, trustpilot } = req.body || {};
+        const requestedProviders = Array.isArray(providers) && providers.length > 0 ? providers : ["google", "trustpilot"];
+        const result = await syncAboutReviewsFromProviders({
+            providers: requestedProviders,
+            overrideGoogle: googleReviews,
+            overrideTrustpilot: trustpilot,
+            persist: true,
+        });
+        const anyOk = Boolean(result.google?.ok || result.trustpilot?.ok);
+        return res.json({
+            ok: anyOk,
+            data: result,
+        });
+    }
+    catch (err) {
+        return res.status(500).json({ ok: false, error: err.message });
+    }
+});
 // ==========================================
 // FEATURE CAROUSEL SLIDES ENDPOINTS
 // ==========================================
@@ -1403,11 +1571,19 @@ cmsAdminRouter.get("/pages/:slug", async (req, res) => {
             .lean();
         let resolvedPayload = revision?.payload || {};
         if (slug === "about" || slug === "about-us") {
-            const { stats, liveStats } = await resolveAboutStats(resolvedPayload.stats);
-            resolvedPayload = {
+            const [{ stats, liveStats }, settingsDoc] = await Promise.all([
+                resolveAboutStats(resolvedPayload.stats),
+                getActiveSiteSettingsDoc(),
+            ]);
+            const aboutWithStats = {
                 ...resolvedPayload,
                 stats,
                 liveStats,
+            };
+            const reviewsSection = resolveAboutReviews(aboutWithStats, settingsDoc);
+            resolvedPayload = {
+                ...aboutWithStats,
+                reviewsSection,
             };
         }
         if (slug === "destinations") {
@@ -1469,6 +1645,10 @@ cmsAdminRouter.put("/pages/:slug", async (req, res) => {
         const canonicalPath = slug === "home" ? "/" : `/${slug}`;
         const sanitizedPayload = { ...(payload || {}) };
         delete sanitizedPayload.liveStats;
+        if ((slug === "about" || slug === "about-us") && sanitizedPayload.reviewsSection && typeof sanitizedPayload.reviewsSection === "object") {
+            const { resolvedSummary: _rs, resolvedTestimonials: _rt, integrationStatus: _is, ...persistedReviewsSection } = sanitizedPayload.reviewsSection;
+            sanitizedPayload.reviewsSection = persistedReviewsSection;
+        }
         // Create immutable ContentRevision
         const revision = await ContentRevision.create({
             entityType: "page",
@@ -1543,13 +1723,21 @@ cmsAdminRouter.put("/pages/:slug", async (req, res) => {
         }, req);
         let responseRevision = revision.toObject ? revision.toObject() : revision;
         if (slug === "about" || slug === "about-us") {
-            const { stats, liveStats } = await resolveAboutStats(responseRevision?.payload?.stats);
+            const [{ stats, liveStats }, settingsDoc] = await Promise.all([
+                resolveAboutStats(responseRevision?.payload?.stats),
+                getActiveSiteSettingsDoc(),
+            ]);
+            const aboutWithStats = {
+                ...(responseRevision.payload || {}),
+                stats,
+                liveStats,
+            };
+            const reviewsSection = resolveAboutReviews(aboutWithStats, settingsDoc);
             responseRevision = {
                 ...responseRevision,
                 payload: {
-                    ...(responseRevision.payload || {}),
-                    stats,
-                    liveStats,
+                    ...aboutWithStats,
+                    reviewsSection,
                 },
             };
         }

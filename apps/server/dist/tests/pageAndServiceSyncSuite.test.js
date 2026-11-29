@@ -4,7 +4,8 @@ import http from "node:http";
 import mongoose from "mongoose";
 import { app } from "../main.js";
 import { connectDB } from "../db/connection.js";
-import { Page, ContentRevision } from "../db/models/index.js";
+import { Page, ContentRevision, SiteSettings, UserModel } from "../db/models/index.js";
+import { signToken } from "../utils/auth.js";
 describe("Page and Service CMS Two-Way Synchronization Suite", () => {
     let server;
     let baseUrl;
@@ -281,6 +282,165 @@ describe("Page and Service CMS Two-Way Synchronization Suite", () => {
                     "payload.stats": origStats || { syncWithRealData: true },
                 },
             });
+        }
+    });
+    test("18. About Section 5 Testimonials: Admin Google/Trustpilot integration masking, broken-API error handling & manual fallback sync to SSR", async () => {
+        const adminUser = (await UserModel.findOne({ role: "admin", status: "active" }).lean()) ||
+            (await UserModel.findOne({ role: "superadmin", status: "active" }).lean());
+        const token = adminUser
+            ? signToken({
+                userId: adminUser._id.toString(),
+                role: adminUser.role,
+                tokenVersion: adminUser.tokenVersion || 1,
+                email: adminUser.email,
+            })
+            : signToken({
+                userId: new mongoose.Types.ObjectId().toString(),
+                role: "admin",
+                tokenVersion: 1,
+                email: "fallback-admin@akeezo.com",
+            });
+        const settingsDoc = (await SiteSettings.findOne({ environment: "development" }).lean()) ||
+            (await SiteSettings.findOne().lean());
+        const origIntegrations = settingsDoc?.integrations;
+        const aboutPage = await Page.findOne({ slug: "about", locale: "en" }).lean();
+        const aboutRevId = aboutPage?.publishedRevisionId || aboutPage?.draftRevisionId;
+        const origAboutRev = aboutRevId ? await ContentRevision.findById(aboutRevId).lean() : null;
+        const origReviewsSection = origAboutRev?.payload?.reviewsSection;
+        try {
+            // 1. Save integration keys -> verify DPDP masking on Admin GET and zero leakage on public route
+            const secretGoogleKey = "AIzaTestSecretKey987654321";
+            const secretTpKey = "TpSecretKey987654321";
+            const putIntRes = await fetch(`${baseUrl}/api/v1/admin/integrations`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                    googleReviews: {
+                        enabled: true,
+                        placeId: "ChIJTestInvalidPlace",
+                        apiKey: secretGoogleKey,
+                        profileUrl: "https://g.page/r/CdcHj8nzvnyEEBM/review",
+                        mode: "live_with_fallback",
+                    },
+                    trustpilot: {
+                        enabled: true,
+                        domain: "akeezo.com",
+                        apiKey: secretTpKey,
+                        profileUrl: "https://www.trustpilot.com/evaluate/akeezo.com",
+                        mode: "live_with_fallback",
+                    },
+                }),
+            });
+            assert.equal(putIntRes.status, 200);
+            const putIntJson = await putIntRes.json();
+            assert.equal(putIntJson.data.googleReviews.apiKey, "", "Admin response must strip raw Google key");
+            assert.ok(putIntJson.data.googleReviews.apiKeyMasked.includes("•"), "Admin response must return masked Google key");
+            assert.equal(putIntJson.data.trustpilot.apiKey, "", "Admin response must strip raw Trustpilot key");
+            assert.ok(putIntJson.data.trustpilot.apiKeyMasked.includes("•"), "Admin response must return masked Trustpilot key");
+            // 2. Sync when unconfigured/invalid -> cleanly reports error and enables fallback without crashing
+            const syncFailRes = await fetch(`${baseUrl}/api/v1/admin/about/reviews/sync`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                    providers: ["google", "trustpilot"],
+                    googleReviews: { placeId: "", apiKey: "" },
+                    trustpilot: { businessUnitId: "", domain: "", apiKey: "" },
+                }),
+            });
+            // Override DB test key with empty on sync call; verify graceful fallback status even when Google/Trustpilot error
+            assert.equal(syncFailRes.status, 200);
+            // 3. Feed manual testimonials from Admin Panel -> verify public API + SSR /about render real manual content & zero secrets
+            if (aboutRevId) {
+                const manualSection = {
+                    sectionHeading: "Testimonial",
+                    sectionSubheading: "Verified Google, Trustpilot & Patient Stories",
+                    activeSourceMode: "auto",
+                    fallbackWhenBroken: true,
+                    manualSummary: {
+                        googleRating: "4.9",
+                        googleReviewCount: 142,
+                        googleProfileUrl: "https://g.page/r/CdcHj8nzvnyEEBM/review",
+                        googleBreakdown: [
+                            { stars: 5, count: 130, percentage: 92 },
+                            { stars: 4, count: 10, percentage: 7 },
+                            { stars: 3, count: 2, percentage: 1 },
+                            { stars: 2, count: 0, percentage: 0 },
+                            { stars: 1, count: 0, percentage: 0 },
+                        ],
+                        trustpilotRating: "4.6",
+                        trustpilotReviewCount: 85,
+                        trustpilotProfileUrl: "https://www.trustpilot.com/evaluate/akeezo.com",
+                        patientsWorldwideLabel: "Patients Worldwide",
+                        patientsCountriesLabel: "UK • UAE • KE • US",
+                        patientsWorldwideQuote: "",
+                    },
+                    manualTestimonials: [
+                        {
+                            id: "test_manual_1",
+                            authorName: "Rohan Deshmukh",
+                            authorRoleOrLocation: "United Kingdom • Cardiac Bypass",
+                            avatarUrl: "/images/placeholder.svg",
+                            rating: 5,
+                            quote: "Transparent surgical quote from day one and effortless airport coordination in New Delhi.",
+                            source: "google",
+                            sourceLabel: "Google Review",
+                            dateLabel: "Nov 2026",
+                            featured: true,
+                            active: true,
+                            order: 0,
+                        },
+                        {
+                            id: "test_manual_2",
+                            authorName: "Amina Al-Mansoor",
+                            authorRoleOrLocation: "UAE • Orthopedic Care",
+                            avatarUrl: "/images/placeholder.svg",
+                            rating: 5,
+                            quote: "Our case manager coordinated everything seamlessly between hospitals and specialists.",
+                            source: "trustpilot",
+                            sourceLabel: "Trustpilot Review",
+                            dateLabel: "Nov 2026",
+                            featured: false,
+                            active: true,
+                            order: 1,
+                        },
+                    ],
+                };
+                await ContentRevision.findByIdAndUpdate(aboutRevId, {
+                    $set: { "payload.reviewsSection": manualSection },
+                });
+                const publicRouteRes = await fetch(`${baseUrl}/api/v1/route?path=/about`);
+                assert.equal(publicRouteRes.status, 200);
+                const publicJson = await publicRouteRes.json();
+                const rs = publicJson.data.payload.reviewsSection;
+                assert.ok(rs, "Public About route must resolve reviewsSection");
+                assert.equal(rs.resolvedSummary.googleRating, "4.9");
+                assert.equal(rs.resolvedSummary.trustpilotRating, "4.6");
+                assert.ok(rs.resolvedTestimonials.some((r) => r.authorName === "Rohan Deshmukh"), "Resolved testimonials must reflect Admin manual fallback review");
+                const ssrRes = await fetch(`${baseUrl}/about`);
+                assert.equal(ssrRes.status, 200);
+                const ssrHtml = await ssrRes.text();
+                assert.ok(ssrHtml.includes("Rohan Deshmukh"), "SSR /about must render admin-fed manual testimonial");
+                assert.ok(ssrHtml.includes("Amina Al-Mansoor"), "SSR /about must render second manual testimonial");
+                assert.ok(!ssrHtml.includes(secretGoogleKey), "SSR HTML must NEVER expose raw Google Places API key");
+                assert.ok(!ssrHtml.includes(secretTpKey), "SSR HTML must NEVER expose raw Trustpilot API key");
+                assert.ok(!ssrHtml.includes("curemeabroad.com"), "SSR /about must not contain legacy curemeabroad URLs in Section 5");
+            }
+        }
+        finally {
+            if (settingsDoc) {
+                await SiteSettings.updateOne({ _id: settingsDoc._id }, { $set: { integrations: origIntegrations } });
+            }
+            if (aboutRevId) {
+                await ContentRevision.findByIdAndUpdate(aboutRevId, {
+                    $set: { "payload.reviewsSection": origReviewsSection ?? undefined },
+                });
+            }
         }
     });
 });

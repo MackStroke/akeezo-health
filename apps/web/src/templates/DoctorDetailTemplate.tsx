@@ -708,7 +708,6 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
                       title={doc.name}
                       subtitle={doc.hospital}
                       image={doc.image}
-                      imageHeightClass="h-[180px]"
                       imagePositionClass="object-top"
                       href={`/doctors/${doc.slug}`}
                       actionLabel="View Profile"

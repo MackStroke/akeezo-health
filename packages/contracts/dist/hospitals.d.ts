@@ -275,6 +275,7 @@ export declare const HospitalDetailSchema: z.ZodObject<{
     specialties: string[];
     bedsCount: number;
     rankBadge: string;
+    highlights: string[];
     doctors: {
         id: string;
         slug: string;
@@ -318,7 +319,6 @@ export declare const HospitalDetailSchema: z.ZodObject<{
     languagesSpoken: string[];
     images: string[];
     aboutMarkdown: string;
-    highlights: string[];
     accessibilityFeatures: string[];
     roomTypes: {
         name: string;
@@ -358,6 +358,7 @@ export declare const HospitalDetailSchema: z.ZodObject<{
     specialties?: string[] | undefined;
     bedsCount?: number | undefined;
     rankBadge?: string | undefined;
+    highlights?: string[] | undefined;
     doctors?: {
         id: string;
         slug: string;
@@ -407,7 +408,6 @@ export declare const HospitalDetailSchema: z.ZodObject<{
     nursesCount?: string | undefined;
     languagesSpoken?: string[] | undefined;
     images?: string[] | undefined;
-    highlights?: string[] | undefined;
     accessibilityFeatures?: string[] | undefined;
     roomTypes?: {
         name: string;

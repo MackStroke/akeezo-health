@@ -232,6 +232,60 @@ export const AboutStatsSchema = z.object({
     satisfactionRate: z.string().default("98.4%"),
     countriesServed: z.string().default("45+"),
 });
+export const AboutTestimonialItemSchema = z.object({
+    id: z.string(),
+    authorName: z.string().min(1),
+    authorRoleOrLocation: z.string().default("Verified Patient"),
+    avatarUrl: z.string().default("/images/placeholder.svg"),
+    rating: z.number().min(1).max(5).default(5),
+    quote: z.string().min(1),
+    source: z.enum(["google", "trustpilot", "manual"]).default("manual"),
+    sourceLabel: z.string().default("Verified Patient"),
+    dateLabel: z.string().optional(),
+    featured: z.boolean().default(false),
+    active: z.boolean().default(true),
+    order: z.number().default(0),
+});
+export const ReviewBreakdownBarSchema = z.object({
+    stars: z.number().min(1).max(5),
+    count: z.number().min(0).default(0),
+    percentage: z.number().min(0).max(100).default(0),
+});
+export const ReviewsSummaryMetricsSchema = z.object({
+    googleRating: z.string().default("4.8"),
+    googleReviewCount: z.number().min(0).default(0),
+    googleProfileUrl: z.string().default("https://g.page/r/CdcHj8nzvnyEEBM/review"),
+    googleBreakdown: z.array(ReviewBreakdownBarSchema).default([]),
+    trustpilotRating: z.string().default("4.2"),
+    trustpilotReviewCount: z.number().min(0).default(0),
+    trustpilotProfileUrl: z.string().default("https://www.trustpilot.com/evaluate/akeezo.com"),
+    patientsWorldwideLabel: z.string().default("Global Care"),
+    patientsCountriesLabel: z.string().default("US • UK • DE • AU"),
+    patientsWorldwideQuote: z.string().default(""),
+});
+export const AboutReviewsIntegrationStatusSchema = z.object({
+    googleStatus: z.enum(["connected", "unconfigured", "error", "manual"]).default("unconfigured"),
+    googleLastSyncedAt: z.string().optional(),
+    googleLastError: z.string().optional(),
+    trustpilotStatus: z.enum(["connected", "unconfigured", "error", "manual"]).default("unconfigured"),
+    trustpilotLastSyncedAt: z.string().optional(),
+    trustpilotLastError: z.string().optional(),
+    usingFallback: z.boolean().default(true),
+    resolvedFrom: z.enum(["live", "manual", "hybrid"]).default("manual"),
+});
+export const AboutReviewsSectionSchema = z.object({
+    sectionHeading: z.string().default("Testimonial"),
+    sectionSubheading: z.string().default("Social Proof & Reviews Widgets"),
+    activeSourceMode: z.enum(["auto", "manual"]).default("auto"),
+    fallbackWhenBroken: z.boolean().default(true),
+    manualSummary: ReviewsSummaryMetricsSchema.default({}),
+    manualTestimonials: z.array(AboutTestimonialItemSchema).default([]),
+    syncedSummary: ReviewsSummaryMetricsSchema.optional(),
+    syncedTestimonials: z.array(AboutTestimonialItemSchema).default([]),
+    integrationStatus: AboutReviewsIntegrationStatusSchema.optional(),
+    resolvedSummary: ReviewsSummaryMetricsSchema.optional(),
+    resolvedTestimonials: z.array(AboutTestimonialItemSchema).optional(),
+});
 export const AboutPagePayloadSchema = z.object({
     headline: z.string().default("Hey! We're AKEEZO"),
     subheadline: z.string().default("We're a team of patient advocates, healthcare researchers, and travel experts — obsessed with one thing: making world-class medical care reachable for anyone, anywhere."),
@@ -252,6 +306,7 @@ export const AboutPagePayloadSchema = z.object({
         countriesServed: "45+",
     }),
     teamMembers: z.array(AboutTeamMemberSchema).default([]),
+    reviewsSection: AboutReviewsSectionSchema.optional(),
 });
 // ==========================================
 // 8. UNIFIED PAGE PAYLOAD & ITEM ACTIONS DTO

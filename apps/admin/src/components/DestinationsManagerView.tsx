@@ -38,7 +38,10 @@ import {
   ChevronDown,
   Info,
   Clock,
-  Briefcase
+  Briefcase,
+  Stethoscope,
+  AlertTriangle,
+  HeartHandshake
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext.js";
 import { useToast } from "@akeezo/ui";
@@ -59,9 +62,14 @@ import {
 import {
   ALL_DESTINATIONS,
   DEFAULT_DESTINATIONS_LANDING_PAYLOAD,
+  getDestinationDetail,
   type DestinationCardItem,
   type DestinationLandingPayload,
   type DestinationProcedureCost,
+  type DestinationCityHub,
+  type DestinationTreatmentShowcase,
+  type DestinationHospitalRef,
+  type DestinationDoctorRef,
 } from "@akeezo/contracts";
 
 const DESTINATION_EXPORT_COLUMNS: ExportColumn[] = [
@@ -180,6 +188,31 @@ const EMPTY_DESTINATION_FORM: Partial<DestinationCardItem> & Record<string, any>
     },
   ],
   galleryImages: [],
+  title: "",
+  seoDescription: "",
+  headline: "",
+  subheadline: "",
+  popularTreatmentCards: [],
+  cityHubs: [],
+  hospitals: [],
+  doctors: [],
+  qualityStandards: {
+    regulatoryBody: "Ministry of Health Regulatory Oversight",
+    accreditationBody: "Joint Commission International (JCI) & ISO 9001",
+    doctorVerificationGuide: "Verify attending surgeon board certifications and national medical license numbers prior to booking.",
+    summary: "Leading private medical centers maintain strict international sterilization, clinical safety, and bilingual patient care standards.",
+    badges: ["JCI Accredited", "ISO Certified", "Board-Certified Surgeons"],
+  },
+  safetyAndPlanning: {
+    safetySummary: "Treatment takes place exclusively within established private healthcare corridors with verified airport-to-hospital patient escort.",
+    medicalTourismInsurance: "Standard travel insurance typically excludes planned surgeries abroad. Dedicated Medical Tourism Complication Insurance (MTI) can be added for post-op surety.",
+    recoveryAndFollowUp: "Before leaving your clinic, receive complete English surgical notes, pathology dossiers, and scheduled video follow-up sessions.",
+    risksAndConsiderations: [
+      "Verify individual surgeon board certification and hospital accreditation prior to booking",
+      "Confirm written all-inclusive quotes cover surgeon fees, anesthesia, stay, and post-op medication",
+      "Plan adequate recovery days in-country prior to boarding return flights",
+    ],
+  },
 };
 
 export const DestinationsManagerView: React.FC = () => {
@@ -235,7 +268,7 @@ export const DestinationsManagerView: React.FC = () => {
     inclusiveNote: "Includes surgeon fees, anesthesia, hospital stay, pre-op diagnostics, and medication.",
   });
 
-  // New FAQ Builder inside Tab 5
+  // New FAQ Builder inside Tab 7
   const [newFaqQ, setNewFaqQ] = useState("");
   const [newFaqA, setNewFaqA] = useState("");
 
@@ -244,25 +277,96 @@ export const DestinationsManagerView: React.FC = () => {
   const [newWhyDesc, setNewWhyDesc] = useState("");
   const [newWhyIcon, setNewWhyIcon] = useState("ShieldCheck");
 
-  // Procedure Tag Input inside Tab 2
+  // Procedure Tag & Quality Badge Input inside Tab 2
   const [newProcedureTag, setNewProcedureTag] = useState("");
+  const [newQualityBadge, setNewQualityBadge] = useState("");
 
-  // Visa Document Input inside Tab 3
+  // Gallery Image Input inside Tab 1
+  const [newGalleryUrl, setNewGalleryUrl] = useState("");
+
+  // Treatment Showcase Card Builder inside Tab 2
+  const [newTreatmentCard, setNewTreatmentCard] = useState<DestinationTreatmentShowcase>({
+    name: "",
+    slug: "",
+    category: "Surgical Care",
+    avgCostRange: "$3,500 - $8,000",
+    savingsPercentage: 70,
+    description: "",
+    highlights: ["Board-Certified Surgeons", "Accredited Facility"],
+  });
+
+  // Live Directory Options & Custom Builders inside Tab 3
+  const [directoryHospitals, setDirectoryHospitals] = useState<any[]>([]);
+  const [directoryDoctors, setDirectoryDoctors] = useState<any[]>([]);
+  const [selectedAttachHospital, setSelectedAttachHospital] = useState("");
+  const [selectedAttachDoctor, setSelectedAttachDoctor] = useState("");
+  const [newCustomHospital, setNewCustomHospital] = useState<DestinationHospitalRef>({
+    id: "",
+    name: "",
+    slug: "",
+    city: "",
+    country: "",
+    image: "/uploads/hospitals/hospital-default.jpg",
+    rating: 4.9,
+    accreditations: ["JCI"],
+    specialties: ["Multi-Specialty"],
+    bedsCount: 250,
+    rankBadge: "JCI Accredited Center of Excellence",
+  });
+  const [newCustomDoctor, setNewCustomDoctor] = useState<DestinationDoctorRef>({
+    id: "",
+    name: "",
+    slug: "",
+    specialty: "",
+    hospital: "",
+    experience: "20+ Years",
+    rating: 4.9,
+    image: "/uploads/doctors/doctor-default.jpg",
+  });
+
+  // City Hub Builder inside Tab 4
+  const [newCityHub, setNewCityHub] = useState<DestinationCityHub>({
+    name: "",
+    slug: "",
+    tagline: "",
+    accessNote: "",
+    topSpecialties: [],
+    hospitalCountLabel: "10+ Clinics",
+    highlightNote: "",
+  });
+  const [newCitySpecialtiesText, setNewCitySpecialtiesText] = useState("");
+
+  // Travel, Flight Hub & Risk Builders inside Tab 6
   const [newVisaDoc, setNewVisaDoc] = useState("");
+  const [newFlightHub, setNewFlightHub] = useState("");
+  const [newRiskItem, setNewRiskItem] = useState("");
 
-  // 1. Fetch Page and Destinations Data
+  // 1. Fetch Page, Destinations Data, and Linked Hospitals/Doctors
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/v1/admin/pages/destinations", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) throw new Error(`HTTP error ${res.status}`);
-      const json = await res.json();
+      const [destRes, hospRes, docRes] = await Promise.all([
+        fetch("/api/v1/admin/pages/destinations", {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        fetch("/api/v1/hospitals").catch(() => null),
+        fetch("/api/v1/doctors").catch(() => null),
+      ]);
+      if (!destRes.ok) throw new Error(`HTTP error ${destRes.status}`);
+      const json = await destRes.json();
       const payload = json.data?.payload || {};
       const fetchedItems: DestinationCardItem[] = Array.isArray(payload.destinations) && payload.destinations.length > 0
         ? payload.destinations
         : ALL_DESTINATIONS;
+
+      if (hospRes && hospRes.ok) {
+        const hJson = await hospRes.json();
+        setDirectoryHospitals(Array.isArray(hJson.data) ? hJson.data : []);
+      }
+      if (docRes && docRes.ok) {
+        const dJson = await docRes.json();
+        setDirectoryDoctors(Array.isArray(dJson.data) ? dJson.data : []);
+      }
 
       setPagePayload({
         ...DEFAULT_DESTINATIONS_LANDING_PAYLOAD,
@@ -517,18 +621,33 @@ export const DestinationsManagerView: React.FC = () => {
     }
   };
 
-  // Open Destination Editor Modal / View
+  // Open Destination Editor View hydrated with complete CureMeAbroad detail schema
   const handleOpenEdit = (item: DestinationCardItem) => {
     setEditingItem(item);
     setIsNewItem(false);
+    const hydrated = getDestinationDetail(item.slug, items) || getDestinationDetail(item.slug);
     setProfileFormData({
       ...EMPTY_DESTINATION_FORM,
+      ...(hydrated || {}),
       ...item,
-      whyChoosePoints: item.whyChoosePoints || EMPTY_DESTINATION_FORM.whyChoosePoints,
-      travelInfo: { ...EMPTY_DESTINATION_FORM.travelInfo, ...(item.travelInfo || {}) },
-      costTable: item.costTable || EMPTY_DESTINATION_FORM.costTable,
-      faqs: item.faqs || EMPTY_DESTINATION_FORM.faqs,
-      metrics: { ...EMPTY_DESTINATION_FORM.metrics, ...(item.metrics || {}) },
+      title: item.title || hydrated?.title || `Medical Tourism in ${item.name || item.country}: Clinics & Costs 2026 | AKEEZO`,
+      seoDescription: item.seoDescription || hydrated?.seoDescription || item.subheadline || hydrated?.subheadline || item.tagline,
+      headline: item.headline || hydrated?.headline || `Medical Tourism in ${item.name || item.country}: Clinics & Costs 2026`,
+      subheadline: item.subheadline || hydrated?.subheadline || item.tagline,
+      heroImage: item.heroImage || item.image || hydrated?.heroImage || "/uploads/destinations/default.jpg",
+      galleryImages: (item.galleryImages && item.galleryImages.length > 0) ? item.galleryImages : (hydrated?.galleryImages || []),
+      overviewMarkdown: (item.overviewMarkdown && item.overviewMarkdown.trim()) ? item.overviewMarkdown : (hydrated?.overviewMarkdown || ""),
+      whyChoosePoints: (item.whyChoosePoints && item.whyChoosePoints.length > 0) ? item.whyChoosePoints : (hydrated?.whyChoosePoints || EMPTY_DESTINATION_FORM.whyChoosePoints),
+      popularTreatmentCards: (item.popularTreatmentCards && item.popularTreatmentCards.length > 0) ? item.popularTreatmentCards : (hydrated?.popularTreatmentCards || []),
+      cityHubs: (item.cityHubs && item.cityHubs.length > 0) ? item.cityHubs : (hydrated?.cityHubs || []),
+      hospitals: item.hospitals !== undefined ? item.hospitals : (hydrated?.hospitals || []),
+      doctors: item.doctors !== undefined ? item.doctors : (hydrated?.doctors || []),
+      travelInfo: { ...EMPTY_DESTINATION_FORM.travelInfo, ...(hydrated?.travelInfo || {}), ...(item.travelInfo || {}) },
+      qualityStandards: { ...EMPTY_DESTINATION_FORM.qualityStandards, ...(hydrated?.qualityStandards || {}), ...(item.qualityStandards || {}) },
+      safetyAndPlanning: { ...EMPTY_DESTINATION_FORM.safetyAndPlanning, ...(hydrated?.safetyAndPlanning || {}), ...(item.safetyAndPlanning || {}) },
+      costTable: (item.costTable && item.costTable.length > 0) ? item.costTable : (hydrated?.costTable || EMPTY_DESTINATION_FORM.costTable),
+      faqs: (item.faqs && item.faqs.length > 0) ? item.faqs : (hydrated?.faqs || EMPTY_DESTINATION_FORM.faqs),
+      metrics: { ...EMPTY_DESTINATION_FORM.metrics, ...(hydrated?.metrics || {}), ...(item.metrics || {}) },
     });
     setActiveProfileTab("basic");
     setCurrentView("profile");
@@ -1380,80 +1499,106 @@ export const DestinationsManagerView: React.FC = () => {
             </div>
           </div>
 
-          {/* 5 Tab Selector Bar */}
+          {/* 7 Tab Selector Bar (Complete CureMeAbroad Page CMS) */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 border-b border-slate-200">
             <button
               type="button"
               onClick={() => setActiveProfileTab("basic")}
-              className={`flex items-center gap-2 px-4 py-2.5 text-xs font-medium rounded-xl transition-all shrink-0 ${
+              className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium rounded-xl transition-all shrink-0 ${
                 activeProfileTab === "basic"
                   ? "bg-[#007A6C] text-white shadow-sm"
                   : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
               }`}
             >
               <MapPin className="w-3.5 h-3.5" />
-              1. Core Identity & Geography
+              1. Identity, SEO &amp; Gallery
             </button>
 
             <button
               type="button"
               onClick={() => setActiveProfileTab("clinical")}
-              className={`flex items-center gap-2 px-4 py-2.5 text-xs font-medium rounded-xl transition-all shrink-0 ${
+              className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium rounded-xl transition-all shrink-0 ${
                 activeProfileTab === "clinical"
                   ? "bg-[#007A6C] text-white shadow-sm"
                   : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
               }`}
             >
-              <Building2 className="w-3.5 h-3.5" />
-              2. Clinical Scope & Metrics
+              <Stethoscope className="w-3.5 h-3.5" />
+              2. Overview &amp; Treatments
             </button>
 
             <button
               type="button"
-              onClick={() => setActiveProfileTab("travel")}
-              className={`flex items-center gap-2 px-4 py-2.5 text-xs font-medium rounded-xl transition-all shrink-0 ${
-                activeProfileTab === "travel"
+              onClick={() => setActiveProfileTab("providers")}
+              className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium rounded-xl transition-all shrink-0 ${
+                activeProfileTab === "providers"
                   ? "bg-[#007A6C] text-white shadow-sm"
                   : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
               }`}
             >
-              <Plane className="w-3.5 h-3.5" />
-              3. Travel & Inbound Logistics
+              <Building2 className="w-3.5 h-3.5" />
+              3. Hospitals &amp; Doctors
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveProfileTab("cities")}
+              className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium rounded-xl transition-all shrink-0 ${
+                activeProfileTab === "cities"
+                  ? "bg-[#007A6C] text-white shadow-sm"
+                  : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+              }`}
+            >
+              <Compass className="w-3.5 h-3.5" />
+              4. Best Cities / Hubs
             </button>
 
             <button
               type="button"
               onClick={() => setActiveProfileTab("pricing")}
-              className={`flex items-center gap-2 px-4 py-2.5 text-xs font-medium rounded-xl transition-all shrink-0 ${
+              className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium rounded-xl transition-all shrink-0 ${
                 activeProfileTab === "pricing"
                   ? "bg-[#007A6C] text-white shadow-sm"
                   : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
               }`}
             >
               <DollarSign className="w-3.5 h-3.5" />
-              4. Real Cost Comparison Table
+              5. Cost Comparison Table
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveProfileTab("travel")}
+              className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium rounded-xl transition-all shrink-0 ${
+                activeProfileTab === "travel"
+                  ? "bg-[#007A6C] text-white shadow-sm"
+                  : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+              }`}
+            >
+              <Plane className="w-3.5 h-3.5" />
+              6. Visa, Travel &amp; Safety
             </button>
 
             <button
               type="button"
               onClick={() => setActiveProfileTab("faqs")}
-              className={`flex items-center gap-2 px-4 py-2.5 text-xs font-medium rounded-xl transition-all shrink-0 ${
+              className={`flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium rounded-xl transition-all shrink-0 ${
                 activeProfileTab === "faqs"
                   ? "bg-[#007A6C] text-white shadow-sm"
                   : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
               }`}
             >
               <HelpCircle className="w-3.5 h-3.5" />
-              5. Verified FAQs & Overview
+              7. Verified FAQs
             </button>
           </div>
 
-          {/* TAB 1: Core Identification & Geography */}
+          {/* TAB 1: Core Identification, SEO & Gallery */}
           {activeProfileTab === "basic" && (
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
               <div className="border-b border-slate-100 pb-3">
-                <h2 className="text-sm font-bold text-slate-900">Core Identity, URL Slug & Visuals</h2>
-                <p className="text-xs text-slate-500">Essential identifiers used in cards, navigation pills, and URL routing.</p>
+                <h2 className="text-sm font-bold text-slate-900">Core Identity, Detail Hero Copy, SEO &amp; Photo Collage</h2>
+                <p className="text-xs text-slate-500">Controls both the directory card and the hero headline, SEO metadata, and photo gallery on /destinations/{profileFormData.slug || "slug"}.</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1473,7 +1618,7 @@ export const DestinationsManagerView: React.FC = () => {
                         slug: isNewItem ? name.toLowerCase().replace(/[^a-z0-9_-]/g, "-") : prev.slug,
                       }));
                     }}
-                    placeholder="e.g. Turkey or Bengaluru"
+                    placeholder="e.g. Mexico or Bengaluru"
                     className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#007A6C] outline-none"
                   />
                 </div>
@@ -1492,7 +1637,7 @@ export const DestinationsManagerView: React.FC = () => {
                         slug: e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, "-"),
                       }))
                     }
-                    placeholder="e.g. turkey or bengaluru"
+                    placeholder="e.g. mexico or bengaluru"
                     className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#007A6C] outline-none font-mono"
                   />
                 </div>
@@ -1505,7 +1650,7 @@ export const DestinationsManagerView: React.FC = () => {
                     onChange={(e) =>
                       setProfileFormData((prev: any) => ({ ...prev, country: e.target.value }))
                     }
-                    placeholder="e.g. Turkey or India"
+                    placeholder="e.g. Mexico or India"
                     className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#007A6C] outline-none"
                   />
                 </div>
@@ -1521,7 +1666,7 @@ export const DestinationsManagerView: React.FC = () => {
                   >
                     <option value="India Hubs">India Hubs</option>
                     <option value="Asia">Asia</option>
-                    <option value="Europe & Middle East">Europe & Middle East</option>
+                    <option value="Europe & Middle East">Europe &amp; Middle East</option>
                     <option value="Americas">Americas</option>
                   </select>
                 </div>
@@ -1548,29 +1693,88 @@ export const DestinationsManagerView: React.FC = () => {
                     onChange={(e) =>
                       setProfileFormData((prev: any) => ({ ...prev, flag: e.target.value }))
                     }
-                    placeholder="e.g. 🇹🇷 or 🇮🇳"
+                    placeholder="e.g. 🇲🇽 or 🇮🇳"
                     className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#007A6C] outline-none"
                   />
                 </div>
               </div>
 
-              {/* Image URL & Tagline */}
+              {/* Detail Page Headline, Subheadline & SEO */}
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+                <div className="text-xs font-bold text-slate-800">Selected Destination Page Hero &amp; SEO Metadata</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">Detail Page Headline (H1)</label>
+                    <input
+                      type="text"
+                      value={profileFormData.headline || ""}
+                      onChange={(e) =>
+                        setProfileFormData((prev: any) => ({ ...prev, headline: e.target.value }))
+                      }
+                      placeholder="e.g. Medical Tourism in Mexico: Clinics & Costs 2026"
+                      className="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:border-[#007A6C] outline-none font-semibold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">SEO Browser Title</label>
+                    <input
+                      type="text"
+                      value={profileFormData.title || ""}
+                      onChange={(e) =>
+                        setProfileFormData((prev: any) => ({ ...prev, title: e.target.value }))
+                      }
+                      placeholder="e.g. Medical Tourism in Mexico: Clinics & Costs 2026 | AKEEZO"
+                      className="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:border-[#007A6C] outline-none"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Detail Page Subheadline</label>
+                  <textarea
+                    rows={2}
+                    value={profileFormData.subheadline || ""}
+                    onChange={(e) =>
+                      setProfileFormData((prev: any) => ({ ...prev, subheadline: e.target.value }))
+                    }
+                    placeholder="Accredited JCI & CSG Medical Centers, US-Trained Board-Certified Surgeons..."
+                    className="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:border-[#007A6C] outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">SEO Meta Description</label>
+                  <textarea
+                    rows={2}
+                    value={profileFormData.seoDescription || ""}
+                    onChange={(e) =>
+                      setProfileFormData((prev: any) => ({ ...prev, seoDescription: e.target.value }))
+                    }
+                    placeholder="Compare JCI clinics, bariatric, dental, and orthopedic surgery costs..."
+                    className="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl focus:border-[#007A6C] outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Image URLs & Tagline */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Card / Hero Image URL</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Directory Card / Hero Primary Image URL</label>
                   <div className="flex gap-2">
                     <input
                       type="text"
-                      value={profileFormData.image || ""}
+                      value={profileFormData.heroImage || profileFormData.image || ""}
                       onChange={(e) =>
-                        setProfileFormData((prev: any) => ({ ...prev, image: e.target.value }))
+                        setProfileFormData((prev: any) => ({
+                          ...prev,
+                          image: e.target.value,
+                          heroImage: e.target.value,
+                        }))
                       }
-                      placeholder="/uploads/destinations/turkey.jpg"
+                      placeholder="/uploads/destinations/mexico.jpg"
                       className="flex-1 text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#007A6C] outline-none font-mono"
                     />
                     <div className="w-10 h-10 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
                       <img
-                        src={profileFormData.image}
+                        src={profileFormData.heroImage || profileFormData.image}
                         alt="Preview"
                         className="w-full h-full object-cover"
                         onError={(e) => {
@@ -1582,28 +1786,84 @@ export const DestinationsManagerView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Tagline / Punchline</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Short Card Tagline</label>
                   <input
                     type="text"
                     value={profileFormData.tagline || ""}
                     onChange={(e) =>
                       setProfileFormData((prev: any) => ({ ...prev, tagline: e.target.value }))
                     }
-                    placeholder="e.g. The global capital for hair restoration and cosmetic surgery"
+                    placeholder="e.g. Premier Healthcare Destination for North American Patients"
                     className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#007A6C] outline-none"
                   />
                 </div>
               </div>
 
+              {/* Photo Collage Gallery Images */}
+              <div className="space-y-2.5">
+                <label className="block text-xs font-bold text-slate-800">Hero Photo Collage Images (Gallery URLs)</label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {(profileFormData.galleryImages || []).map((img: string, idx: number) => (
+                    <div key={idx} className="flex items-center gap-2 p-2 bg-slate-50 border border-slate-200 rounded-xl">
+                      <img
+                        src={img}
+                        alt={`Gallery ${idx + 1}`}
+                        className="w-10 h-8 rounded object-cover shrink-0 bg-slate-200"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = "/uploads/destinations/default.jpg";
+                        }}
+                      />
+                      <span className="text-[11px] font-mono text-slate-600 truncate flex-1">{img}</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setProfileFormData((prev: any) => ({
+                            ...prev,
+                            galleryImages: (prev.galleryImages || []).filter((_: any, i: number) => i !== idx),
+                          }))
+                        }
+                        className="text-slate-400 hover:text-red-500 p-1"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex gap-2 max-w-lg">
+                  <input
+                    type="text"
+                    value={newGalleryUrl}
+                    onChange={(e) => setNewGalleryUrl(e.target.value)}
+                    placeholder="/uploads/destinations/gallery-photo.webp"
+                    className="flex-1 text-xs p-2 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-[#007A6C] font-mono"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (newGalleryUrl.trim()) {
+                        setProfileFormData((prev: any) => ({
+                          ...prev,
+                          galleryImages: [...(prev.galleryImages || []), newGalleryUrl.trim()],
+                        }));
+                        setNewGalleryUrl("");
+                      }
+                    }}
+                    className="px-3.5 py-2 text-xs font-semibold text-white bg-[#007A6C] hover:bg-[#00665a] rounded-xl"
+                  >
+                    + Add Photo
+                  </button>
+                </div>
+              </div>
+
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">City Highlights / Clinical Clusters</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">City Highlights Summary String</label>
                 <input
                   type="text"
                   value={profileFormData.cityHighlights || ""}
                   onChange={(e) =>
                     setProfileFormData((prev: any) => ({ ...prev, cityHighlights: e.target.value }))
                   }
-                  placeholder="e.g. Istanbul, Antalya, Izmir, Ankara"
+                  placeholder="e.g. Tijuana, Los Algodones, Cancun, Guadalajara, Monterrey, Mexico City"
                   className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#007A6C] outline-none"
                 />
               </div>
@@ -1658,16 +1918,32 @@ export const DestinationsManagerView: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 2: Clinical Scope & Metrics */}
+          {/* TAB 2: Overview, Clinical Advantages, Popular Treatments & Quality Standards */}
           {activeProfileTab === "clinical" && (
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
               <div className="border-b border-slate-100 pb-3">
-                <h2 className="text-sm font-bold text-slate-900">Clinical Scope, Accreditations & Key Metrics</h2>
-                <p className="text-xs text-slate-500">Numbers displayed in summary metric cards and popular medical procedures.</p>
+                <h2 className="text-sm font-bold text-slate-900">Overview Narrative, Key Metrics, Popular Treatments &amp; Quality Standards</h2>
+                <p className="text-xs text-slate-500">Full editorial overview, trust metrics ribbon, why-choose highlights, specialty cards, and clinical governance.</p>
               </div>
 
-              {/* 4 Metric Fields */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {/* Overview Markdown */}
+              <div className="space-y-2">
+                <label className="block text-xs font-bold text-slate-800">
+                  Destination Overview (Markdown Narrative)
+                </label>
+                <textarea
+                  rows={5}
+                  value={profileFormData.overviewMarkdown || ""}
+                  onChange={(e) =>
+                    setProfileFormData((prev: any) => ({ ...prev, overviewMarkdown: e.target.value }))
+                  }
+                  placeholder="Detailed narrative describing the healthcare infrastructure, accreditations, international patient corridors..."
+                  className="w-full text-xs p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-[#007A6C] font-mono"
+                />
+              </div>
+
+              {/* 4 Trust Metric Fields */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-3 border-t border-slate-100">
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">Accredited Hospitals Count</label>
                   <input
@@ -1679,7 +1955,7 @@ export const DestinationsManagerView: React.FC = () => {
                         hospitalCount: Number(e.target.value) || 0,
                         metrics: {
                           ...(prev.metrics || {}),
-                          accreditedHospitalsCount: `${e.target.value}+`,
+                          accreditedHospitalsCount: `${e.target.value}+ Clinics`,
                         },
                       }))
                     }
@@ -1688,7 +1964,7 @@ export const DestinationsManagerView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Average Savings Percentage (%)</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Average Savings (%)</label>
                   <input
                     type="number"
                     value={profileFormData.savingsPercentage || 70}
@@ -1720,16 +1996,16 @@ export const DestinationsManagerView: React.FC = () => {
                         },
                       }))
                     }
-                    placeholder="e.g. 1.4M+ or 500,000+"
+                    placeholder="e.g. 1.2M+ Patients"
                     className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#007A6C] outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Visa Processing Days</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Fast-Track Visa Label</label>
                   <input
                     type="text"
-                    value={profileFormData.visaProcessingDays || "3 - 5 days"}
+                    value={profileFormData.metrics?.visaProcessingTime || profileFormData.visaProcessingDays || "3 - 5 Days"}
                     onChange={(e) =>
                       setProfileFormData((prev: any) => ({
                         ...prev,
@@ -1740,16 +2016,137 @@ export const DestinationsManagerView: React.FC = () => {
                         },
                       }))
                     }
-                    placeholder="e.g. 2 - 4 days"
+                    placeholder="e.g. Instant (Visa-Free / FMM)"
                     className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#007A6C] outline-none"
                   />
                 </div>
               </div>
 
-              {/* Popular Procedures Tag Manager */}
+              {/* Quality & Accreditation Standards */}
+              <div className="p-4 rounded-xl bg-teal-50/40 border border-teal-200 space-y-4">
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
+                  <ShieldCheck className="w-4 h-4 text-[#007A6C]" />
+                  <span>Hospital Quality &amp; Credential Governance</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-700 mb-1">National Regulatory Body</label>
+                    <input
+                      type="text"
+                      value={profileFormData.qualityStandards?.regulatoryBody || ""}
+                      onChange={(e) =>
+                        setProfileFormData((prev: any) => ({
+                          ...prev,
+                          qualityStandards: { ...(prev.qualityStandards || {}), regulatoryBody: e.target.value },
+                        }))
+                      }
+                      placeholder="e.g. COFEPRIS / Ministry of Health"
+                      className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-700 mb-1">Accreditation Bodies</label>
+                    <input
+                      type="text"
+                      value={profileFormData.qualityStandards?.accreditationBody || ""}
+                      onChange={(e) =>
+                        setProfileFormData((prev: any) => ({
+                          ...prev,
+                          qualityStandards: { ...(prev.qualityStandards || {}), accreditationBody: e.target.value },
+                        }))
+                      }
+                      placeholder="e.g. JCI, CSG, NABH"
+                      className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-700 mb-1">Doctor Verification Guide</label>
+                  <input
+                    type="text"
+                    value={profileFormData.qualityStandards?.doctorVerificationGuide || ""}
+                    onChange={(e) =>
+                      setProfileFormData((prev: any) => ({
+                        ...prev,
+                        qualityStandards: { ...(prev.qualityStandards || {}), doctorVerificationGuide: e.target.value },
+                      }))
+                    }
+                    placeholder="e.g. Verify Cédula Profesional via sep.gob.mx..."
+                    className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-700 mb-1">Quality Standards Summary</label>
+                  <textarea
+                    rows={2}
+                    value={profileFormData.qualityStandards?.summary || ""}
+                    onChange={(e) =>
+                      setProfileFormData((prev: any) => ({
+                        ...prev,
+                        qualityStandards: { ...(prev.qualityStandards || {}), summary: e.target.value },
+                      }))
+                    }
+                    className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-700 mb-1">Accreditation Badges</label>
+                  <div className="flex flex-wrap gap-1.5 mb-2">
+                    {(profileFormData.qualityStandards?.badges || []).map((badge: string, idx: number) => (
+                      <span key={idx} className="inline-flex items-center gap-1 px-2.5 py-1 bg-white border border-teal-200 text-teal-800 text-[11px] font-semibold rounded-full">
+                        {badge}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setProfileFormData((prev: any) => ({
+                              ...prev,
+                              qualityStandards: {
+                                ...(prev.qualityStandards || {}),
+                                badges: (prev.qualityStandards?.badges || []).filter((_: any, i: number) => i !== idx),
+                              },
+                            }))
+                          }
+                          className="hover:text-red-500"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex gap-2 max-w-sm">
+                    <input
+                      type="text"
+                      value={newQualityBadge}
+                      onChange={(e) => setNewQualityBadge(e.target.value)}
+                      placeholder="e.g. COFEPRIS Regulated"
+                      className="flex-1 text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (newQualityBadge.trim()) {
+                          setProfileFormData((prev: any) => ({
+                            ...prev,
+                            qualityStandards: {
+                              ...(prev.qualityStandards || {}),
+                              badges: [...(prev.qualityStandards?.badges || []), newQualityBadge.trim()],
+                            },
+                          }));
+                          setNewQualityBadge("");
+                        }
+                      }}
+                      className="px-3 py-1.5 text-xs font-semibold text-white bg-[#007A6C] rounded-lg"
+                    >
+                      + Badge
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Popular Procedures Tags */}
               <div className="space-y-3 pt-4 border-t border-slate-100">
                 <label className="block text-xs font-bold text-slate-800">
-                  Popular Medical Procedures (Tags)
+                  Quick Specialty Tags
                 </label>
                 <div className="flex flex-wrap gap-2 mb-2">
                   {(profileFormData.popularProcedures || []).map((proc: string, idx: number) => (
@@ -1791,7 +2188,7 @@ export const DestinationsManagerView: React.FC = () => {
                         }
                       }
                     }}
-                    placeholder="Type procedure name and press Add (e.g. Hair Transplant)..."
+                    placeholder="Type procedure name and press Add..."
                     className="flex-1 text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#007A6C] outline-none"
                   />
                   <button
@@ -1812,26 +2209,181 @@ export const DestinationsManagerView: React.FC = () => {
                 </div>
               </div>
 
-              {/* Why Choose Destination Bullet Points */}
+              {/* Popular Treatment Showcase Cards */}
               <div className="space-y-4 pt-4 border-t border-slate-100">
-                <div className="flex items-center justify-between">
+                <div>
                   <label className="block text-xs font-bold text-slate-800">
-                    Why Choose Points (Key Clinical Advantages)
+                    Popular Treatment Showcase Cards (Section 2 Grid)
                   </label>
+                  <p className="text-[11px] text-slate-500">Highlighted medical treatment categories displayed with dynamic localized costs.</p>
                 </div>
 
-                <div className="space-y-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {(profileFormData.popularTreatmentCards || []).map((tc: DestinationTreatmentShowcase, idx: number) => (
+                    <div key={idx} className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <input
+                          type="text"
+                          value={tc.name}
+                          onChange={(e) => {
+                            const updated = [...(profileFormData.popularTreatmentCards || [])];
+                            updated[idx] = { ...tc, name: e.target.value };
+                            setProfileFormData((prev: any) => ({ ...prev, popularTreatmentCards: updated }));
+                          }}
+                          className="text-xs font-bold text-slate-900 bg-white border border-slate-200 rounded-lg px-2 py-1 flex-1"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setProfileFormData((prev: any) => ({
+                              ...prev,
+                              popularTreatmentCards: (prev.popularTreatmentCards || []).filter((_: any, i: number) => i !== idx),
+                            }))
+                          }
+                          className="text-slate-400 hover:text-red-500 p-1"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          value={tc.category}
+                          onChange={(e) => {
+                            const updated = [...(profileFormData.popularTreatmentCards || [])];
+                            updated[idx] = { ...tc, category: e.target.value };
+                            setProfileFormData((prev: any) => ({ ...prev, popularTreatmentCards: updated }));
+                          }}
+                          placeholder="Category"
+                          className="text-[11px] bg-white border border-slate-200 rounded-lg px-2 py-1"
+                        />
+                        <input
+                          type="text"
+                          value={tc.avgCostRange}
+                          onChange={(e) => {
+                            const updated = [...(profileFormData.popularTreatmentCards || [])];
+                            updated[idx] = { ...tc, avgCostRange: e.target.value };
+                            setProfileFormData((prev: any) => ({ ...prev, popularTreatmentCards: updated }));
+                          }}
+                          placeholder="Cost Range ($3,000 - $8,000)"
+                          className="text-[11px] bg-white border border-slate-200 rounded-lg px-2 py-1 font-semibold text-[#007A6C]"
+                        />
+                      </div>
+                      <textarea
+                        rows={2}
+                        value={tc.description}
+                        onChange={(e) => {
+                          const updated = [...(profileFormData.popularTreatmentCards || [])];
+                          updated[idx] = { ...tc, description: e.target.value };
+                          setProfileFormData((prev: any) => ({ ...prev, popularTreatmentCards: updated }));
+                        }}
+                        className="w-full text-[11px] bg-white border border-slate-200 rounded-lg px-2 py-1"
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                {/* Add Treatment Card */}
+                <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                  <div className="text-xs font-semibold text-slate-700">Add Popular Treatment Card</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                    <input
+                      type="text"
+                      value={newTreatmentCard.name}
+                      onChange={(e) => setNewTreatmentCard((prev) => ({ ...prev, name: e.target.value }))}
+                      placeholder="Treatment Name (e.g. Bariatric Surgery)"
+                      className="text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
+                    />
+                    <input
+                      type="text"
+                      value={newTreatmentCard.category}
+                      onChange={(e) => setNewTreatmentCard((prev) => ({ ...prev, category: e.target.value }))}
+                      placeholder="Category"
+                      className="text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
+                    />
+                    <input
+                      type="text"
+                      value={newTreatmentCard.avgCostRange}
+                      onChange={(e) => setNewTreatmentCard((prev) => ({ ...prev, avgCostRange: e.target.value }))}
+                      placeholder="Cost Range (e.g. $4,000 - $8,500)"
+                      className="text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
+                    />
+                    <input
+                      type="text"
+                      value={newTreatmentCard.slug || ""}
+                      onChange={(e) => setNewTreatmentCard((prev) => ({ ...prev, slug: e.target.value }))}
+                      placeholder="Treatment Slug (optional)"
+                      className="text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C] font-mono"
+                    />
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      value={newTreatmentCard.description}
+                      onChange={(e) => setNewTreatmentCard((prev) => ({ ...prev, description: e.target.value }))}
+                      placeholder="Brief clinical overview..."
+                      className="flex-1 text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (newTreatmentCard.name.trim()) {
+                          setProfileFormData((prev: any) => ({
+                            ...prev,
+                            popularTreatmentCards: [...(prev.popularTreatmentCards || []), newTreatmentCard],
+                          }));
+                          setNewTreatmentCard({
+                            name: "",
+                            slug: "",
+                            category: "Surgical Care",
+                            avgCostRange: "$3,500 - $8,000",
+                            savingsPercentage: 70,
+                            description: "",
+                            highlights: ["Board-Certified Surgeons", "Accredited Facility"],
+                          });
+                        }
+                      }}
+                      className="px-4 py-2 text-xs font-semibold text-white bg-[#007A6C] hover:bg-[#00665a] rounded-lg shrink-0"
+                    >
+                      + Add Treatment Card
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Why Choose Destination Bullet Points (Inline Editable) */}
+              <div className="space-y-4 pt-4 border-t border-slate-100">
+                <label className="block text-xs font-bold text-slate-800">
+                  Why Choose Points (Key Clinical Advantages)
+                </label>
+
+                <div className="space-y-2.5">
                   {(profileFormData.whyChoosePoints || []).map((pt: any, idx: number) => (
                     <div
                       key={idx}
                       className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex items-start justify-between gap-3"
                     >
-                      <div className="space-y-1">
-                        <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
-                          <ShieldCheck className="w-4 h-4 text-[#007A6C]" />
-                          <span>{pt.title}</span>
-                        </div>
-                        <p className="text-xs text-slate-600">{pt.description}</p>
+                      <div className="space-y-2 flex-1">
+                        <input
+                          type="text"
+                          value={pt.title}
+                          onChange={(e) => {
+                            const updated = [...(profileFormData.whyChoosePoints || [])];
+                            updated[idx] = { ...pt, title: e.target.value };
+                            setProfileFormData((prev: any) => ({ ...prev, whyChoosePoints: updated }));
+                          }}
+                          className="w-full text-xs font-bold text-slate-900 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5"
+                        />
+                        <input
+                          type="text"
+                          value={pt.description}
+                          onChange={(e) => {
+                            const updated = [...(profileFormData.whyChoosePoints || [])];
+                            updated[idx] = { ...pt, description: e.target.value };
+                            setProfileFormData((prev: any) => ({ ...prev, whyChoosePoints: updated }));
+                          }}
+                          className="w-full text-xs text-slate-600 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5"
+                        />
                       </div>
                       <button
                         type="button"
@@ -1852,21 +2404,32 @@ export const DestinationsManagerView: React.FC = () => {
                 {/* Add Why Choose Point */}
                 <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
                   <div className="text-xs font-semibold text-slate-700">Add Clinical Advantage</div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <input
                       type="text"
                       value={newWhyTitle}
                       onChange={(e) => setNewWhyTitle(e.target.value)}
-                      placeholder="Title: e.g. JCI & NABH Accreditation"
+                      placeholder="Title: e.g. JCI & COFEPRIS Accredited"
                       className="text-xs p-2.5 bg-white border border-slate-200 rounded-xl outline-none focus:border-[#007A6C]"
                     />
                     <input
                       type="text"
                       value={newWhyDesc}
                       onChange={(e) => setNewWhyDesc(e.target.value)}
-                      placeholder="Description: e.g. Hospitals meet stringent Western standards..."
+                      placeholder="Description: e.g. Hospitals meet US surgical safety..."
                       className="text-xs p-2.5 bg-white border border-slate-200 rounded-xl outline-none focus:border-[#007A6C]"
                     />
+                    <select
+                      value={newWhyIcon}
+                      onChange={(e) => setNewWhyIcon(e.target.value)}
+                      className="text-xs p-2.5 bg-white border border-slate-200 rounded-xl outline-none focus:border-[#007A6C]"
+                    >
+                      <option value="ShieldCheck">Shield Icon</option>
+                      <option value="DollarSign">Cost Savings Icon</option>
+                      <option value="MapPin">Proximity Icon</option>
+                      <option value="Award">Accreditation Award Icon</option>
+                      <option value="Languages">Bilingual Support Icon</option>
+                    </select>
                   </div>
                   <button
                     type="button"
@@ -1892,12 +2455,804 @@ export const DestinationsManagerView: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 3: Travel & Inbound Logistics */}
-          {activeProfileTab === "travel" && (
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+          {/* TAB 3: Accredited Hospitals & Specialist Doctors */}
+          {activeProfileTab === "providers" && (
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-8">
               <div className="border-b border-slate-100 pb-3">
-                <h2 className="text-sm font-bold text-slate-900">Medical Visa, Flights & Logistics</h2>
-                <p className="text-xs text-slate-500">Inbound patient assistance details: medical visas, transit, hotels, and language.</p>
+                <h2 className="text-sm font-bold text-slate-900">Featured Hospitals &amp; Specialist Doctors on Destination Page</h2>
+                <p className="text-xs text-slate-500">Attach hospitals/clinics and doctors from the main directories or add custom institution cards.</p>
+              </div>
+
+              {/* HOSPITALS SECTION */}
+              <div className="space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                    Top Accredited Hospitals ({(profileFormData.hospitals || []).length})
+                  </h3>
+                  {directoryHospitals.length > 0 && (
+                    <div className="flex gap-2">
+                      <select
+                        value={selectedAttachHospital}
+                        onChange={(e) => setSelectedAttachHospital(e.target.value)}
+                        className="text-xs px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg max-w-[260px]"
+                      >
+                        <option value="">Attach from Hospitals Directory...</option>
+                        {directoryHospitals.map((dh: any) => (
+                          <option key={dh.slug || dh.id} value={dh.slug || dh.id}>
+                            {dh.name} ({dh.city || dh.country || "Hub"})
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const match = directoryHospitals.find((d: any) => (d.slug || d.id) === selectedAttachHospital);
+                          if (match) {
+                            const newRef: DestinationHospitalRef = {
+                              id: String(match.id || match.slug),
+                              name: match.name,
+                              slug: match.slug,
+                              city: match.city || profileFormData.name || "",
+                              country: match.country || profileFormData.country || "",
+                              image: match.image || "/uploads/hospitals/hospital-default.jpg",
+                              rating: Number(match.rating) || 4.9,
+                              accreditations: Array.isArray(match.accreditations) && match.accreditations.length > 0 ? match.accreditations : ["JCI"],
+                              specialties: Array.isArray(match.specialties) && match.specialties.length > 0 ? match.specialties : ["Multi-Specialty"],
+                              bedsCount: Number(match.bedsCount) || 300,
+                              rankBadge: match.rankBadge || "JCI Accredited Center of Excellence",
+                            };
+                            setProfileFormData((prev: any) => ({
+                              ...prev,
+                              hospitals: [...(prev.hospitals || []).filter((h: any) => h.slug !== newRef.slug), newRef],
+                            }));
+                            setSelectedAttachHospital("");
+                          }
+                        }}
+                        className="px-3 py-1.5 text-xs font-semibold text-white bg-[#007A6C] rounded-lg"
+                      >
+                        + Attach
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {(profileFormData.hospitals || []).map((hosp: DestinationHospitalRef, idx: number) => (
+                    <div key={idx} className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <img
+                          src={hosp.image}
+                          alt={hosp.name}
+                          className="w-14 h-12 rounded-lg object-cover bg-slate-200 shrink-0"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src = "/uploads/hospitals/hospital-default.jpg";
+                          }}
+                        />
+                        <div>
+                          <div className="text-xs font-bold text-slate-900">{hosp.name}</div>
+                          <div className="text-[11px] text-slate-600">{hosp.city}, {hosp.country} · {hosp.bedsCount} Beds</div>
+                          <div className="text-[10px] text-[#007A6C] font-medium mt-0.5">{hosp.rankBadge}</div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setProfileFormData((prev: any) => ({
+                            ...prev,
+                            hospitals: (prev.hospitals || []).filter((_: any, i: number) => i !== idx),
+                          }))
+                        }
+                        className="text-slate-400 hover:text-red-500 p-1"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Add Custom Hospital Card */}
+                <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                  <div className="text-xs font-semibold text-slate-700">Add Custom Hospital Card</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <input
+                      type="text"
+                      value={newCustomHospital.name}
+                      onChange={(e) => setNewCustomHospital((p) => ({
+                        ...p,
+                        name: e.target.value,
+                        slug: e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+                      }))}
+                      placeholder="Hospital Name"
+                      className="text-xs p-2 bg-white border border-slate-200 rounded-lg"
+                    />
+                    <input
+                      type="text"
+                      value={newCustomHospital.city}
+                      onChange={(e) => setNewCustomHospital((p) => ({ ...p, city: e.target.value }))}
+                      placeholder="City (e.g. Tijuana)"
+                      className="text-xs p-2 bg-white border border-slate-200 rounded-lg"
+                    />
+                    <input
+                      type="text"
+                      value={newCustomHospital.rankBadge}
+                      onChange={(e) => setNewCustomHospital((p) => ({ ...p, rankBadge: e.target.value }))}
+                      placeholder="Badge (e.g. JCI & CSG Accredited)"
+                      className="text-xs p-2 bg-white border border-slate-200 rounded-lg"
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <input
+                      type="text"
+                      value={newCustomHospital.image}
+                      onChange={(e) => setNewCustomHospital((p) => ({ ...p, image: e.target.value }))}
+                      placeholder="Image URL"
+                      className="text-xs p-2 bg-white border border-slate-200 rounded-lg font-mono"
+                    />
+                    <input
+                      type="number"
+                      value={newCustomHospital.bedsCount}
+                      onChange={(e) => setNewCustomHospital((p) => ({ ...p, bedsCount: Number(e.target.value) || 100 }))}
+                      placeholder="Beds Count"
+                      className="text-xs p-2 bg-white border border-slate-200 rounded-lg"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (newCustomHospital.name.trim()) {
+                          const itemToAdd: DestinationHospitalRef = {
+                            ...newCustomHospital,
+                            id: newCustomHospital.slug || `hosp_${Date.now()}`,
+                            country: newCustomHospital.country || profileFormData.country || profileFormData.name || "",
+                          };
+                          setProfileFormData((prev: any) => ({
+                            ...prev,
+                            hospitals: [...(prev.hospitals || []), itemToAdd],
+                          }));
+                          setNewCustomHospital({
+                            id: "",
+                            name: "",
+                            slug: "",
+                            city: "",
+                            country: "",
+                            image: "/uploads/hospitals/hospital-default.jpg",
+                            rating: 4.9,
+                            accreditations: ["JCI"],
+                            specialties: ["Multi-Specialty"],
+                            bedsCount: 250,
+                            rankBadge: "JCI Accredited Center of Excellence",
+                          });
+                        }
+                      }}
+                      className="px-3.5 py-2 text-xs font-semibold text-white bg-[#007A6C] hover:bg-[#00665a] rounded-lg"
+                    >
+                      + Add Hospital Card
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* DOCTORS SECTION */}
+              <div className="space-y-4 pt-6 border-t border-slate-200">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                    Leading Specialists &amp; Surgeons ({(profileFormData.doctors || []).length})
+                  </h3>
+                  {directoryDoctors.length > 0 && (
+                    <div className="flex gap-2">
+                      <select
+                        value={selectedAttachDoctor}
+                        onChange={(e) => setSelectedAttachDoctor(e.target.value)}
+                        className="text-xs px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg max-w-[260px]"
+                      >
+                        <option value="">Attach from Doctors Directory...</option>
+                        {directoryDoctors.map((dd: any) => (
+                          <option key={dd.slug || dd.id} value={dd.slug || dd.id}>
+                            {dd.name} ({dd.specialty || dd.role || "Specialist"})
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const match = directoryDoctors.find((d: any) => (d.slug || d.id) === selectedAttachDoctor);
+                          if (match) {
+                            const newRef: DestinationDoctorRef = {
+                              id: String(match.id || match.slug),
+                              name: match.name,
+                              slug: match.slug,
+                              specialty: match.specialty || match.role || "Senior Specialist",
+                              hospital: match.hospital || "",
+                              experience: match.experience || (match.experienceYears ? `${match.experienceYears}+ Years` : "15+ Years"),
+                              rating: Number(match.rating) || 4.9,
+                              image: match.image || "/uploads/doctors/doctor-default.jpg",
+                            };
+                            setProfileFormData((prev: any) => ({
+                              ...prev,
+                              doctors: [...(prev.doctors || []).filter((d: any) => d.slug !== newRef.slug), newRef],
+                            }));
+                            setSelectedAttachDoctor("");
+                          }
+                        }}
+                        className="px-3 py-1.5 text-xs font-semibold text-white bg-[#007A6C] rounded-lg"
+                      >
+                        + Attach
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {(profileFormData.doctors || []).map((doc: DestinationDoctorRef, idx: number) => (
+                    <div key={idx} className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <img
+                          src={doc.image}
+                          alt={doc.name}
+                          className="w-12 h-12 rounded-lg object-cover object-top bg-slate-200 shrink-0"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src = "/uploads/doctors/doctor-default.jpg";
+                          }}
+                        />
+                        <div>
+                          <div className="text-xs font-bold text-slate-900">{doc.name}</div>
+                          <div className="text-[11px] text-[#007A6C] font-semibold">{doc.specialty}</div>
+                          <div className="text-[11px] text-slate-500">{doc.hospital} · {doc.experience}</div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setProfileFormData((prev: any) => ({
+                            ...prev,
+                            doctors: (prev.doctors || []).filter((_: any, i: number) => i !== idx),
+                          }))
+                        }
+                        className="text-slate-400 hover:text-red-500 p-1"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Add Custom Doctor Card */}
+                <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                  <div className="text-xs font-semibold text-slate-700">Add Custom Specialist Card</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <input
+                      type="text"
+                      value={newCustomDoctor.name}
+                      onChange={(e) => setNewCustomDoctor((p) => ({
+                        ...p,
+                        name: e.target.value,
+                        slug: e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+                      }))}
+                      placeholder="Doctor Name (e.g. Dr. Alejandro Lopez)"
+                      className="text-xs p-2 bg-white border border-slate-200 rounded-lg"
+                    />
+                    <input
+                      type="text"
+                      value={newCustomDoctor.specialty}
+                      onChange={(e) => setNewCustomDoctor((p) => ({ ...p, specialty: e.target.value }))}
+                      placeholder="Specialty"
+                      className="text-xs p-2 bg-white border border-slate-200 rounded-lg"
+                    />
+                    <input
+                      type="text"
+                      value={newCustomDoctor.hospital}
+                      onChange={(e) => setNewCustomDoctor((p) => ({ ...p, hospital: e.target.value }))}
+                      placeholder="Affiliated Hospital"
+                      className="text-xs p-2 bg-white border border-slate-200 rounded-lg"
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <input
+                      type="text"
+                      value={newCustomDoctor.experience}
+                      onChange={(e) => setNewCustomDoctor((p) => ({ ...p, experience: e.target.value }))}
+                      placeholder="Experience (e.g. 20+ Years)"
+                      className="text-xs p-2 bg-white border border-slate-200 rounded-lg"
+                    />
+                    <input
+                      type="text"
+                      value={newCustomDoctor.image}
+                      onChange={(e) => setNewCustomDoctor((p) => ({ ...p, image: e.target.value }))}
+                      placeholder="Photo URL"
+                      className="text-xs p-2 bg-white border border-slate-200 rounded-lg font-mono"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (newCustomDoctor.name.trim()) {
+                          const docAdd: DestinationDoctorRef = {
+                            ...newCustomDoctor,
+                            id: newCustomDoctor.slug || `doc_${Date.now()}`,
+                          };
+                          setProfileFormData((prev: any) => ({
+                            ...prev,
+                            doctors: [...(prev.doctors || []), docAdd],
+                          }));
+                          setNewCustomDoctor({
+                            id: "",
+                            name: "",
+                            slug: "",
+                            specialty: "",
+                            hospital: "",
+                            experience: "20+ Years",
+                            rating: 4.9,
+                            image: "/uploads/doctors/doctor-default.jpg",
+                          });
+                        }
+                      }}
+                      className="px-3.5 py-2 text-xs font-semibold text-white bg-[#007A6C] hover:bg-[#00665a] rounded-lg"
+                    >
+                      + Add Doctor Card
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 4: Top Medical Tourism Cities & Hubs */}
+          {activeProfileTab === "cities" && (
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+              <div className="border-b border-slate-100 pb-3">
+                <h2 className="text-sm font-bold text-slate-900">Best Cities &amp; Medical Tourism Hubs</h2>
+                <p className="text-xs text-slate-500">Manage regional corridors (e.g. Tijuana, Los Algodones, Cancun, Monterrey) rendered in the Best Cities section.</p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {(profileFormData.cityHubs || []).map((hub: DestinationCityHub, idx: number) => (
+                  <div key={idx} className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <input
+                        type="text"
+                        value={hub.name}
+                        onChange={(e) => {
+                          const updated = [...(profileFormData.cityHubs || [])];
+                          updated[idx] = { ...hub, name: e.target.value };
+                          setProfileFormData((prev: any) => ({ ...prev, cityHubs: updated }));
+                        }}
+                        className="text-xs font-bold text-slate-900 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 flex-1"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setProfileFormData((prev: any) => ({
+                            ...prev,
+                            cityHubs: (prev.cityHubs || []).filter((_: any, i: number) => i !== idx),
+                          }))
+                        }
+                        className="text-slate-400 hover:text-red-500 p-1"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      value={hub.tagline}
+                      onChange={(e) => {
+                        const updated = [...(profileFormData.cityHubs || [])];
+                        updated[idx] = { ...hub, tagline: e.target.value };
+                        setProfileFormData((prev: any) => ({ ...prev, cityHubs: updated }));
+                      }}
+                      placeholder="Tagline"
+                      className="w-full text-xs text-amber-700 font-semibold bg-white border border-slate-200 rounded-lg px-2.5 py-1.5"
+                    />
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        value={hub.accessNote}
+                        onChange={(e) => {
+                          const updated = [...(profileFormData.cityHubs || [])];
+                          updated[idx] = { ...hub, accessNote: e.target.value };
+                          setProfileFormData((prev: any) => ({ ...prev, cityHubs: updated }));
+                        }}
+                        placeholder="Access / Airport / Border Note"
+                        className="text-[11px] bg-white border border-slate-200 rounded-lg px-2 py-1"
+                      />
+                      <input
+                        type="text"
+                        value={hub.hospitalCountLabel || ""}
+                        onChange={(e) => {
+                          const updated = [...(profileFormData.cityHubs || [])];
+                          updated[idx] = { ...hub, hospitalCountLabel: e.target.value };
+                          setProfileFormData((prev: any) => ({ ...prev, cityHubs: updated }));
+                        }}
+                        placeholder="Hospital count badge"
+                        className="text-[11px] bg-white border border-slate-200 rounded-lg px-2 py-1"
+                      />
+                    </div>
+                    <textarea
+                      rows={2}
+                      value={hub.highlightNote}
+                      onChange={(e) => {
+                        const updated = [...(profileFormData.cityHubs || [])];
+                        updated[idx] = { ...hub, highlightNote: e.target.value };
+                        setProfileFormData((prev: any) => ({ ...prev, cityHubs: updated }));
+                      }}
+                      className="w-full text-[11px] bg-white border border-slate-200 rounded-lg px-2 py-1"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {/* Add New City Hub */}
+              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                <div className="text-xs font-semibold text-slate-700">Add Medical City / Hub</div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <input
+                    type="text"
+                    value={newCityHub.name}
+                    onChange={(e) => setNewCityHub((p) => ({ ...p, name: e.target.value }))}
+                    placeholder="City Name (e.g. Tijuana)"
+                    className="text-xs p-2 bg-white border border-slate-200 rounded-lg"
+                  />
+                  <input
+                    type="text"
+                    value={newCityHub.tagline}
+                    onChange={(e) => setNewCityHub((p) => ({ ...p, tagline: e.target.value }))}
+                    placeholder="Tagline (e.g. Border Bariatric Capital)"
+                    className="text-xs p-2 bg-white border border-slate-200 rounded-lg"
+                  />
+                  <input
+                    type="text"
+                    value={newCityHub.hospitalCountLabel || ""}
+                    onChange={(e) => setNewCityHub((p) => ({ ...p, hospitalCountLabel: e.target.value }))}
+                    placeholder="Clinics Count (e.g. 14+ Accredited Clinics)"
+                    className="text-xs p-2 bg-white border border-slate-200 rounded-lg"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input
+                    type="text"
+                    value={newCityHub.accessNote}
+                    onChange={(e) => setNewCityHub((p) => ({ ...p, accessNote: e.target.value }))}
+                    placeholder="Access Note (e.g. 15 mins via CBX skybridge)"
+                    className="text-xs p-2 bg-white border border-slate-200 rounded-lg"
+                  />
+                  <input
+                    type="text"
+                    value={newCitySpecialtiesText}
+                    onChange={(e) => setNewCitySpecialtiesText(e.target.value)}
+                    placeholder="Top Specialties (comma-separated)"
+                    className="text-xs p-2 bg-white border border-slate-200 rounded-lg"
+                  />
+                </div>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={newCityHub.highlightNote}
+                    onChange={(e) => setNewCityHub((p) => ({ ...p, highlightNote: e.target.value }))}
+                    placeholder="City medical district description..."
+                    className="flex-1 text-xs p-2 bg-white border border-slate-200 rounded-lg"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (newCityHub.name.trim()) {
+                        const specs = newCitySpecialtiesText
+                          .split(",")
+                          .map((s) => s.trim())
+                          .filter(Boolean);
+                        setProfileFormData((prev: any) => ({
+                          ...prev,
+                          cityHubs: [...(prev.cityHubs || []), { ...newCityHub, topSpecialties: specs }],
+                        }));
+                        setNewCityHub({
+                          name: "",
+                          slug: "",
+                          tagline: "",
+                          accessNote: "",
+                          topSpecialties: [],
+                          hospitalCountLabel: "10+ Clinics",
+                          highlightNote: "",
+                        });
+                        setNewCitySpecialtiesText("");
+                      }
+                    }}
+                    className="px-4 py-2 text-xs font-semibold text-white bg-[#007A6C] hover:bg-[#00665a] rounded-lg shrink-0"
+                  >
+                    + Add City Hub
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 5: Real Cost Comparison Table (Inline Editable) */}
+          {activeProfileTab === "pricing" && (
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+              <div className="border-b border-slate-100 pb-3">
+                <h2 className="text-sm font-bold text-slate-900">Procedure Price Benchmarks &amp; Savings Table</h2>
+                <p className="text-xs text-slate-500">
+                  Edit procedure costs inline (stored in USD baseline and automatically formatted &amp; converted to visitor currencies on the website).
+                </p>
+              </div>
+
+              {/* Table of Existing Cost Items (Inline Editable) */}
+              <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600 uppercase">
+                    <tr>
+                      <th className="py-2.5 px-2.5">Procedure &amp; Inclusions</th>
+                      <th className="py-2.5 px-2.5">Specialty</th>
+                      <th className="py-2.5 px-2.5">Destination ($)</th>
+                      <th className="py-2.5 px-2.5">US/UK ($)</th>
+                      <th className="py-2.5 px-2.5">Stay / Recovery</th>
+                      <th className="py-2.5 px-2.5 text-right">Del</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {(profileFormData.costTable || []).map((row: DestinationProcedureCost, idx: number) => (
+                      <tr key={idx} className="hover:bg-slate-50 align-top">
+                        <td className="py-2 px-2.5 space-y-1 min-w-[200px]">
+                          <input
+                            type="text"
+                            value={row.procedureName}
+                            onChange={(e) => {
+                              const updated = [...(profileFormData.costTable || [])];
+                              updated[idx] = { ...row, procedureName: e.target.value };
+                              setProfileFormData((prev: any) => ({ ...prev, costTable: updated }));
+                            }}
+                            className="w-full text-xs font-semibold text-slate-900 bg-white border border-slate-200 rounded px-2 py-1"
+                          />
+                          <input
+                            type="text"
+                            value={row.inclusiveNote || ""}
+                            onChange={(e) => {
+                              const updated = [...(profileFormData.costTable || [])];
+                              updated[idx] = { ...row, inclusiveNote: e.target.value };
+                              setProfileFormData((prev: any) => ({ ...prev, costTable: updated }));
+                            }}
+                            placeholder="Inclusive note..."
+                            className="w-full text-[11px] text-slate-500 bg-white border border-slate-200 rounded px-2 py-1"
+                          />
+                        </td>
+                        <td className="py-2 px-2.5">
+                          <input
+                            type="text"
+                            value={row.specialty}
+                            onChange={(e) => {
+                              const updated = [...(profileFormData.costTable || [])];
+                              updated[idx] = { ...row, specialty: e.target.value };
+                              setProfileFormData((prev: any) => ({ ...prev, costTable: updated }));
+                            }}
+                            className="w-32 text-xs text-slate-700 bg-white border border-slate-200 rounded px-2 py-1"
+                          />
+                        </td>
+                        <td className="py-2 px-2.5 space-y-1">
+                          <input
+                            type="text"
+                            value={row.destinationPrice}
+                            onChange={(e) => {
+                              const updated = [...(profileFormData.costTable || [])];
+                              updated[idx] = { ...row, destinationPrice: e.target.value };
+                              setProfileFormData((prev: any) => ({ ...prev, costTable: updated }));
+                            }}
+                            className="w-24 text-xs font-bold text-[#007A6C] bg-white border border-slate-200 rounded px-2 py-1"
+                          />
+                          <div className="text-[10px] text-emerald-700 font-bold">Save {row.savingsPercentage}%</div>
+                        </td>
+                        <td className="py-2 px-2.5 space-y-1">
+                          <input
+                            type="text"
+                            value={row.usUkBenchmarkPrice}
+                            onChange={(e) => {
+                              const updated = [...(profileFormData.costTable || [])];
+                              updated[idx] = { ...row, usUkBenchmarkPrice: e.target.value };
+                              setProfileFormData((prev: any) => ({ ...prev, costTable: updated }));
+                            }}
+                            className="w-24 text-xs text-slate-600 bg-white border border-slate-200 rounded px-2 py-1"
+                          />
+                          <input
+                            type="number"
+                            value={row.savingsPercentage}
+                            onChange={(e) => {
+                              const updated = [...(profileFormData.costTable || [])];
+                              updated[idx] = { ...row, savingsPercentage: Number(e.target.value) || 0 };
+                              setProfileFormData((prev: any) => ({ ...prev, costTable: updated }));
+                            }}
+                            className="w-16 text-[10px] bg-white border border-slate-200 rounded px-1.5 py-0.5"
+                            title="Savings %"
+                          />
+                        </td>
+                        <td className="py-2 px-2.5 space-y-1">
+                          <input
+                            type="text"
+                            value={row.hospitalStayDays}
+                            onChange={(e) => {
+                              const updated = [...(profileFormData.costTable || [])];
+                              updated[idx] = { ...row, hospitalStayDays: e.target.value };
+                              setProfileFormData((prev: any) => ({ ...prev, costTable: updated }));
+                            }}
+                            placeholder="Stay"
+                            className="w-24 text-[11px] bg-white border border-slate-200 rounded px-2 py-1"
+                          />
+                          <input
+                            type="text"
+                            value={row.totalRecoveryDays}
+                            onChange={(e) => {
+                              const updated = [...(profileFormData.costTable || [])];
+                              updated[idx] = { ...row, totalRecoveryDays: e.target.value };
+                              setProfileFormData((prev: any) => ({ ...prev, costTable: updated }));
+                            }}
+                            placeholder="Recovery"
+                            className="w-24 text-[11px] bg-white border border-slate-200 rounded px-2 py-1"
+                          />
+                        </td>
+                        <td className="py-2 px-2.5 text-right">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfileFormData((prev: any) => ({
+                                ...prev,
+                                costTable: prev.costTable.filter((_: any, i: number) => i !== idx),
+                              }));
+                            }}
+                            className="text-slate-400 hover:text-red-500 p-1"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Add New Procedure Cost Row */}
+              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                <div className="text-xs font-bold text-slate-800">Add Procedure Cost Row</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-600 mb-1">Procedure Name</label>
+                    <input
+                      type="text"
+                      value={newCostRow.procedureName}
+                      onChange={(e) => setNewCostRow((prev) => ({ ...prev, procedureName: e.target.value }))}
+                      placeholder="e.g. Total Hip Replacement"
+                      className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-600 mb-1">Clinical Specialty</label>
+                    <select
+                      value={newCostRow.specialty}
+                      onChange={(e) => setNewCostRow((prev) => ({ ...prev, specialty: e.target.value }))}
+                      className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
+                    >
+                      <option value="Orthopedic Surgery">Orthopedic Surgery</option>
+                      <option value="Bariatric Surgery">Bariatric Surgery</option>
+                      <option value="Dental Surgery">Dental Surgery</option>
+                      <option value="Cosmetic & Plastic Surgery">Cosmetic &amp; Plastic Surgery</option>
+                      <option value="Cardiac Surgery">Cardiac Surgery</option>
+                      <option value="Oncology">Oncology</option>
+                      <option value="IVF & Fertility">IVF &amp; Fertility</option>
+                      <option value="General Surgery">General Surgery</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-600 mb-1">Destination Price ($)</label>
+                    <input
+                      type="text"
+                      value={newCostRow.destinationPrice}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        const num = Number(val.replace(/[^0-9]/g, "")) || 0;
+                        const usNum = newCostRow.usUkBenchmarkPriceNum || 10000;
+                        const savings = usNum > 0 ? Math.round((1 - num / usNum) * 100) : 70;
+                        setNewCostRow((prev) => ({
+                          ...prev,
+                          destinationPrice: val,
+                          destinationPriceNum: num,
+                          savingsPercentage: savings > 0 ? savings : 70,
+                        }));
+                      }}
+                      placeholder="e.g. $5,500"
+                      className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-600 mb-1">US/UK Benchmark Price ($)</label>
+                    <input
+                      type="text"
+                      value={newCostRow.usUkBenchmarkPrice}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        const num = Number(val.replace(/[^0-9]/g, "")) || 0;
+                        const destNum = newCostRow.destinationPriceNum || 3000;
+                        const savings = num > 0 ? Math.round((1 - destNum / num) * 100) : 70;
+                        setNewCostRow((prev) => ({
+                          ...prev,
+                          usUkBenchmarkPrice: val,
+                          usUkBenchmarkPriceNum: num,
+                          savingsPercentage: savings > 0 ? savings : 70,
+                        }));
+                      }}
+                      placeholder="e.g. $42,000"
+                      className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-600 mb-1">Hospital Stay</label>
+                    <input
+                      type="text"
+                      value={newCostRow.hospitalStayDays}
+                      onChange={(e) => setNewCostRow((prev) => ({ ...prev, hospitalStayDays: e.target.value }))}
+                      placeholder="e.g. 3 - 4 days"
+                      className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-600 mb-1">Total Recovery Days</label>
+                    <input
+                      type="text"
+                      value={newCostRow.totalRecoveryDays}
+                      onChange={(e) => setNewCostRow((prev) => ({ ...prev, totalRecoveryDays: e.target.value }))}
+                      placeholder="e.g. 10 - 14 days"
+                      className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-600 mb-1">Package Inclusions</label>
+                    <input
+                      type="text"
+                      value={newCostRow.inclusiveNote}
+                      onChange={(e) => setNewCostRow((prev) => ({ ...prev, inclusiveNote: e.target.value }))}
+                      placeholder="Surgeon, hospital stay, tests..."
+                      className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
+                    />
+                  </div>
+
+                  <div className="flex items-end">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (newCostRow.procedureName.trim()) {
+                          setProfileFormData((prev: any) => ({
+                            ...prev,
+                            costTable: [...(prev.costTable || []), newCostRow],
+                          }));
+                          setNewCostRow({
+                            procedureName: "",
+                            specialty: "General Surgery",
+                            destinationPrice: "$3,500",
+                            destinationPriceNum: 3500,
+                            usUkBenchmarkPrice: "$18,000",
+                            usUkBenchmarkPriceNum: 18000,
+                            savingsPercentage: 80,
+                            hospitalStayDays: "2 - 3 days",
+                            totalRecoveryDays: "7 - 10 days",
+                            inclusiveNote: "Includes surgeon fees, anesthesia, hospital stay, pre-op diagnostics, and medication.",
+                          });
+                        }
+                      }}
+                      className="w-full py-2 text-xs font-semibold text-white bg-[#007A6C] hover:bg-[#00665a] rounded-lg transition-colors"
+                    >
+                      + Add Row ({newCostRow.savingsPercentage}% savings)
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 6: Travel, Visa & Before-You-Go Safety Planning */}
+          {activeProfileTab === "travel" && (
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+              <div className="border-b border-slate-100 pb-3">
+                <h2 className="text-sm font-bold text-slate-900">Medical Visa, Flights, Insurance &amp; Patient Safety</h2>
+                <p className="text-xs text-slate-500">Inbound patient assistance details, flight gateways, MTI coverage, and pre-travel checklists.</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1933,7 +3288,7 @@ export const DestinationsManagerView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Visa Regulations & Companion Policy</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Visa Regulations &amp; Companion Policy</label>
                 <textarea
                   rows={2}
                   value={profileFormData.travelInfo?.visaDescription || ""}
@@ -1947,64 +3302,118 @@ export const DestinationsManagerView: React.FC = () => {
                 />
               </div>
 
-              {/* Documents Required Checklist */}
-              <div className="space-y-3 pt-3 border-t border-slate-100">
-                <label className="block text-xs font-bold text-slate-800">Required Visa Documents</label>
-                <div className="space-y-1.5">
-                  {(profileFormData.travelInfo?.visaDocumentsNeeded || []).map((doc: string, idx: number) => (
-                    <div
-                      key={idx}
-                      className="flex items-center justify-between p-2 bg-slate-50 rounded-lg text-xs text-slate-700 border border-slate-200"
-                    >
-                      <div className="flex items-center gap-2">
-                        <Check className="w-3.5 h-3.5 text-[#007A6C]" />
-                        <span>{doc}</span>
+              {/* Documents & Flight Hubs */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-3 border-t border-slate-100">
+                <div className="space-y-3">
+                  <label className="block text-xs font-bold text-slate-800">Required Visa Documents</label>
+                  <div className="space-y-1.5">
+                    {(profileFormData.travelInfo?.visaDocumentsNeeded || []).map((doc: string, idx: number) => (
+                      <div key={idx} className="flex items-center justify-between p-2 bg-slate-50 rounded-lg text-xs text-slate-700 border border-slate-200">
+                        <div className="flex items-center gap-2">
+                          <Check className="w-3.5 h-3.5 text-[#007A6C] shrink-0" />
+                          <span>{doc}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setProfileFormData((prev: any) => ({
+                              ...prev,
+                              travelInfo: {
+                                ...(prev.travelInfo || {}),
+                                visaDocumentsNeeded: prev.travelInfo.visaDocumentsNeeded.filter((_: any, i: number) => i !== idx),
+                              },
+                            }))
+                          }
+                          className="text-slate-400 hover:text-red-500"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => {
+                    ))}
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={newVisaDoc}
+                      onChange={(e) => setNewVisaDoc(e.target.value)}
+                      placeholder="Add visa document..."
+                      className="flex-1 text-xs p-2 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-[#007A6C]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (newVisaDoc.trim()) {
                           setProfileFormData((prev: any) => ({
                             ...prev,
                             travelInfo: {
                               ...(prev.travelInfo || {}),
-                              visaDocumentsNeeded: prev.travelInfo.visaDocumentsNeeded.filter((_: any, i: number) => i !== idx),
+                              visaDocumentsNeeded: [...(prev.travelInfo?.visaDocumentsNeeded || []), newVisaDoc.trim()],
                             },
                           }));
-                        }}
-                        className="text-slate-400 hover:text-red-500"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  ))}
+                          setNewVisaDoc("");
+                        }
+                      }}
+                      className="px-3 py-2 text-xs font-semibold text-white bg-[#007A6C] rounded-xl"
+                    >
+                      + Doc
+                    </button>
+                  </div>
                 </div>
 
-                <div className="flex gap-2 max-w-md">
-                  <input
-                    type="text"
-                    value={newVisaDoc}
-                    onChange={(e) => setNewVisaDoc(e.target.value)}
-                    placeholder="e.g. Valid passport with 6 months validity..."
-                    className="flex-1 text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-[#007A6C]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (newVisaDoc.trim()) {
-                        setProfileFormData((prev: any) => ({
-                          ...prev,
-                          travelInfo: {
-                            ...(prev.travelInfo || {}),
-                            visaDocumentsNeeded: [...(prev.travelInfo?.visaDocumentsNeeded || []), newVisaDoc.trim()],
-                          },
-                        }));
-                        setNewVisaDoc("");
-                      }
-                    }}
-                    className="px-3.5 py-2 text-xs font-semibold text-white bg-[#007A6C] hover:bg-[#00665a] rounded-xl"
-                  >
-                    + Add Doc
-                  </button>
+                <div className="space-y-3">
+                  <label className="block text-xs font-bold text-slate-800">Flight Gateways &amp; Airport Access</label>
+                  <div className="space-y-1.5">
+                    {(profileFormData.travelInfo?.flightHubs || []).map((hub: string, idx: number) => (
+                      <div key={idx} className="flex items-center justify-between p-2 bg-slate-50 rounded-lg text-xs text-slate-700 border border-slate-200">
+                        <div className="flex items-center gap-2">
+                          <Plane className="w-3.5 h-3.5 text-[#007A6C] shrink-0" />
+                          <span>{hub}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setProfileFormData((prev: any) => ({
+                              ...prev,
+                              travelInfo: {
+                                ...(prev.travelInfo || {}),
+                                flightHubs: prev.travelInfo.flightHubs.filter((_: any, i: number) => i !== idx),
+                              },
+                            }))
+                          }
+                          className="text-slate-400 hover:text-red-500"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={newFlightHub}
+                      onChange={(e) => setNewFlightHub(e.target.value)}
+                      placeholder="e.g. Cancun Airport (CUN) direct flights..."
+                      className="flex-1 text-xs p-2 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-[#007A6C]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (newFlightHub.trim()) {
+                          setProfileFormData((prev: any) => ({
+                            ...prev,
+                            travelInfo: {
+                              ...(prev.travelInfo || {}),
+                              flightHubs: [...(prev.travelInfo?.flightHubs || []), newFlightHub.trim()],
+                            },
+                          }));
+                          setNewFlightHub("");
+                        }
+                      }}
+                      className="px-3 py-2 text-xs font-semibold text-white bg-[#007A6C] rounded-xl"
+                    >
+                      + Gateway
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -2056,7 +3465,7 @@ export const DestinationsManagerView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Payment & Currency Guidance</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Payment &amp; Currency Guidance</label>
                   <input
                     type="text"
                     value={profileFormData.travelInfo?.currencyAndPayments || ""}
@@ -2070,195 +3479,114 @@ export const DestinationsManagerView: React.FC = () => {
                   />
                 </div>
               </div>
-            </div>
-          )}
 
-          {/* TAB 4: Real Cost Comparison Table */}
-          {activeProfileTab === "pricing" && (
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
-              <div className="border-b border-slate-100 pb-3">
-                <h2 className="text-sm font-bold text-slate-900">Procedure Price Benchmarks & Savings Table</h2>
-                <p className="text-xs text-slate-500">
-                  Transparent cost comparisons displayed on the destination detail page comparing this hub against US/UK private benchmarks.
-                </p>
-              </div>
+              {/* Before You Go: Safety, Insurance & Continuity */}
+              <div className="p-4 rounded-xl bg-amber-50/40 border border-amber-200 space-y-4">
+                <div className="flex items-center gap-2 text-xs font-bold text-amber-900">
+                  <HeartHandshake className="w-4 h-4 text-amber-700" />
+                  <span>Before You Go: Safety Districts, MTI Insurance &amp; Post-Op Follow-Up</span>
+                </div>
 
-              {/* Table of Existing Cost Items */}
-              <div className="overflow-x-auto border border-slate-200 rounded-xl">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600 uppercase">
-                    <tr>
-                      <th className="py-2.5 px-3">Procedure</th>
-                      <th className="py-2.5 px-3">Specialty</th>
-                      <th className="py-2.5 px-3">Destination Cost</th>
-                      <th className="py-2.5 px-3">US/UK Benchmark</th>
-                      <th className="py-2.5 px-3">Savings</th>
-                      <th className="py-2.5 px-3">Hospital Stay</th>
-                      <th className="py-2.5 px-3">Recovery</th>
-                      <th className="py-2.5 px-3 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {(profileFormData.costTable || []).map((row: DestinationProcedureCost, idx: number) => (
-                      <tr key={idx} className="hover:bg-slate-50">
-                        <td className="py-2.5 px-3 font-semibold text-slate-900">{row.procedureName}</td>
-                        <td className="py-2.5 px-3 text-slate-600">{row.specialty}</td>
-                        <td className="py-2.5 px-3 font-bold text-[#007A6C]">{row.destinationPrice}</td>
-                        <td className="py-2.5 px-3 text-slate-500 line-through">{row.usUkBenchmarkPrice}</td>
-                        <td className="py-2.5 px-3">
-                          <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded text-[11px]">
-                            {row.savingsPercentage}%
-                          </span>
-                        </td>
-                        <td className="py-2.5 px-3 text-slate-600">{row.hospitalStayDays}</td>
-                        <td className="py-2.5 px-3 text-slate-600">{row.totalRecoveryDays}</td>
-                        <td className="py-2.5 px-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setProfileFormData((prev: any) => ({
-                                ...prev,
-                                costTable: prev.costTable.filter((_: any, i: number) => i !== idx),
-                              }));
-                            }}
-                            className="text-slate-400 hover:text-red-500 p-1"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Add New Procedure Cost Row */}
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-                <div className="text-xs font-bold text-slate-800">Add Procedure Cost Row</div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-600 mb-1">Procedure Name</label>
-                    <input
-                      type="text"
-                      value={newCostRow.procedureName}
-                      onChange={(e) => setNewCostRow((prev) => ({ ...prev, procedureName: e.target.value }))}
-                      placeholder="e.g. Total Hip Replacement"
-                      className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
+                    <label className="block text-[11px] font-medium text-slate-700 mb-1">Safe Clinic Districts Summary</label>
+                    <textarea
+                      rows={3}
+                      value={profileFormData.safetyAndPlanning?.safetySummary || ""}
+                      onChange={(e) =>
+                        setProfileFormData((prev: any) => ({
+                          ...prev,
+                          safetyAndPlanning: { ...(prev.safetyAndPlanning || {}), safetySummary: e.target.value },
+                        }))
+                      }
+                      className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg"
                     />
                   </div>
-
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-600 mb-1">Clinical Specialty</label>
-                    <select
-                      value={newCostRow.specialty}
-                      onChange={(e) => setNewCostRow((prev) => ({ ...prev, specialty: e.target.value }))}
-                      className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
-                    >
-                      <option value="Orthopedics">Orthopedics</option>
-                      <option value="Cardiac Surgery">Cardiac Surgery</option>
-                      <option value="Oncology">Oncology</option>
-                      <option value="Cosmetic & Plastic">Cosmetic & Plastic</option>
-                      <option value="Dental Surgery">Dental Surgery</option>
-                      <option value="Bariatric Surgery">Bariatric Surgery</option>
-                      <option value="IVF & Fertility">IVF & Fertility</option>
-                      <option value="General Surgery">General Surgery</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-medium text-slate-600 mb-1">Destination Price ($)</label>
-                    <input
-                      type="text"
-                      value={newCostRow.destinationPrice}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        const num = Number(val.replace(/[^0-9]/g, "")) || 0;
-                        const usNum = newCostRow.usUkBenchmarkPriceNum || 10000;
-                        const savings = usNum > 0 ? Math.round((1 - num / usNum) * 100) : 70;
-                        setNewCostRow((prev) => ({
+                    <label className="block text-[11px] font-medium text-slate-700 mb-1">Medical Tourism Insurance</label>
+                    <textarea
+                      rows={3}
+                      value={profileFormData.safetyAndPlanning?.medicalTourismInsurance || ""}
+                      onChange={(e) =>
+                        setProfileFormData((prev: any) => ({
                           ...prev,
-                          destinationPrice: val,
-                          destinationPriceNum: num,
-                          savingsPercentage: savings > 0 ? savings : 70,
-                        }));
-                      }}
-                      placeholder="e.g. $5,500"
-                      className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
+                          safetyAndPlanning: { ...(prev.safetyAndPlanning || {}), medicalTourismInsurance: e.target.value },
+                        }))
+                      }
+                      className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg"
                     />
                   </div>
-
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-600 mb-1">US/UK Benchmark Price ($)</label>
-                    <input
-                      type="text"
-                      value={newCostRow.usUkBenchmarkPrice}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        const num = Number(val.replace(/[^0-9]/g, "")) || 0;
-                        const destNum = newCostRow.destinationPriceNum || 3000;
-                        const savings = num > 0 ? Math.round((1 - destNum / num) * 100) : 70;
-                        setNewCostRow((prev) => ({
+                    <label className="block text-[11px] font-medium text-slate-700 mb-1">Recovery &amp; Home Continuity</label>
+                    <textarea
+                      rows={3}
+                      value={profileFormData.safetyAndPlanning?.recoveryAndFollowUp || ""}
+                      onChange={(e) =>
+                        setProfileFormData((prev: any) => ({
                           ...prev,
-                          usUkBenchmarkPrice: val,
-                          usUkBenchmarkPriceNum: num,
-                          savingsPercentage: savings > 0 ? savings : 70,
-                        }));
-                      }}
-                      placeholder="e.g. $42,000"
-                      className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
+                          safetyAndPlanning: { ...(prev.safetyAndPlanning || {}), recoveryAndFollowUp: e.target.value },
+                        }))
+                      }
+                      className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-[11px] font-medium text-slate-600 mb-1">Hospital Stay</label>
+                <div className="space-y-2">
+                  <label className="block text-[11px] font-bold text-amber-900 flex items-center gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5" />
+                    <span>Pre-Travel Patient Checklist Items</span>
+                  </label>
+                  <div className="space-y-1.5">
+                    {(profileFormData.safetyAndPlanning?.risksAndConsiderations || []).map((item: string, idx: number) => (
+                      <div key={idx} className="flex items-center justify-between p-2 bg-white rounded-lg border border-amber-200 text-xs text-slate-700">
+                        <span>{item}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setProfileFormData((prev: any) => ({
+                              ...prev,
+                              safetyAndPlanning: {
+                                ...(prev.safetyAndPlanning || {}),
+                                risksAndConsiderations: (prev.safetyAndPlanning?.risksAndConsiderations || []).filter((_: any, i: number) => i !== idx),
+                              },
+                            }))
+                          }
+                          className="text-slate-400 hover:text-red-500"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex gap-2">
                     <input
                       type="text"
-                      value={newCostRow.hospitalStayDays}
-                      onChange={(e) => setNewCostRow((prev) => ({ ...prev, hospitalStayDays: e.target.value }))}
-                      placeholder="e.g. 3 - 4 days"
-                      className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
+                      value={newRiskItem}
+                      onChange={(e) => setNewRiskItem(e.target.value)}
+                      placeholder="Add safety/planning checklist tip..."
+                      className="flex-1 text-xs p-2 bg-white border border-slate-200 rounded-xl outline-none focus:border-[#007A6C]"
                     />
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-medium text-slate-600 mb-1">Total Recovery Days</label>
-                    <input
-                      type="text"
-                      value={newCostRow.totalRecoveryDays}
-                      onChange={(e) => setNewCostRow((prev) => ({ ...prev, totalRecoveryDays: e.target.value }))}
-                      placeholder="e.g. 10 - 14 days"
-                      className="w-full text-xs p-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#007A6C]"
-                    />
-                  </div>
-
-                  <div className="flex items-end">
                     <button
                       type="button"
                       onClick={() => {
-                        if (newCostRow.procedureName.trim()) {
+                        if (newRiskItem.trim()) {
                           setProfileFormData((prev: any) => ({
                             ...prev,
-                            costTable: [...(prev.costTable || []), newCostRow],
+                            safetyAndPlanning: {
+                              ...(prev.safetyAndPlanning || {}),
+                              risksAndConsiderations: [
+                                ...(prev.safetyAndPlanning?.risksAndConsiderations || []),
+                                newRiskItem.trim(),
+                              ],
+                            },
                           }));
-                          setNewCostRow({
-                            procedureName: "",
-                            specialty: "General Surgery",
-                            destinationPrice: "$3,500",
-                            destinationPriceNum: 3500,
-                            usUkBenchmarkPrice: "$18,000",
-                            usUkBenchmarkPriceNum: 18000,
-                            savingsPercentage: 80,
-                            hospitalStayDays: "2 - 3 days",
-                            totalRecoveryDays: "7 - 10 days",
-                            inclusiveNote: "Includes surgeon fees, anesthesia, hospital stay, pre-op diagnostics, and medication.",
-                          });
+                          setNewRiskItem("");
                         }
                       }}
-                      className="w-full py-2 text-xs font-semibold text-white bg-[#007A6C] hover:bg-[#00665a] rounded-lg transition-colors"
+                      className="px-3.5 py-2 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-xl"
                     >
-                      + Add Procedure Row ({newCostRow.savingsPercentage}% savings)
+                      + Add Tip
                     </button>
                   </div>
                 </div>
@@ -2266,21 +3594,28 @@ export const DestinationsManagerView: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 5: Verified FAQs & Media */}
+          {/* TAB 7: Verified FAQs (Inline Editable) */}
           {activeProfileTab === "faqs" && (
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
               <div className="border-b border-slate-100 pb-3">
-                <h2 className="text-sm font-bold text-slate-900">Destination FAQs & Narrative Overview</h2>
-                <p className="text-xs text-slate-500">Patient questions and rich markdown narrative for clinical guidance.</p>
+                <h2 className="text-sm font-bold text-slate-900">Frequently Asked Questions &amp; Schema Markup</h2>
+                <p className="text-xs text-slate-500">Manage destination FAQs inline. Also rendered as Google FAQPage Schema.org JSON-LD.</p>
               </div>
 
-              {/* FAQs List */}
               <div className="space-y-3">
-                <label className="block text-xs font-bold text-slate-800">Frequently Asked Questions</label>
                 {(profileFormData.faqs || []).map((faq: any, idx: number) => (
-                  <div key={idx} className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+                  <div key={idx} className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
                     <div className="flex items-start justify-between gap-3">
-                      <div className="font-semibold text-xs text-slate-900">{faq.question}</div>
+                      <input
+                        type="text"
+                        value={faq.question}
+                        onChange={(e) => {
+                          const updated = [...(profileFormData.faqs || [])];
+                          updated[idx] = { ...faq, question: e.target.value };
+                          setProfileFormData((prev: any) => ({ ...prev, faqs: updated }));
+                        }}
+                        className="flex-1 font-semibold text-xs text-slate-900 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5"
+                      />
                       <button
                         type="button"
                         onClick={() => {
@@ -2289,12 +3624,21 @@ export const DestinationsManagerView: React.FC = () => {
                             faqs: prev.faqs.filter((_: any, i: number) => i !== idx),
                           }));
                         }}
-                        className="text-slate-400 hover:text-red-500"
+                        className="text-slate-400 hover:text-red-500 p-1"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                    <p className="text-xs text-slate-600">{faq.answer}</p>
+                    <textarea
+                      rows={2}
+                      value={faq.answer}
+                      onChange={(e) => {
+                        const updated = [...(profileFormData.faqs || [])];
+                        updated[idx] = { ...faq, answer: e.target.value };
+                        setProfileFormData((prev: any) => ({ ...prev, faqs: updated }));
+                      }}
+                      className="w-full text-xs text-slate-600 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5"
+                    />
                   </div>
                 ))}
 
@@ -2305,14 +3649,14 @@ export const DestinationsManagerView: React.FC = () => {
                     type="text"
                     value={newFaqQ}
                     onChange={(e) => setNewFaqQ(e.target.value)}
-                    placeholder="Question: e.g. Do treating doctors in this destination speak English?"
+                    placeholder="Question: e.g. Can I use US health insurance in Mexico?"
                     className="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl outline-none focus:border-[#007A6C]"
                   />
                   <textarea
                     rows={2}
                     value={newFaqA}
                     onChange={(e) => setNewFaqA(e.target.value)}
-                    placeholder="Answer: e.g. Yes, all primary surgeons and specialists speak fluent English..."
+                    placeholder="Answer: e.g. Most domestic insurance plans exclude planned procedures abroad..."
                     className="w-full text-xs p-2.5 bg-white border border-slate-200 rounded-xl outline-none focus:border-[#007A6C]"
                   />
                   <button
@@ -2332,22 +3676,6 @@ export const DestinationsManagerView: React.FC = () => {
                     + Add FAQ
                   </button>
                 </div>
-              </div>
-
-              {/* Overview Markdown */}
-              <div className="space-y-2 pt-4 border-t border-slate-100">
-                <label className="block text-xs font-bold text-slate-800">
-                  Comprehensive Overview (Markdown Narrative)
-                </label>
-                <textarea
-                  rows={6}
-                  value={profileFormData.overviewMarkdown || ""}
-                  onChange={(e) =>
-                    setProfileFormData((prev: any) => ({ ...prev, overviewMarkdown: e.target.value }))
-                  }
-                  placeholder="Detailed narrative describing the healthcare infrastructure, government clinical accreditations, international patient lounges, and specialty strengths..."
-                  className="w-full text-xs p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-[#007A6C] font-mono"
-                />
               </div>
             </div>
           )}

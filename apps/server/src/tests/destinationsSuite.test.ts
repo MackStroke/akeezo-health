@@ -386,4 +386,98 @@ describe("Medical Tourism Destinations Directory & Detail Pages Suite", () => {
     assert.equal(publicJson.data.payload.topDestinationsTitle, "Top Destinations Worldwide");
     assert.equal(publicJson.data.payload.freeConsultationTitle, "AKEEZO Care Is 100% Free");
   });
+
+  test("19. SSR GET /destinations/mexico renders CureMeAbroad-aligned destination sections and TOC", async () => {
+    const res = await fetch(`${baseUrl}/destinations/mexico`);
+    assert.equal(res.status, 200);
+    const html = await res.text();
+
+    assert.ok(html.includes("Hospital Quality") && html.includes("Credential Standards"), "Missing Quality & Credential Standards section");
+    assert.ok(html.includes("Popular Medical Procedures in Mexico"), "Missing Popular Procedures showcase section");
+    assert.ok(html.includes("Best Cities for Medical Tourism in Mexico"), "Missing Best Cities / Medical Hubs section");
+    assert.ok(html.includes("Before You Go"), "Missing Before You Go safety & recovery section");
+    assert.ok(html.includes("In This Guide"), "Missing sticky Table of Contents");
+    assert.ok(html.includes("Get 3 Free Hospital Quotes"), "Missing quick lead form CTA");
+  });
+
+  test("20. Admin PUT /api/v1/admin/pages/destinations/items/mexico syncs full detail edits to API and SSR", async () => {
+    const adminToken = signToken({
+      userId: "660000000000000000000001",
+      email: "priti@akeezo.com",
+      role: "admin",
+      permissions: ["all"],
+    });
+
+    const originalRes = await fetch(`${baseUrl}/api/v1/destinations/mexico`);
+    assert.equal(originalRes.status, 200);
+    const originalJson = await originalRes.json();
+    const originalMexico = originalJson.data;
+
+    const customHeadline = "Accredited Clinics & Bariatric Care in Mexico 2026";
+    const customSeoDesc = "Updated admin-managed SEO meta description for Mexico medical tourism.";
+    const customCity = {
+      name: "San Jose del Cabo",
+      tagline: "Boutique orthopedic and recovery hub",
+      accessNote: "SJD International Airport · 25 min clinic transfer",
+      topSpecialties: ["Orthopedics", "Stem Cell & Wellness"],
+      hospitalCountLabel: "3 Accredited Clinics",
+      highlightNote: "Quiet coastal post-op recovery villas.",
+    };
+
+    try {
+      const putRes = await fetch(`${baseUrl}/api/v1/admin/pages/destinations/items/mexico`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          collectionKey: "destinations",
+          publishImmediately: true,
+          item: {
+            ...originalMexico,
+            headline: customHeadline,
+            seoDescription: customSeoDesc,
+            cityHubs: [...(originalMexico.cityHubs || []), customCity],
+          },
+        }),
+      });
+      assert.equal(putRes.status, 200);
+
+      // Verify REST endpoint returns updated fields
+      const apiRes = await fetch(`${baseUrl}/api/v1/destinations/mexico`);
+      assert.equal(apiRes.status, 200);
+      const apiJson = await apiRes.json();
+      assert.equal(apiJson.data.headline, customHeadline);
+      assert.equal(apiJson.data.seoDescription, customSeoDesc);
+      assert.ok(apiJson.data.cityHubs.some((c: any) => c.name === "San Jose del Cabo"));
+
+      // Verify /api/v1/route uses updated seoDescription
+      const routeRes = await fetch(`${baseUrl}/api/v1/route?path=/destinations/mexico`);
+      assert.equal(routeRes.status, 200);
+      const routeJson = await routeRes.json();
+      assert.equal(routeJson.data.seo.description, customSeoDesc);
+
+      // Verify SSR HTML reflects custom Admin edit
+      const ssrRes = await fetch(`${baseUrl}/destinations/mexico`);
+      assert.equal(ssrRes.status, 200);
+      const ssrHtml = await ssrRes.text();
+      assert.ok(ssrHtml.includes(customHeadline), "SSR HTML must contain updated destination headline");
+      assert.ok(ssrHtml.includes("San Jose del Cabo"), "SSR HTML must contain newly added city hub");
+    } finally {
+      // Restore original Mexico destination item
+      await fetch(`${baseUrl}/api/v1/admin/pages/destinations/items/mexico`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          collectionKey: "destinations",
+          publishImmediately: true,
+          item: originalMexico,
+        }),
+      });
+    }
+  });
 });

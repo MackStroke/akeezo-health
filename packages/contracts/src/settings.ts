@@ -1,40 +1,53 @@
 import { z } from "zod";
+import {
+  AKEEZO_BRAND_PRIMARY,
+  AKEEZO_BRAND_SECONDARY,
+  AKEEZO_NEUTRALS,
+  deriveHarmonizedThemeTokens,
+  generatePaletteScaleCssVars,
+} from "./colorSystem.js";
+
+const CLASSIC_DERIVED = deriveHarmonizedThemeTokens({
+  primaryColor: AKEEZO_BRAND_PRIMARY,
+  secondaryColor: AKEEZO_BRAND_SECONDARY,
+  mode: "light",
+});
 
 export const ThemeModeSchema = z.enum(["light", "dark", "auto"]);
 export type ThemeMode = z.infer<typeof ThemeModeSchema>;
 
 export const WebsiteThemeSchema = z.object({
-  // Brand & Action Colors
-  primaryColor: z.string().default("#00C7BE"),
-  secondaryColor: z.string().default("#FF6B00"),
-  accentColor: z.string().default("#FF6D1B"),
-  actionColor: z.string().default("#007A6C"),
-  actionHoverColor: z.string().default("#005F54"),
-  actionAccentColor: z.string().default("#B54700"),
-  socialIconColor: z.string().default("#007A6C"),
-  confidentBannerBgColor: z.string().default("#007A6C"),
-  confidentBannerTextColor: z.string().default("#FFFFFF"),
-  navActiveColor: z.string().default("#007A6C"),
-  floatingButtonBgColor: z.string().default("#007A6C"),
-  floatingButtonTextColor: z.string().default("#FFFFFF"),
+  // Brand & Action Colors (Akeezo Classic Color System)
+  primaryColor: z.string().default(AKEEZO_BRAND_PRIMARY),
+  secondaryColor: z.string().default(AKEEZO_BRAND_SECONDARY),
+  accentColor: z.string().default(AKEEZO_BRAND_SECONDARY),
+  actionColor: z.string().default(CLASSIC_DERIVED.websiteTheme.actionColor),
+  actionHoverColor: z.string().default(CLASSIC_DERIVED.websiteTheme.actionHoverColor),
+  actionAccentColor: z.string().default(CLASSIC_DERIVED.websiteTheme.actionAccentColor),
+  socialIconColor: z.string().default(CLASSIC_DERIVED.websiteTheme.socialIconColor),
+  confidentBannerBgColor: z.string().default(CLASSIC_DERIVED.websiteTheme.confidentBannerBgColor),
+  confidentBannerTextColor: z.string().default(CLASSIC_DERIVED.websiteTheme.confidentBannerTextColor),
+  navActiveColor: z.string().default(CLASSIC_DERIVED.websiteTheme.navActiveColor),
+  floatingButtonBgColor: z.string().default(CLASSIC_DERIVED.websiteTheme.floatingButtonBgColor),
+  floatingButtonTextColor: z.string().default(CLASSIC_DERIVED.websiteTheme.floatingButtonTextColor),
 
-  // Surfaces & Backgrounds
-  backgroundColor: z.string().default("#FFFFFF"),
-  surfaceColor: z.string().default("#FFFFFF"),
-  surfaceMutedColor: z.string().default("#F4F6F9"),
-  surfaceTealColor: z.string().default("#E6F8F6"),
-  surfaceOrangeColor: z.string().default("#FFF4EC"),
-  cardColor: z.string().default("#FFFFFF"),
+  // Surfaces & Backgrounds (Supporting Neutrals + Level 50 Tints)
+  backgroundColor: z.string().default(CLASSIC_DERIVED.websiteTheme.backgroundColor),
+  surfaceColor: z.string().default(CLASSIC_DERIVED.websiteTheme.surfaceColor),
+  surfaceMutedColor: z.string().default(CLASSIC_DERIVED.websiteTheme.surfaceMutedColor),
+  surfaceTealColor: z.string().default(CLASSIC_DERIVED.websiteTheme.surfaceTealColor),
+  surfaceOrangeColor: z.string().default(CLASSIC_DERIVED.websiteTheme.surfaceOrangeColor),
+  cardColor: z.string().default(CLASSIC_DERIVED.websiteTheme.cardColor),
 
-  // Typography & Inks
-  textColor: z.string().default("#262626"),
-  textMutedColor: z.string().default("#595959"),
-  headingColor: z.string().default("#061E1B"),
+  // Typography & Inks (Primary Ink / Slate / Muted Gray)
+  textColor: z.string().default(CLASSIC_DERIVED.websiteTheme.textColor),
+  textMutedColor: z.string().default(CLASSIC_DERIVED.websiteTheme.textMutedColor),
+  headingColor: z.string().default(CLASSIC_DERIVED.websiteTheme.headingColor),
 
-  // Borders & Accents
-  borderColor: z.string().default("#E2E8F0"),
-  borderTealColor: z.string().default("#B2EBE4"),
-  borderOrangeColor: z.string().default("#FFD8BF"),
+  // Borders & Accents (Border #DFE8E8 + Level 200 Tints)
+  borderColor: z.string().default(CLASSIC_DERIVED.websiteTheme.borderColor),
+  borderTealColor: z.string().default(CLASSIC_DERIVED.websiteTheme.borderTealColor),
+  borderOrangeColor: z.string().default(CLASSIC_DERIVED.websiteTheme.borderOrangeColor),
   emergencyColor: z.string().default("#D92D20"),
 
   // Typography
@@ -56,23 +69,23 @@ export type WebsiteTheme = z.infer<typeof WebsiteThemeSchema>;
 
 export const AdminThemeSchema = z.object({
   // Admin Identity & Accents
-  primaryColor: z.string().default("#007A6C"),
-  accentColor: z.string().default("#00C7BE"),
-  secondaryColor: z.string().default("#FF6B00"),
+  primaryColor: z.string().default(CLASSIC_DERIVED.adminTheme.primaryColor),
+  accentColor: z.string().default(CLASSIC_DERIVED.adminTheme.accentColor),
+  secondaryColor: z.string().default(CLASSIC_DERIVED.adminTheme.secondaryColor),
 
   // Shell Layout Colors
-  sidebarBackground: z.string().default("#061E1B"),
-  sidebarText: z.string().default("#F4F6F9"),
-  sidebarActiveBackground: z.string().default("#0B2B27"),
-  headerBackground: z.string().default("#FFFFFF"),
-  headerText: z.string().default("#1E293B"),
-  contentBackground: z.string().default("#F8FAFC"),
-  cardBackground: z.string().default("#FFFFFF"),
+  sidebarBackground: z.string().default(CLASSIC_DERIVED.adminTheme.sidebarBackground),
+  sidebarText: z.string().default(CLASSIC_DERIVED.adminTheme.sidebarText),
+  sidebarActiveBackground: z.string().default(CLASSIC_DERIVED.adminTheme.sidebarActiveBackground),
+  headerBackground: z.string().default(CLASSIC_DERIVED.adminTheme.headerBackground),
+  headerText: z.string().default(CLASSIC_DERIVED.adminTheme.headerText),
+  contentBackground: z.string().default(CLASSIC_DERIVED.adminTheme.contentBackground),
+  cardBackground: z.string().default(CLASSIC_DERIVED.adminTheme.cardBackground),
 
   // Inks & Borders
-  textColor: z.string().default("#1E293B"),
-  textMutedColor: z.string().default("#64748B"),
-  borderColor: z.string().default("#E2E8F0"),
+  textColor: z.string().default(CLASSIC_DERIVED.adminTheme.textColor),
+  textMutedColor: z.string().default(CLASSIC_DERIVED.adminTheme.textMutedColor),
+  borderColor: z.string().default(CLASSIC_DERIVED.adminTheme.borderColor),
 
   // Typography & Geometry
   fontFamily: z.string().default("'Lato', system-ui, -apple-system, sans-serif"),
@@ -87,31 +100,7 @@ export const AdminThemeSchema = z.object({
 export type AdminTheme = z.infer<typeof AdminThemeSchema>;
 
 export const DEFAULT_WEBSITE_THEME: WebsiteTheme = {
-  primaryColor: "#00C7BE",
-  secondaryColor: "#FF6B00",
-  accentColor: "#FF6D1B",
-  actionColor: "#007A6C",
-  actionHoverColor: "#005F54",
-  actionAccentColor: "#B54700",
-  socialIconColor: "#007A6C",
-  confidentBannerBgColor: "#007A6C",
-  confidentBannerTextColor: "#FFFFFF",
-  navActiveColor: "#007A6C",
-  floatingButtonBgColor: "#007A6C",
-  floatingButtonTextColor: "#FFFFFF",
-  backgroundColor: "#FFFFFF",
-  surfaceColor: "#FFFFFF",
-  surfaceMutedColor: "#F4F6F9",
-  surfaceTealColor: "#E6F8F6",
-  surfaceOrangeColor: "#FFF4EC",
-  cardColor: "#FFFFFF",
-  textColor: "#262626",
-  textMutedColor: "#595959",
-  headingColor: "#061E1B",
-  borderColor: "#E2E8F0",
-  borderTealColor: "#B2EBE4",
-  borderOrangeColor: "#FFD8BF",
-  emergencyColor: "#D92D20",
+  ...CLASSIC_DERIVED.websiteTheme,
   fontFamily: "'Lato', system-ui, -apple-system, sans-serif",
   headingFontFamily: "'Lato', system-ui, -apple-system, sans-serif",
   radiusCard: "20px",
@@ -123,19 +112,7 @@ export const DEFAULT_WEBSITE_THEME: WebsiteTheme = {
 };
 
 export const DEFAULT_ADMIN_THEME: AdminTheme = {
-  primaryColor: "#007A6C",
-  accentColor: "#00C7BE",
-  secondaryColor: "#FF6B00",
-  sidebarBackground: "#061E1B",
-  sidebarText: "#F4F6F9",
-  sidebarActiveBackground: "#0B2B27",
-  headerBackground: "#FFFFFF",
-  headerText: "#1E293B",
-  contentBackground: "#F8FAFC",
-  cardBackground: "#FFFFFF",
-  textColor: "#1E293B",
-  textMutedColor: "#64748B",
-  borderColor: "#E2E8F0",
+  ...CLASSIC_DERIVED.adminTheme,
   fontFamily: "'Lato', system-ui, -apple-system, sans-serif",
   radiusCard: "16px",
   radiusButton: "10px",
@@ -155,62 +132,10 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
   classic: {
     id: "classic",
     name: "AKEEZO Classic (Teal & Orange)",
-    description: "Official dual-palette brand identity with clinical dark teal action and vibrant orange accents.",
-    websiteTheme: {
-      primaryColor: "#00C7BE",
-      secondaryColor: "#FF6B00",
-      accentColor: "#FF6D1B",
-      actionColor: "#007A6C",
-      actionHoverColor: "#005F54",
-      actionAccentColor: "#B54700",
-      socialIconColor: "#007A6C",
-      confidentBannerBgColor: "#007A6C",
-      confidentBannerTextColor: "#FFFFFF",
-      navActiveColor: "#007A6C",
-      floatingButtonBgColor: "#007A6C",
-      floatingButtonTextColor: "#FFFFFF",
-      backgroundColor: "#FFFFFF",
-      surfaceColor: "#FFFFFF",
-      surfaceMutedColor: "#F4F6F9",
-      surfaceTealColor: "#E6F8F6",
-      surfaceOrangeColor: "#FFF4EC",
-      cardColor: "#FFFFFF",
-      textColor: "#262626",
-      textMutedColor: "#595959",
-      headingColor: "#061E1B",
-      borderColor: "#E2E8F0",
-      borderTealColor: "#B2EBE4",
-      borderOrangeColor: "#FFD8BF",
-      emergencyColor: "#D92D20",
-      fontFamily: "'Lato', system-ui, -apple-system, sans-serif",
-      headingFontFamily: "'Lato', system-ui, -apple-system, sans-serif",
-      radiusCard: "20px",
-      radiusHero: "30px",
-      radiusButton: "12px",
-      radiusPill: "999px",
-      mode: "light",
-      activePreset: "classic"
-    },
-    adminTheme: {
-      primaryColor: "#007A6C",
-      accentColor: "#00C7BE",
-      secondaryColor: "#FF6B00",
-      sidebarBackground: "#061E1B",
-      sidebarText: "#F4F6F9",
-      sidebarActiveBackground: "#0B2B27",
-      headerBackground: "#FFFFFF",
-      headerText: "#1E293B",
-      contentBackground: "#F8FAFC",
-      cardBackground: "#FFFFFF",
-      textColor: "#1E293B",
-      textMutedColor: "#64748B",
-      borderColor: "#E2E8F0",
-      fontFamily: "'Lato', system-ui, -apple-system, sans-serif",
-      radiusCard: "16px",
-      radiusButton: "10px",
-      mode: "light",
-      activePreset: "classic"
-    }
+    description:
+      "Official Akeezo color system: Teal #00C7BE & Orange #FF6D1B with WCAG AA Teal 800 (#00736E) / Orange 700 (#BD5114) CTAs and cool neutrals.",
+    websiteTheme: { ...DEFAULT_WEBSITE_THEME },
+    adminTheme: { ...DEFAULT_ADMIN_THEME }
   },
   emerald: {
     id: "emerald",
@@ -526,12 +451,41 @@ export const GoogleAnalyticsConfigSchema = z.object({
 });
 export type GoogleAnalyticsConfig = z.infer<typeof GoogleAnalyticsConfigSchema>;
 
+export const GoogleReviewsIntegrationConfigSchema = z.object({
+  enabled: z.boolean().default(false),
+  placeId: z.string().default(""),
+  apiKey: z.string().default(""),
+  apiKeyMasked: z.string().default(""),
+  profileUrl: z.string().default("https://g.page/r/CdcHj8nzvnyEEBM/review"),
+  mode: z.enum(["live_with_fallback", "manual_only"]).default("live_with_fallback"),
+  status: z.enum(["connected", "unconfigured", "error", "manual"]).default("unconfigured"),
+  lastSyncedAt: z.string().optional(),
+  lastError: z.string().optional(),
+});
+export type GoogleReviewsIntegrationConfig = z.infer<typeof GoogleReviewsIntegrationConfigSchema>;
+
+export const TrustpilotIntegrationConfigSchema = z.object({
+  enabled: z.boolean().default(false),
+  businessUnitId: z.string().default(""),
+  domain: z.string().default("akeezo.com"),
+  apiKey: z.string().default(""),
+  apiKeyMasked: z.string().default(""),
+  profileUrl: z.string().default("https://www.trustpilot.com/evaluate/akeezo.com"),
+  mode: z.enum(["live_with_fallback", "manual_only"]).default("live_with_fallback"),
+  status: z.enum(["connected", "unconfigured", "error", "manual"]).default("unconfigured"),
+  lastSyncedAt: z.string().optional(),
+  lastError: z.string().optional(),
+});
+export type TrustpilotIntegrationConfig = z.infer<typeof TrustpilotIntegrationConfigSchema>;
+
 export const PlatformIntegrationsSchema = z.object({
   googleTagManager: GoogleTagManagerConfigSchema.default({}),
   googleCloud: GoogleCloudConfigSchema.default({}),
   metaPixel: MetaPixelConfigSchema.default({}),
   gemini: GeminiApiConfigSchema.default({}),
   googleAnalytics: GoogleAnalyticsConfigSchema.default({}),
+  googleReviews: GoogleReviewsIntegrationConfigSchema.default({}),
+  trustpilot: TrustpilotIntegrationConfigSchema.default({}),
   // Legacy / mask backward-compatibility fields
   googleAnalyticsId: z.string().optional(),
   firebaseProjectMasked: z.string().optional(),
@@ -570,6 +524,25 @@ export const DEFAULT_PLATFORM_INTEGRATIONS: PlatformIntegrations = {
     enabled: true,
     measurementId: "G-AKEEZO2026X",
     anonymizeIp: true,
+  },
+  googleReviews: {
+    enabled: false,
+    placeId: "",
+    apiKey: "",
+    apiKeyMasked: "",
+    profileUrl: "https://g.page/r/CdcHj8nzvnyEEBM/review",
+    mode: "live_with_fallback",
+    status: "unconfigured",
+  },
+  trustpilot: {
+    enabled: false,
+    businessUnitId: "",
+    domain: "akeezo.com",
+    apiKey: "",
+    apiKeyMasked: "",
+    profileUrl: "https://www.trustpilot.com/evaluate/akeezo.com",
+    mode: "live_with_fallback",
+    status: "unconfigured",
   },
   googleAnalyticsId: "G-AKEEZO2026X",
   firebaseProjectMasked: "akeezo-health-prod (Active)",
@@ -862,19 +835,21 @@ export function sanitizeCssValue(val?: string): string {
 
 export function websiteThemeToCssVariables(theme?: Partial<WebsiteTheme>): Record<string, string> {
   const merged: WebsiteTheme = { ...DEFAULT_WEBSITE_THEME, ...(theme || {}) };
+  const paletteVars = generatePaletteScaleCssVars(merged.primaryColor, merged.secondaryColor);
   return {
+    ...paletteVars,
     "--brand-teal": sanitizeCssValue(merged.primaryColor),
     "--brand-orange": sanitizeCssValue(merged.secondaryColor),
     "--brand-orange-alt": sanitizeCssValue(merged.accentColor),
     "--action": sanitizeCssValue(merged.actionColor),
     "--action-hover": sanitizeCssValue(merged.actionHoverColor),
     "--action-accent": sanitizeCssValue(merged.actionAccentColor),
-    "--social-icon-color": sanitizeCssValue(merged.socialIconColor || merged.actionColor || "#007A6C"),
-    "--confident-banner-bg": sanitizeCssValue(merged.confidentBannerBgColor || merged.actionColor || "#007A6C"),
+    "--social-icon-color": sanitizeCssValue(merged.socialIconColor || merged.actionColor || "#00736E"),
+    "--confident-banner-bg": sanitizeCssValue(merged.confidentBannerBgColor || merged.actionColor || "#00736E"),
     "--confident-banner-text": sanitizeCssValue(merged.confidentBannerTextColor || "#FFFFFF"),
-    "--nav-active": sanitizeCssValue(merged.navActiveColor || merged.actionColor || "#007A6C"),
-    "--nav-active-hover": sanitizeCssValue(merged.actionHoverColor || "#005F54"),
-    "--floating-button-bg": sanitizeCssValue(merged.floatingButtonBgColor || merged.actionColor || "#007A6C"),
+    "--nav-active": sanitizeCssValue(merged.navActiveColor || merged.actionColor || "#00736E"),
+    "--nav-active-hover": sanitizeCssValue(merged.actionHoverColor || "#00504C"),
+    "--floating-button-bg": sanitizeCssValue(merged.floatingButtonBgColor || merged.actionColor || "#00736E"),
     "--floating-button-text": sanitizeCssValue(merged.floatingButtonTextColor || "#FFFFFF"),
     "--action-orange": sanitizeCssValue(merged.secondaryColor),
     "--action-orange-alt": sanitizeCssValue(merged.accentColor),

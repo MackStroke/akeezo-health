@@ -1,5 +1,6 @@
 export * from "./routes.js";
 export * from "./content.js";
+export * from "./colorSystem.js";
 export * from "./settings.js";
 export * from "./dto.js";
 export * from "./rbac.js";

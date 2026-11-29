@@ -28,6 +28,8 @@ import {
 import { env } from "../config/env.js";
 import { SEED_TREATMENTS } from "../seeds/pageCmsSeedData.js";
 import { resolveAboutStats } from "../utils/aboutStats.js";
+import { resolveAboutReviews } from "../utils/aboutReviews.js";
+import { resolveEnrichedDestinationDetail } from "../utils/destinationEnricher.js";
 
 function getSafePaths(): { filename: string; dirname: string } {
   try {
@@ -111,35 +113,35 @@ export function toSafeSiteSettings(doc: any): SiteSettingsDTO {
     telegramChannel: doc?.telegramChannel || "https://t.me/akeezohealth",
     supportedLocales: doc?.supportedLocales || ["en"],
     primaryColor: doc?.websiteTheme?.primaryColor || doc?.primaryColor || "#00C7BE",
-    secondaryColor: doc?.websiteTheme?.secondaryColor || doc?.secondaryColor || "#FF6B00",
+    secondaryColor: doc?.websiteTheme?.secondaryColor || doc?.secondaryColor || "#FF6D1B",
     accentColor: doc?.websiteTheme?.accentColor || doc?.accentColor || "#FF6D1B",
-    actionColor: doc?.websiteTheme?.actionColor || doc?.actionColor || "#007A6C",
-    socialIconColor: doc?.websiteTheme?.socialIconColor || doc?.socialIconColor || doc?.actionColor || "#007A6C",
-    confidentBannerBgColor: doc?.websiteTheme?.confidentBannerBgColor || doc?.confidentBannerBgColor || doc?.actionColor || "#007A6C",
+    actionColor: doc?.websiteTheme?.actionColor || doc?.actionColor || "#00736E",
+    socialIconColor: doc?.websiteTheme?.socialIconColor || doc?.socialIconColor || doc?.actionColor || "#00736E",
+    confidentBannerBgColor: doc?.websiteTheme?.confidentBannerBgColor || doc?.confidentBannerBgColor || doc?.actionColor || "#00736E",
     confidentBannerTextColor: doc?.websiteTheme?.confidentBannerTextColor || doc?.confidentBannerTextColor || "#FFFFFF",
-    navActiveColor: doc?.websiteTheme?.navActiveColor || doc?.navActiveColor || doc?.actionColor || "#007A6C",
-    floatingButtonBgColor: doc?.websiteTheme?.floatingButtonBgColor || doc?.floatingButtonBgColor || doc?.actionColor || "#007A6C",
+    navActiveColor: doc?.websiteTheme?.navActiveColor || doc?.navActiveColor || doc?.actionColor || "#00736E",
+    floatingButtonBgColor: doc?.websiteTheme?.floatingButtonBgColor || doc?.floatingButtonBgColor || doc?.actionColor || "#00736E",
     floatingButtonTextColor: doc?.websiteTheme?.floatingButtonTextColor || doc?.floatingButtonTextColor || "#FFFFFF",
     websiteTheme: doc?.websiteTheme
       ? {
           ...doc.websiteTheme,
-          socialIconColor: doc.websiteTheme.socialIconColor || doc.socialIconColor || doc.websiteTheme.actionColor || doc.actionColor || "#007A6C",
-          confidentBannerBgColor: doc.websiteTheme.confidentBannerBgColor || doc.confidentBannerBgColor || doc.websiteTheme.actionColor || doc.actionColor || "#007A6C",
+          socialIconColor: doc.websiteTheme.socialIconColor || doc.socialIconColor || doc.websiteTheme.actionColor || doc.actionColor || "#00736E",
+          confidentBannerBgColor: doc.websiteTheme.confidentBannerBgColor || doc.confidentBannerBgColor || doc.websiteTheme.actionColor || doc.actionColor || "#00736E",
           confidentBannerTextColor: doc.websiteTheme.confidentBannerTextColor || doc.confidentBannerTextColor || "#FFFFFF",
-          navActiveColor: doc.websiteTheme.navActiveColor || doc.navActiveColor || doc.websiteTheme.actionColor || doc.actionColor || "#007A6C",
-          floatingButtonBgColor: doc.websiteTheme.floatingButtonBgColor || doc.floatingButtonBgColor || doc.websiteTheme.actionColor || doc.actionColor || "#007A6C",
+          navActiveColor: doc.websiteTheme.navActiveColor || doc.navActiveColor || doc.websiteTheme.actionColor || doc.actionColor || "#00736E",
+          floatingButtonBgColor: doc.websiteTheme.floatingButtonBgColor || doc.floatingButtonBgColor || doc.websiteTheme.actionColor || doc.actionColor || "#00736E",
           floatingButtonTextColor: doc.websiteTheme.floatingButtonTextColor || doc.floatingButtonTextColor || "#FFFFFF"
         }
       : {
           primaryColor: doc?.primaryColor || "#00C7BE",
-          secondaryColor: doc?.secondaryColor || "#FF6B00",
+          secondaryColor: doc?.secondaryColor || "#FF6D1B",
           accentColor: doc?.accentColor || "#FF6D1B",
-          actionColor: doc?.actionColor || "#007A6C",
-          socialIconColor: doc?.socialIconColor || doc?.actionColor || "#007A6C",
-          confidentBannerBgColor: doc?.confidentBannerBgColor || doc?.actionColor || "#007A6C",
+          actionColor: doc?.actionColor || "#00736E",
+          socialIconColor: doc?.socialIconColor || doc?.actionColor || "#00736E",
+          confidentBannerBgColor: doc?.confidentBannerBgColor || doc?.actionColor || "#00736E",
           confidentBannerTextColor: doc?.confidentBannerTextColor || "#FFFFFF",
-          navActiveColor: doc?.navActiveColor || doc?.actionColor || "#007A6C",
-          floatingButtonBgColor: doc?.floatingButtonBgColor || doc?.actionColor || "#007A6C",
+          navActiveColor: doc?.navActiveColor || doc?.actionColor || "#00736E",
+          floatingButtonBgColor: doc?.floatingButtonBgColor || doc?.actionColor || "#00736E",
           floatingButtonTextColor: doc?.floatingButtonTextColor || "#FFFFFF"
         },
     adminTheme: doc?.adminTheme || undefined,
@@ -160,7 +162,48 @@ export function toSafeSiteSettings(doc: any): SiteSettingsDTO {
       address: "AKEEZO Healthcare Platform Private Limited, New Delhi, India 110001"
     },
     socialLinks: doc?.socialLinks,
-    integrations: doc?.integrations,
+    integrations: doc?.integrations
+      ? {
+          googleTagManager: doc.integrations.googleTagManager,
+          googleCloud: doc.integrations.googleCloud
+            ? {
+                enabled: Boolean(doc.integrations.googleCloud.enabled),
+                projectId: doc.integrations.googleCloud.projectId,
+                clientEmail: doc.integrations.googleCloud.clientEmail,
+                region: doc.integrations.googleCloud.region,
+                storageBucket: doc.integrations.googleCloud.storageBucket,
+                status: doc.integrations.googleCloud.status,
+              }
+            : undefined,
+          metaPixel: doc.integrations.metaPixel,
+          googleAnalytics: doc.integrations.googleAnalytics,
+          googleAnalyticsId: doc.integrations.googleAnalyticsId,
+          // Never expose API keys or masked key prefixes on public SSR/API payloads
+          googleReviews: doc.integrations.googleReviews
+            ? {
+                enabled: Boolean(doc.integrations.googleReviews.enabled),
+                placeId: doc.integrations.googleReviews.placeId || "",
+                apiKey: "",
+                apiKeyMasked: "",
+                profileUrl: doc.integrations.googleReviews.profileUrl || "",
+                mode: doc.integrations.googleReviews.mode || "live_with_fallback",
+                status: doc.integrations.googleReviews.status || "unconfigured",
+              }
+            : undefined,
+          trustpilot: doc.integrations.trustpilot
+            ? {
+                enabled: Boolean(doc.integrations.trustpilot.enabled),
+                businessUnitId: doc.integrations.trustpilot.businessUnitId || "",
+                domain: doc.integrations.trustpilot.domain || "akeezo.com",
+                apiKey: "",
+                apiKeyMasked: "",
+                profileUrl: doc.integrations.trustpilot.profileUrl || "",
+                mode: doc.integrations.trustpilot.mode || "live_with_fallback",
+                status: doc.integrations.trustpilot.status || "unconfigured",
+              }
+            : undefined,
+        }
+      : undefined,
     carouselSlides: doc?.carouselSlides && doc.carouselSlides.length > 0 ? doc.carouselSlides : DEFAULT_CAROUSEL_SLIDES,
     directoryDoctors: doc?.directoryDoctors || undefined,
     directoryHospitals: doc?.directoryHospitals || undefined,
@@ -485,10 +528,15 @@ export async function handleSsr(req: Request, res: Response, next: NextFunction)
       let resolvedRoutePayload: Record<string, unknown> = (revision?.payload as Record<string, unknown>) || {};
       if (routeEntry.pageKind === "about" || normalizedPath === "/about" || normalizedPath === "/about-us") {
         const { stats, liveStats } = await resolveAboutStats((resolvedRoutePayload as any).stats);
-        resolvedRoutePayload = {
+        const mergedAbout = {
           ...resolvedRoutePayload,
           stats,
           liveStats,
+        };
+        const reviewsSection = resolveAboutReviews(mergedAbout, settingsDoc);
+        resolvedRoutePayload = {
+          ...mergedAbout,
+          reviewsSection,
         };
       }
 
@@ -814,7 +862,7 @@ export async function handleSsr(req: Request, res: Response, next: NextFunction)
           : ALL_DESTINATIONS;
 
       if (isDetail) {
-        const destination: DestinationDetail | undefined = getDestinationDetail(slug, fallbackDestinations);
+        const destination: DestinationDetail | undefined = await resolveEnrichedDestinationDetail(slug, fallbackDestinations);
         if (destination) {
           statusCode = 200;
           dto = {
@@ -823,7 +871,7 @@ export async function handleSsr(req: Request, res: Response, next: NextFunction)
             locale: "en",
             seo: {
               title: destination.title,
-              description: destination.subheadline,
+              description: destination.seoDescription || destination.subheadline,
               canonicalPath: `/destinations/${destination.slug || slug}`,
               robots: "index,follow",
               schemaKind: "MedicalWebPage"
@@ -975,6 +1023,14 @@ export async function handleSsr(req: Request, res: Response, next: NextFunction)
       statusCode = 200;
       const revData = await getFallbackPageRevision("about");
       const { stats: resolvedStats, liveStats } = await resolveAboutStats((revData?.payload as any)?.stats);
+      const aboutPayloadBase = {
+        ...(revData?.payload || {}),
+        headline: (revData?.payload as any)?.headline || "Hey! We're AKEEZO",
+        subheadline: (revData?.payload as any)?.subheadline || "We're a team of patient advocates, healthcare researchers, and travel experts — obsessed with one thing: making world-class medical care reachable for anyone, anywhere.",
+        stats: resolvedStats,
+        liveStats,
+      };
+      const reviewsSection = resolveAboutReviews(aboutPayloadBase, settingsDoc);
       dto = {
         pageKind: "about",
         path: normalizedPath,
@@ -988,11 +1044,8 @@ export async function handleSsr(req: Request, res: Response, next: NextFunction)
           schemaKind: "AboutPage"
         },
         payload: {
-          ...(revData?.payload || {}),
-          headline: (revData?.payload as any)?.headline || "Hey! We're AKEEZO",
-          subheadline: (revData?.payload as any)?.subheadline || "We're a team of patient advocates, healthcare researchers, and travel experts — obsessed with one thing: making world-class medical care reachable for anyone, anywhere.",
-          stats: resolvedStats,
-          liveStats,
+          ...aboutPayloadBase,
+          reviewsSection,
         },
         siteSettings,
         statusCode: 200

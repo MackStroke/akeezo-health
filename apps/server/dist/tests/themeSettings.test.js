@@ -4,7 +4,7 @@ import mongoose from "mongoose";
 import { app } from "../main.js";
 import { SiteSettings, UserModel } from "../db/models/index.js";
 import { hashPassword, signToken } from "../utils/auth.js";
-import { DEFAULT_WEBSITE_THEME, DEFAULT_ADMIN_THEME, THEME_PRESETS, extractPrimaryFontName, getGoogleFontUrl, } from "@akeezo/contracts";
+import { DEFAULT_WEBSITE_THEME, DEFAULT_ADMIN_THEME, THEME_PRESETS, generateWebsiteThemeCss, extractPrimaryFontName, getGoogleFontUrl, generateColorScale, generateMutedTones, deriveHarmonizedThemeTokens, getWcagContrastRatio, AKEEZO_NEUTRALS, } from "@akeezo/contracts";
 import { renderFallback500Html, toSafeSiteSettings } from "../ssr/renderer.js";
 describe("Theme Settings Architecture Verification Suite", async () => {
     let serverInstance;
@@ -536,5 +536,82 @@ describe("Theme Settings Architecture Verification Suite", async () => {
         const resetJson = await resetRes.json();
         assert.equal(resetJson.data.floatingButtonBgColor, DEFAULT_WEBSITE_THEME.floatingButtonBgColor);
         assert.equal(resetJson.data.websiteTheme.floatingButtonBgColor, DEFAULT_WEBSITE_THEME.floatingButtonBgColor);
+    });
+    test("15. Akeezo Complete Brand Color Palette: exact 36-color scale/muted generation, 6 neutrals, WCAG AA CTA compliance, and SSR injection", async () => {
+        const tealScale = generateColorScale("#00C7BE");
+        assert.deepEqual(tealScale, {
+            50: "#F0FCFB",
+            100: "#E0F8F7",
+            200: "#BFF1EF",
+            300: "#94E7E4",
+            400: "#52D9D3",
+            500: "#00C7BE",
+            600: "#00AFA7",
+            700: "#00938D",
+            800: "#00736E",
+            900: "#00504C",
+            950: "#003431",
+        });
+        const orangeScale = generateColorScale("#FF6D1B");
+        assert.deepEqual(orangeScale, {
+            50: "#FFF6F1",
+            100: "#FFEDE4",
+            200: "#FFDAC6",
+            300: "#FFC29F",
+            400: "#FF9C64",
+            500: "#FF6D1B",
+            600: "#E06018",
+            700: "#BD5114",
+            800: "#943F10",
+            900: "#662C0B",
+            950: "#421C07",
+        });
+        const mutedTeal = generateMutedTones("#00C7BE");
+        assert.deepEqual(mutedTeal, {
+            10: "#0DC0B8",
+            20: "#1AB9B2",
+            30: "#26B2AB",
+            40: "#33ABA5",
+            50: "#40A49F",
+            60: "#4D9C99",
+            70: "#5A9593",
+        });
+        const mutedOrange = generateMutedTones("#FF6D1B");
+        assert.deepEqual(mutedOrange, {
+            10: "#F26F25",
+            20: "#E6712F",
+            30: "#D97339",
+            40: "#CC7543",
+            50: "#C0764E",
+            60: "#B37858",
+            70: "#A67A62",
+        });
+        // Classic defaults must match the Akeezo specification & neutrals
+        assert.equal(DEFAULT_WEBSITE_THEME.primaryColor, "#00C7BE");
+        assert.equal(DEFAULT_WEBSITE_THEME.secondaryColor, "#FF6D1B");
+        assert.equal(DEFAULT_WEBSITE_THEME.actionColor, "#00736E");
+        assert.equal(DEFAULT_WEBSITE_THEME.actionHoverColor, "#00504C");
+        assert.equal(DEFAULT_WEBSITE_THEME.actionAccentColor, "#BD5114");
+        assert.equal(DEFAULT_WEBSITE_THEME.backgroundColor, AKEEZO_NEUTRALS.softSurface);
+        assert.equal(DEFAULT_WEBSITE_THEME.surfaceColor, AKEEZO_NEUTRALS.pureWhite);
+        assert.equal(DEFAULT_WEBSITE_THEME.headingColor, AKEEZO_NEUTRALS.primaryInk);
+        assert.equal(DEFAULT_WEBSITE_THEME.textColor, AKEEZO_NEUTRALS.slate);
+        assert.equal(DEFAULT_WEBSITE_THEME.textMutedColor, AKEEZO_NEUTRALS.mutedGray);
+        assert.equal(DEFAULT_WEBSITE_THEME.borderColor, AKEEZO_NEUTRALS.border);
+        // WCAG AA check (>= 4.5:1 white text on Teal 800 & Orange 700, even for arbitrary brand colors)
+        assert.ok(getWcagContrastRatio("#FFFFFF", DEFAULT_WEBSITE_THEME.actionColor) >= 4.5);
+        assert.ok(getWcagContrastRatio("#FFFFFF", DEFAULT_WEBSITE_THEME.actionAccentColor) >= 4.5);
+        const customDerived = deriveHarmonizedThemeTokens({
+            primaryColor: "#0EA5E9",
+            secondaryColor: "#F43F5E",
+            mode: "light",
+        });
+        assert.ok(getWcagContrastRatio("#FFFFFF", customDerived.websiteTheme.actionColor) >= 4.5);
+        assert.ok(getWcagContrastRatio("#FFFFFF", customDerived.websiteTheme.actionAccentColor) >= 4.5);
+        const css = generateWebsiteThemeCss(DEFAULT_WEBSITE_THEME);
+        assert.ok(css.includes("--akeezo-teal-800: #00736E;"));
+        assert.ok(css.includes("--akeezo-orange-700: #BD5114;"));
+        assert.ok(css.includes("--akeezo-ink: #131F24;"));
+        assert.ok(css.includes("--background: #F6FAFA;"));
     });
 });

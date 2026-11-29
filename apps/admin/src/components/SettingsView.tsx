@@ -78,7 +78,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ initialTab }) => {
   >({});
   const [showGeminiKey, setShowGeminiKey] = useState(false);
   const [integrationsFilter, setIntegrationsFilter] = useState<
-    "all" | "gtm" | "gcp" | "meta" | "gemini" | "ga"
+    "all" | "gtm" | "gcp" | "meta" | "gemini" | "ga" | "google-reviews" | "trustpilot"
   >("all");
 
   const getAuthHeaders = () => {
@@ -164,7 +164,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ initialTab }) => {
   };
 
   const handleTestIntegration = async (
-    endpoint: "gemini" | "google-cloud" | "google-tag-manager" | "meta-pixel" | "google-analytics",
+    endpoint:
+      | "gemini"
+      | "google-cloud"
+      | "google-tag-manager"
+      | "meta-pixel"
+      | "google-analytics"
+      | "google-reviews"
+      | "trustpilot",
     payload: any
   ) => {
     setTestingIntegration((prev) => ({ ...prev, [endpoint]: true }));
@@ -257,6 +264,25 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ initialTab }) => {
     enabled: true,
     measurementId: "G-AKEEZO2026X",
     anonymizeIp: true,
+  };
+  const googleReviews = integrations.googleReviews || {
+    enabled: false,
+    placeId: "",
+    apiKey: "",
+    apiKeyMasked: "",
+    profileUrl: "https://g.page/r/CdcHj8nzvnyEEBM/review",
+    mode: "live_with_fallback",
+    status: "unconfigured",
+  };
+  const trustpilot = integrations.trustpilot || {
+    enabled: false,
+    businessUnitId: "",
+    domain: "akeezo.com",
+    apiKey: "",
+    apiKeyMasked: "",
+    profileUrl: "https://www.trustpilot.com/evaluate/akeezo.com",
+    mode: "live_with_fallback",
+    status: "unconfigured",
   };
 
   return (
@@ -864,7 +890,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ initialTab }) => {
           <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
             <span className="text-slate-400 font-bold px-1 text-[11px]">Filter:</span>
             {[
-              { id: "all", label: "All Integrations (5)" },
+              { id: "all", label: "All Integrations (7)" },
+              { id: "google-reviews", label: "Google Reviews" },
+              { id: "trustpilot", label: "Trustpilot" },
               { id: "gtm", label: "Google Tag Manager" },
               { id: "gcp", label: "Google Cloud Console" },
               { id: "meta", label: "Meta Pixel" },
@@ -1561,6 +1589,220 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ initialTab }) => {
                     <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
                   )}
                   <span>{testResults["google-analytics"].message}</span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* 6. Google Reviews (Places API) Card */}
+          {(integrationsFilter === "all" || integrationsFilter === "google-reviews") && (
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 font-bold text-sm">
+                    G★
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-900">Google Reviews (Places API)</h3>
+                    <p className="text-xs text-slate-500">
+                      Sync real Google Business Profile reviews for About Us Section 5 with automatic fallback to manual testimonials if broken.
+                    </p>
+                  </div>
+                </div>
+                <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(googleReviews.enabled)}
+                    onChange={(e) => updateIntegration("googleReviews", { enabled: e.target.checked })}
+                    className="w-4 h-4 text-[#007A6C] rounded"
+                  />
+                  <span>{googleReviews.enabled ? "Enabled" : "Disabled"}</span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Google Place ID</label>
+                  <input
+                    type="text"
+                    value={googleReviews.placeId || ""}
+                    onChange={(e) => updateIntegration("googleReviews", { placeId: e.target.value })}
+                    placeholder="ChIJ..."
+                    className="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl font-mono focus:border-[#007A6C] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Google Places API Key (DPDP Masked)</label>
+                  <input
+                    type="password"
+                    value={googleReviews.apiKey || ""}
+                    onChange={(e) => updateIntegration("googleReviews", { apiKey: e.target.value })}
+                    placeholder={googleReviews.apiKeyMasked || "AIza... (paste to set/update)"}
+                    className="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl font-mono focus:border-[#007A6C] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Google Review Link URL</label>
+                  <input
+                    type="url"
+                    value={googleReviews.profileUrl || ""}
+                    onChange={(e) => updateIntegration("googleReviews", { profileUrl: e.target.value })}
+                    placeholder="https://g.page/r/.../review"
+                    className="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl focus:border-[#007A6C] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Fallback Mode</label>
+                  <select
+                    value={googleReviews.mode || "live_with_fallback"}
+                    onChange={(e) => updateIntegration("googleReviews", { mode: e.target.value })}
+                    className="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl focus:border-[#007A6C] focus:outline-none"
+                  >
+                    <option value="live_with_fallback">Live Sync + Auto Fallback to Manual</option>
+                    <option value="manual_only">Manual Testimonials Only</option>
+                  </select>
+                </div>
+              </div>
+
+              {googleReviews.lastError && (
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                  <strong>Last sync status ({googleReviews.status}):</strong> {googleReviews.lastError}
+                </div>
+              )}
+
+              <div className="flex items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => handleTestIntegration("google-reviews", googleReviews)}
+                  disabled={testingIntegration["google-reviews"]}
+                  className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${testingIntegration["google-reviews"] ? "animate-spin text-amber-600" : ""}`} />
+                  <span>{testingIntegration["google-reviews"] ? "Syncing..." : "Test & Sync Google Reviews"}</span>
+                </button>
+              </div>
+
+              {testResults["google-reviews"] && (
+                <div
+                  className={`p-3 rounded-xl border text-xs flex items-center gap-2 ${
+                    testResults["google-reviews"].ok
+                      ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                      : "bg-amber-50 border-amber-200 text-amber-900"
+                  }`}
+                >
+                  {testResults["google-reviews"].ok ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  ) : (
+                    <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                  )}
+                  <span>{testResults["google-reviews"].message}</span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* 7. Trustpilot Business Reviews Card */}
+          {(integrationsFilter === "all" || integrationsFilter === "trustpilot") && (
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#00b67a] font-bold text-sm">
+                    TP★
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-900">Trustpilot Business Reviews</h3>
+                    <p className="text-xs text-slate-500">
+                      Fetch real TrustScore &amp; customer reviews from Trustpilot API with automatic manual fallback when unavailable.
+                    </p>
+                  </div>
+                </div>
+                <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(trustpilot.enabled)}
+                    onChange={(e) => updateIntegration("trustpilot", { enabled: e.target.checked })}
+                    className="w-4 h-4 text-[#007A6C] rounded"
+                  />
+                  <span>{trustpilot.enabled ? "Enabled" : "Disabled"}</span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Business Unit ID</label>
+                  <input
+                    type="text"
+                    value={trustpilot.businessUnitId || ""}
+                    onChange={(e) => updateIntegration("trustpilot", { businessUnitId: e.target.value })}
+                    placeholder="Optional if domain is configured"
+                    className="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl font-mono focus:border-[#007A6C] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Trustpilot Domain</label>
+                  <input
+                    type="text"
+                    value={trustpilot.domain || "akeezo.com"}
+                    onChange={(e) => updateIntegration("trustpilot", { domain: e.target.value })}
+                    placeholder="akeezo.com"
+                    className="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl focus:border-[#007A6C] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Trustpilot API Key (DPDP Masked)</label>
+                  <input
+                    type="password"
+                    value={trustpilot.apiKey || ""}
+                    onChange={(e) => updateIntegration("trustpilot", { apiKey: e.target.value })}
+                    placeholder={trustpilot.apiKeyMasked || "Paste Trustpilot API key"}
+                    className="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl font-mono focus:border-[#007A6C] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Fallback Mode</label>
+                  <select
+                    value={trustpilot.mode || "live_with_fallback"}
+                    onChange={(e) => updateIntegration("trustpilot", { mode: e.target.value })}
+                    className="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl focus:border-[#007A6C] focus:outline-none"
+                  >
+                    <option value="live_with_fallback">Live Sync + Auto Fallback to Manual</option>
+                    <option value="manual_only">Manual Testimonials Only</option>
+                  </select>
+                </div>
+              </div>
+
+              {trustpilot.lastError && (
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                  <strong>Last sync status ({trustpilot.status}):</strong> {trustpilot.lastError}
+                </div>
+              )}
+
+              <div className="flex items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => handleTestIntegration("trustpilot", trustpilot)}
+                  disabled={testingIntegration["trustpilot"]}
+                  className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${testingIntegration["trustpilot"] ? "animate-spin text-amber-600" : ""}`} />
+                  <span>{testingIntegration["trustpilot"] ? "Syncing..." : "Test & Sync Trustpilot"}</span>
+                </button>
+              </div>
+
+              {testResults["trustpilot"] && (
+                <div
+                  className={`p-3 rounded-xl border text-xs flex items-center gap-2 ${
+                    testResults["trustpilot"].ok
+                      ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                      : "bg-amber-50 border-amber-200 text-amber-900"
+                  }`}
+                >
+                  {testResults["trustpilot"].ok ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  ) : (
+                    <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                  )}
+                  <span>{testResults["trustpilot"].message}</span>
                 </div>
               )}
             </div>

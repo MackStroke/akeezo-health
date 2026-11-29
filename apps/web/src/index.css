@@ -15,34 +15,34 @@
   --font-sans: var(--font-ui, 'Lato', system-ui, -apple-system, sans-serif);
 
   /* Akeezo Brand Palette */
-  --color-brand-teal: var(--brand-teal, #00c7be);
-  --color-brand-orange: var(--brand-orange, #ff6b00);
-  --color-brand-orange-alt: var(--brand-orange-alt, #ff6d1b);
-  --color-action: var(--action, #007a6c);
-  --color-action-hover: var(--action-hover, #005f54);
-  --color-action-accent: var(--action-accent, #b54700);
-  --color-action-orange: var(--action-orange, #ff6b00);
-  --color-action-orange-alt: var(--action-orange-alt, #ff6d1b);
-  --color-surface: var(--surface, #ffffff);
-  --color-surface-muted: var(--surface-muted, #f4f6f9);
-  --color-surface-teal: var(--surface-teal, #e6f8f6);
-  --color-surface-orange: var(--surface-orange, #fff4ec);
-  --color-ink: var(--ink, #262626);
-  --color-ink-muted: var(--ink-muted, #595959);
-  --color-border: var(--border, #e2e8f0);
-  --color-border-teal: var(--border-teal, #b2ebe4);
-  --color-border-orange: var(--border-orange, #ffd8bf);
+  --color-brand-teal: var(--brand-teal, #00C7BE);
+  --color-brand-orange: var(--brand-orange, #FF6D1B);
+  --color-brand-orange-alt: var(--brand-orange-alt, #FF6D1B);
+  --color-action: var(--action, #00736E);
+  --color-action-hover: var(--action-hover, #00504C);
+  --color-action-accent: var(--action-accent, #BD5114);
+  --color-action-orange: var(--action-orange, #FF6D1B);
+  --color-action-orange-alt: var(--action-orange-alt, #FF6D1B);
+  --color-surface: var(--surface, #FFFFFF);
+  --color-surface-muted: var(--surface-muted, #F6FAFA);
+  --color-surface-teal: var(--surface-teal, #F0FCFB);
+  --color-surface-orange: var(--surface-orange, #FFF6F1);
+  --color-ink: var(--ink, #53656B);
+  --color-ink-muted: var(--ink-muted, #829296);
+  --color-border: var(--border, #DFE8E8);
+  --color-border-teal: var(--border-teal, #BFF1EF);
+  --color-border-orange: var(--border-orange, #FFDAC6);
   --color-emergency: var(--emergency, #d92d20);
   --color-emergency-strong: var(--emergency-strong, #a32118);
   --color-emergency-surface: var(--emergency-surface, #fdf2f1);
   --color-emergency-ink: var(--emergency-ink, #99201a);
-  --color-navy: var(--navy, #061e1b);
-  --color-social-icon: var(--social-icon-color, #007a6c);
-  --color-confident-banner-bg: var(--confident-banner-bg, #007a6c);
+  --color-navy: var(--navy, #131F24);
+  --color-social-icon: var(--social-icon-color, #00736E);
+  --color-confident-banner-bg: var(--confident-banner-bg, #00736E);
   --color-confident-banner-text: var(--confident-banner-text, #ffffff);
-  --color-nav-active: var(--nav-active, #007a6c);
-  --color-nav-active-hover: var(--nav-active-hover, #005f54);
-  --color-floating-button-bg: var(--floating-button-bg, #007a6c);
+  --color-nav-active: var(--nav-active, #00736E);
+  --color-nav-active-hover: var(--nav-active-hover, #00504C);
+  --color-floating-button-bg: var(--floating-button-bg, #00736E);
   --color-floating-button-text: var(--floating-button-text, #ffffff);
 
   /* Shadcn Semantic Mapping */
@@ -82,35 +82,59 @@
 }
 
 :root {
+  /* Akeezo Complete Brand Color Palette (Classic) */
+  --akeezo-teal-50: #F0FCFB;
+  --akeezo-teal-100: #E0F8F7;
+  --akeezo-teal-200: #BFF1EF;
+  --akeezo-teal-300: #94E7E4;
+  --akeezo-teal-400: #52D9D3;
+  --akeezo-teal-500: #00C7BE;
+  --akeezo-teal-600: #00AFA7;
+  --akeezo-teal-700: #00938D;
+  --akeezo-teal-800: #00736E;
+  --akeezo-teal-900: #00504C;
+  --akeezo-teal-950: #003431;
+  --akeezo-orange-50: #FFF6F1;
+  --akeezo-orange-100: #FFEDE4;
+  --akeezo-orange-200: #FFDAC6;
+  --akeezo-orange-300: #FFC29F;
+  --akeezo-orange-400: #FF9C64;
+  --akeezo-orange-500: #FF6D1B;
+  --akeezo-orange-600: #E06018;
+  --akeezo-orange-700: #BD5114;
+  --akeezo-orange-800: #943F10;
+  --akeezo-orange-900: #662C0B;
+  --akeezo-orange-950: #421C07;
+
   /* Akeezo Core Brand Tokens */
-  --brand-teal: #00c7be;
-  --brand-orange: #ff6b00;
-  --brand-orange-alt: #ff6d1b;
-  --action: #007a6c;
-  --action-hover: #005f54;
-  --action-accent: #b54700;
-  --action-orange: #ff6b00;
-  --action-orange-alt: #ff6d1b;
-  --surface: #ffffff;
-  --surface-muted: #f4f6f9;
-  --surface-teal: #e6f8f6;
-  --surface-orange: #fff4ec;
-  --ink: #262626;
-  --ink-muted: #595959;
-  --border: #e2e8f0;
-  --border-teal: #b2ebe4;
-  --border-orange: #ffd8bf;
+  --brand-teal: #00C7BE;
+  --brand-orange: #FF6D1B;
+  --brand-orange-alt: #FF6D1B;
+  --action: #00736E;
+  --action-hover: #00504C;
+  --action-accent: #BD5114;
+  --action-orange: #FF6D1B;
+  --action-orange-alt: #FF6D1B;
+  --surface: #FFFFFF;
+  --surface-muted: #F6FAFA;
+  --surface-teal: #F0FCFB;
+  --surface-orange: #FFF6F1;
+  --ink: #53656B;
+  --ink-muted: #829296;
+  --border: #DFE8E8;
+  --border-teal: #BFF1EF;
+  --border-orange: #FFDAC6;
   --emergency: #d92d20;
   --emergency-strong: #a32118;
   --emergency-surface: #fdf2f1;
   --emergency-ink: #99201a;
-  --navy: #061e1b;
-  --social-icon-color: #007a6c;
-  --confident-banner-bg: #007a6c;
+  --navy: #131F24;
+  --social-icon-color: #00736E;
+  --confident-banner-bg: #00736E;
   --confident-banner-text: #ffffff;
-  --nav-active: #007a6c;
-  --nav-active-hover: #005f54;
-  --floating-button-bg: #007a6c;
+  --nav-active: #00736E;
+  --nav-active-hover: #00504C;
+  --floating-button-bg: #00736E;
   --floating-button-text: #ffffff;
   --font-ui: 'Lato', system-ui, -apple-system, sans-serif;
   --page-max: 1280px;
@@ -118,28 +142,28 @@
   --radius-card: 20px;
   --radius-hero: 30px;
   --radius-pill: 999px;
-  --shadow-card: 0 4px 20px rgb(15 23 42 / 9%);
+  --shadow-card: 0 4px 20px rgb(19 31 36 / 8%);
 
   /* Shadcn Variables Mapped to Akeezo Brand */
-  --background: #ffffff;
-  --foreground: #262626;
-  --card: #ffffff;
-  --card-foreground: #262626;
-  --popover: #ffffff;
-  --popover-foreground: #262626;
-  --primary: #007a6c;
-  --primary-foreground: #ffffff;
-  --secondary: #e6f8f6;
-  --secondary-foreground: #007a6c;
-  --muted: #f4f6f9;
-  --muted-foreground: #595959;
-  --accent: #fff4ec;
-  --accent-foreground: #b54700;
+  --background: #F6FAFA;
+  --foreground: #53656B;
+  --card: #FFFFFF;
+  --card-foreground: #53656B;
+  --popover: #FFFFFF;
+  --popover-foreground: #53656B;
+  --primary: #00736E;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F0FCFB;
+  --secondary-foreground: #00736E;
+  --muted: #F6FAFA;
+  --muted-foreground: #829296;
+  --accent: #FFF6F1;
+  --accent-foreground: #BD5114;
   --destructive: #d92d20;
-  --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #007a6c;
+  --destructive-foreground: #FFFFFF;
+  --border: #DFE8E8;
+  --input: #DFE8E8;
+  --ring: #00736E;
   --radius: 1.25rem; /* 20px card radius */
 }
 

@@ -7,6 +7,7 @@ import {
   DEFAULT_ADMIN_THEME,
   THEME_PRESETS,
   adminThemeToCssVariables,
+  deriveHarmonizedThemeTokens,
   getGoogleFontUrl,
 } from "@akeezo/contracts";
 
@@ -25,12 +26,20 @@ interface ThemeContextType {
   adminTheme: AdminTheme;
   isLoading: boolean;
   isSaving: boolean;
+  autoHarmonize: boolean;
+  setAutoHarmonize: React.Dispatch<React.SetStateAction<boolean>>;
   saveMessage: string | null;
   saveError: string | null;
   setWebsiteTheme: React.Dispatch<React.SetStateAction<WebsiteTheme>>;
   setAdminTheme: React.Dispatch<React.SetStateAction<AdminTheme>>;
   updateWebsiteToken: <K extends keyof WebsiteTheme>(key: K, value: WebsiteTheme[K]) => void;
   updateAdminToken: <K extends keyof AdminTheme>(key: K, value: AdminTheme[K]) => void;
+  harmonizeFromBrandColors: (options?: {
+    primaryColor?: string;
+    secondaryColor?: string;
+    mode?: "light" | "dark" | "auto";
+    target?: "website" | "admin" | "both";
+  }) => void;
   applyPreset: (presetId: string, target?: "website" | "admin" | "both") => Promise<boolean>;
   resetToDefaults: (target?: "website" | "admin" | "both") => Promise<boolean>;
   saveTheme: () => Promise<boolean>;
@@ -45,6 +54,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [adminTheme, setAdminTheme] = useState<AdminTheme>(DEFAULT_ADMIN_THEME);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [autoHarmonize, setAutoHarmonize] = useState(true);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -133,12 +143,95 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     applyAdminCssToDom(adminTheme);
   }, [adminTheme, applyAdminCssToDom]);
 
+  const harmonizeFromBrandColors = useCallback(
+    (options?: {
+      primaryColor?: string;
+      secondaryColor?: string;
+      mode?: "light" | "dark" | "auto";
+      target?: "website" | "admin" | "both";
+    }) => {
+      const target = options?.target ?? "both";
+      const nextPrimary = options?.primaryColor ?? websiteTheme.primaryColor;
+      const nextSecondary = options?.secondaryColor ?? websiteTheme.secondaryColor;
+      const nextMode = options?.mode ?? websiteTheme.mode;
+      const derived = deriveHarmonizedThemeTokens({
+        primaryColor: nextPrimary,
+        secondaryColor: nextSecondary,
+        accentColor: nextSecondary,
+        mode: nextMode,
+      });
+
+      if (target === "website" || target === "both") {
+        setWebsiteTheme((prev) => ({
+          ...prev,
+          ...derived.websiteTheme,
+          activePreset:
+            nextPrimary.toUpperCase() === "#00C7BE" &&
+            nextSecondary.toUpperCase() === "#FF6D1B" &&
+            nextMode === "light"
+              ? "classic"
+              : "custom",
+        }));
+      }
+
+      if (target === "admin" || target === "both") {
+        setAdminTheme((prev) => ({
+          ...prev,
+          ...derived.adminTheme,
+          activePreset:
+            nextPrimary.toUpperCase() === "#00C7BE" &&
+            nextSecondary.toUpperCase() === "#FF6D1B" &&
+            nextMode === "light"
+              ? "classic"
+              : "custom",
+        }));
+      }
+    },
+    [websiteTheme.primaryColor, websiteTheme.secondaryColor, websiteTheme.mode]
+  );
+
   const updateWebsiteToken = <K extends keyof WebsiteTheme>(key: K, value: WebsiteTheme[K]) => {
-    setWebsiteTheme((prev) => ({ ...prev, [key]: value }));
+    setWebsiteTheme((prev) => {
+      const next = { ...prev, [key]: value };
+      if (autoHarmonize && (key === "primaryColor" || key === "secondaryColor" || key === "mode")) {
+        const derived = deriveHarmonizedThemeTokens({
+          primaryColor: next.primaryColor,
+          secondaryColor: next.secondaryColor,
+          accentColor: key === "secondaryColor" ? String(value) : next.accentColor,
+          mode: next.mode,
+        });
+        return {
+          ...next,
+          ...derived.websiteTheme,
+          activePreset:
+            derived.websiteTheme.primaryColor === "#00C7BE" &&
+            derived.websiteTheme.secondaryColor === "#FF6D1B" &&
+            next.mode === "light"
+              ? "classic"
+              : "custom",
+        };
+      }
+      return next;
+    });
   };
 
   const updateAdminToken = <K extends keyof AdminTheme>(key: K, value: AdminTheme[K]) => {
-    setAdminTheme((prev) => ({ ...prev, [key]: value }));
+    setAdminTheme((prev) => {
+      const next = { ...prev, [key]: value };
+      if (autoHarmonize && key === "mode") {
+        const derived = deriveHarmonizedThemeTokens({
+          primaryColor: websiteTheme.primaryColor,
+          secondaryColor: websiteTheme.secondaryColor,
+          mode: next.mode,
+        });
+        return {
+          ...next,
+          ...derived.adminTheme,
+          mode: next.mode,
+        };
+      }
+      return next;
+    });
   };
 
   const applyPreset = async (presetId: string, target: "website" | "admin" | "both" = "both"): Promise<boolean> => {
@@ -286,12 +379,15 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         adminTheme,
         isLoading,
         isSaving,
+        autoHarmonize,
+        setAutoHarmonize,
         saveMessage,
         saveError,
         setWebsiteTheme,
         setAdminTheme,
         updateWebsiteToken,
         updateAdminToken,
+        harmonizeFromBrandColors,
         applyPreset,
         resetToDefaults,
         saveTheme,

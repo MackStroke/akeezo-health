@@ -58,6 +58,49 @@ export function AboutTemplate({ data }: AboutTemplateProps) {
     trustpilotUrl: rawPayload.stats?.trustpilotUrl || "https://www.trustpilot.com/evaluate/akeezo.com",
   };
 
+  const reviewsData = useMemo(() => {
+    const sec = rawPayload.reviewsSection || {};
+    const resolvedList: any[] = Array.isArray(sec.resolvedTestimonials)
+      ? sec.resolvedTestimonials.filter((r: any) => r && r.active !== false && String(r.quote || "").trim())
+      : Array.isArray(sec.manualTestimonials)
+        ? sec.manualTestimonials.filter((r: any) => r && r.active !== false && String(r.quote || "").trim())
+        : [];
+    const summary = sec.resolvedSummary || sec.manualSummary || {};
+    const googleRating = String(summary.googleRating || aboutStats.googleRating || "4.8");
+    const trustpilotRating = String(summary.trustpilotRating || aboutStats.trustScore || "4.2");
+    const googleProfileUrl = summary.googleProfileUrl || aboutStats.googleReviewUrl;
+    const trustpilotProfileUrl = summary.trustpilotProfileUrl || aboutStats.trustpilotUrl;
+    const googleReviewCount = Number(summary.googleReviewCount) || 0;
+    const trustpilotReviewCount = Number(summary.trustpilotReviewCount) || 0;
+    const googleBreakdown: Array<{ stars: number; count: number; percentage: number }> =
+      Array.isArray(summary.googleBreakdown) && summary.googleBreakdown.length > 0
+        ? summary.googleBreakdown
+        : [5, 4, 3, 2, 1].map((stars) => ({ stars, count: 0, percentage: 0 }));
+
+    const highlightReview =
+      resolvedList.find((r) => r.featured) || resolvedList[0] || null;
+    const remainingReviews = resolvedList.filter((r) => r !== highlightReview);
+
+    return {
+      sectionHeading: sec.sectionHeading || "Testimonial",
+      sectionSubheading: sec.sectionSubheading || "Social Proof & Reviews Widgets",
+      googleRating,
+      googleReviewCount,
+      googleProfileUrl,
+      googleBreakdown,
+      trustpilotRating,
+      trustpilotReviewCount,
+      trustpilotProfileUrl,
+      patientsWorldwideLabel: summary.patientsWorldwideLabel || "Patients worldwide",
+      patientsCountriesLabel: summary.patientsCountriesLabel || "US • UK • DE • AU",
+      patientsWorldwideQuote: String(summary.patientsWorldwideQuote || "").trim(),
+      highlightReview,
+      leftReviews: remainingReviews.slice(0, 2),
+      rightSnippetReview: remainingReviews[2] || null,
+      allReviews: resolvedList,
+    };
+  }, [rawPayload.reviewsSection, aboutStats.googleRating, aboutStats.trustScore, aboutStats.googleReviewUrl, aboutStats.trustpilotUrl]);
+
   // Team slider state
   const teamSliderRef = useRef<HTMLDivElement>(null);
 
@@ -632,153 +675,168 @@ export function AboutTemplate({ data }: AboutTemplateProps) {
                         id="testimonial-heading"
                         className="text-[28px] font-bold leading-none text-gray-900 md:text-[38px] tracking-tight"
                       >
-                        Testimonial
+                        {reviewsData.sectionHeading}
                       </h2>
                     </div>
                   </div>
                   <p className="-mt-1 text-[14px] font-medium text-gray-500 md:text-[18px]">
-                    Social Proof &amp; Reviews Widgets
+                    {reviewsData.sectionSubheading}
                   </p>
 
-                  {/* Customer Review Card 1 */}
-                  <div className="rounded-2xl bg-white shadow-sm border border-gray-200/80 p-5 flex items-center gap-4 hover:shadow-md transition-shadow">
-                    <img
-                      alt="Verified patient review"
-                      loading="lazy"
-                      className="h-14 w-14 rounded-full object-cover ring-2 ring-brand-orange/20 shrink-0"
-                      src="/uploads/about/testi-woman.webp"
-                      onError={(e) => {
-                        e.currentTarget.src = "https://curemeabroad.com/v2/about-us/testi-woman.webp";
-                      }}
-                    />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-0.5 text-brand-orange mb-1">
-                        {[...Array(5)].map((_, i) => (
-                          <Star key={i} className="h-3.5 w-3.5 fill-current" />
-                        ))}
-                      </div>
-                      <p className="text-[13px] font-semibold text-gray-900">Our happy customer</p>
-                      <p className="text-[11px] text-gray-500 line-clamp-2 mt-0.5 leading-snug">
-                        &ldquo;Really enjoyed my experience with the AKEEZO team — smooth from first call to recovery.&rdquo;
-                      </p>
-                      <p className="text-[10px] font-bold text-gray-700 mt-1">Verified Google review</p>
-                    </div>
-                  </div>
-
-                  {/* Customer Review Card 2 */}
-                  <div className="rounded-2xl bg-white shadow-sm border border-gray-200/80 p-4 flex gap-3.5 hover:shadow-md transition-shadow">
-                    <div className="relative h-[95px] w-[80px] shrink-0 overflow-hidden rounded-xl bg-gray-100">
-                      <img
-                        alt="Patient feedback"
-                        loading="lazy"
-                        className="h-full w-full object-cover"
-                        src="/uploads/about/testi-blonde.webp"
-                        onError={(e) => {
-                          e.currentTarget.src = "https://curemeabroad.com/v2/about-us/testi-blonde.webp";
-                        }}
-                      />
-                    </div>
-                    <div className="min-w-0 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center gap-0.5 text-brand-orange mb-1">
-                          {[...Array(5)].map((_, i) => (
-                            <Star key={i} className="h-3 w-3 fill-current" />
-                          ))}
+                  {/* Dynamic Review Cards (Left Column) */}
+                  {reviewsData.leftReviews.length > 0 ? (
+                    reviewsData.leftReviews.map((rev, idx) => (
+                      <div
+                        key={rev.id || idx}
+                        className="rounded-2xl bg-white shadow-sm border border-gray-200/80 p-5 flex items-start gap-4 hover:shadow-md transition-shadow"
+                      >
+                        <img
+                          alt={`${rev.authorName} review`}
+                          loading="lazy"
+                          className="h-14 w-14 rounded-full object-cover ring-2 ring-brand-orange/20 shrink-0"
+                          src={rev.avatarUrl || "/images/placeholder.svg"}
+                          onError={(e) => {
+                            e.currentTarget.src = "/images/placeholder.svg";
+                          }}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-0.5 text-brand-orange mb-1">
+                            {[...Array(Math.min(5, Math.max(1, Math.round(Number(rev.rating) || 5))))].map((_, i) => (
+                              <Star key={i} className="h-3.5 w-3.5 fill-current" />
+                            ))}
+                          </div>
+                          <p className="text-[13px] font-semibold text-gray-900 truncate">{rev.authorName}</p>
+                          {rev.authorRoleOrLocation && (
+                            <p className="text-[11px] text-gray-400 font-medium truncate">
+                              {rev.authorRoleOrLocation}
+                            </p>
+                          )}
+                          <p className="text-[11px] text-gray-600 line-clamp-3 mt-1 leading-snug">
+                            &ldquo;{rev.quote}&rdquo;
+                          </p>
+                          <p className="text-[10px] font-bold text-gray-700 mt-1.5">
+                            {rev.sourceLabel || "Verified review"}
+                            {rev.dateLabel ? ` • ${rev.dateLabel}` : ""}
+                          </p>
                         </div>
-                        <p className="text-xs font-bold text-gray-900">Verified review</p>
-                        <p className="text-[11px] text-gray-500 line-clamp-3 leading-snug mt-0.5">
-                          &ldquo;The service was outstanding, reliable, and very reasonably priced — I felt supported through the whole journey.&rdquo;
-                        </p>
                       </div>
-                      <span className="text-[10px] text-gray-400 font-medium">5.0 / 5.0 Rating</span>
+                    ))
+                  ) : reviewsData.allReviews.length === 0 ? (
+                    <div className="rounded-2xl bg-white shadow-sm border border-gray-200/80 p-5 space-y-2">
+                      <p className="text-[13px] font-semibold text-gray-900">
+                        Verified Patient Reviews
+                      </p>
+                      <p className="text-[12px] text-gray-500 leading-relaxed">
+                        Read verified feedback from international patients on our official Google Business Profile and Trustpilot pages.
+                      </p>
                     </div>
-                  </div>
+                  ) : null}
 
                   {/* Google Reviews Breakdown Meter */}
-                  <div className="rounded-2xl bg-white shadow-sm border border-gray-200/80 p-5 hover:shadow-md transition-shadow">
-                    <div className="flex items-center gap-3 mb-3">
-                      <img
-                        alt="Google Reviews"
-                        loading="lazy"
-                        className="h-auto w-[74px] shrink-0"
-                        src="/uploads/about/google-reviews.webp"
-                        onError={(e) => {
-                          e.currentTarget.src = "https://curemeabroad.com/v2/about-us/google-reviews.webp";
-                        }}
-                      />
-                      <div className="flex items-center gap-1">
-                        <span className="text-[38px] font-extrabold leading-none text-gray-900">4.8</span>
-                        <Star className="h-6 w-6 fill-brand-orange text-brand-orange mb-1" />
+                  <a
+                    href={reviewsData.googleProfileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block rounded-2xl bg-white shadow-sm border border-gray-200/80 p-5 hover:shadow-md transition-shadow"
+                  >
+                    <div className="flex items-center justify-between gap-3 mb-3">
+                      <div className="flex items-center gap-3">
+                        <img
+                          alt="Google Reviews"
+                          loading="lazy"
+                          className="h-auto w-[74px] shrink-0"
+                          src="/uploads/about/google-reviews.webp"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                        />
+                        <span className="sr-only">Google</span>
+                        <div className="flex items-center gap-1">
+                          <span className="text-[38px] font-extrabold leading-none text-gray-900">
+                            {reviewsData.googleRating}
+                          </span>
+                          <Star className="h-6 w-6 fill-brand-orange text-brand-orange mb-1" />
+                        </div>
                       </div>
+                      {reviewsData.googleReviewCount > 0 && (
+                        <span className="text-[11px] font-semibold text-gray-500">
+                          {reviewsData.googleReviewCount} reviews
+                        </span>
+                      )}
                     </div>
 
                     <div className="space-y-1.5 text-gray-400" aria-hidden="true">
-                      {[
-                        { stars: 5, pct: "96%" },
-                        { stars: 4, pct: "72%" },
-                        { stars: 3, pct: "52%" },
-                        { stars: 2, pct: "32%" },
-                        { stars: 1, pct: "16%" }
-                      ].map((bar) => (
+                      {reviewsData.googleBreakdown.map((bar) => (
                         <div key={bar.stars} className="flex items-center gap-1.5">
                           <span className="w-2.5 text-[9px] text-right font-medium">{bar.stars}</span>
                           <Star className="h-2 w-2 fill-gray-300 text-gray-300" />
                           <span className="block h-1.5 flex-1 rounded-full bg-gray-100 overflow-hidden">
                             <span
                               className="block h-full rounded-full bg-brand-orange"
-                              style={{ width: bar.pct }}
+                              style={{ width: `${Math.min(100, Math.max(0, Number(bar.percentage) || 0))}%` }}
                             />
                           </span>
                         </div>
                       ))}
                     </div>
-                  </div>
+                  </a>
                 </div>
 
                 {/* Center Column */}
                 <div className="flex flex-col gap-4 lg:w-[35%]">
-                  {/* Highlight Testimonial Box */}
-                  <div className="rounded-2xl bg-gradient-to-br from-brand-orange to-brand-orange-alt p-6 text-center text-white shadow-md">
-                    <div className="flex items-end justify-center mb-3">
-                      <img
-                        alt="Senior patient"
-                        className="h-11 w-11 rounded-full object-cover ring-2 ring-white/60 translate-x-3 shrink-0"
-                        src="/uploads/about/testi-elder.webp"
-                        onError={(e) => {
-                          e.currentTarget.src = "https://curemeabroad.com/v2/about-us/testi-elder.webp";
-                        }}
-                      />
-                      <img
-                        alt="Patient advocate"
-                        className="h-16 w-16 rounded-full object-cover ring-4 ring-white z-10 shrink-0"
-                        src="/uploads/about/testi-bearded.webp"
-                        onError={(e) => {
-                          e.currentTarget.src = "https://curemeabroad.com/v2/about-us/testi-bearded.webp";
-                        }}
-                      />
-                      <img
-                        alt="Executive patient"
-                        className="h-11 w-11 rounded-full object-cover ring-2 ring-white/60 -translate-x-3 shrink-0"
-                        src="/uploads/about/testi-suit.webp"
-                        onError={(e) => {
-                          e.currentTarget.src = "https://curemeabroad.com/v2/about-us/testi-suit.webp";
-                        }}
-                      />
-                    </div>
-                    <p className="text-[16px] font-bold">Verified Google Review</p>
-                    <blockquote className="mt-2 text-[13px] leading-relaxed text-white/90">
-                      &ldquo;Visited their office — love how much the team obsesses over customer experience!&rdquo;
-                    </blockquote>
-                    <div className="mt-4 flex items-center justify-center gap-2">
-                      <span className="font-extrabold text-[18px]">5.0</span>
-                      <span className="text-[12px] font-medium text-white/80">/ 5.0 Rating</span>
-                      <div className="flex items-center text-white ml-1">
-                        {[...Array(5)].map((_, i) => (
-                          <Star key={i} className="h-4 w-4 fill-current" />
-                        ))}
+                  {/* Highlight Testimonial Box (Real Featured Review) */}
+                  {reviewsData.highlightReview ? (
+                    <div className="rounded-2xl bg-gradient-to-br from-brand-orange to-brand-orange-alt p-6 text-center text-white shadow-md">
+                      <div className="flex items-end justify-center mb-3">
+                        <img
+                          alt={reviewsData.highlightReview.authorName || "Verified patient"}
+                          className="h-16 w-16 rounded-full object-cover ring-4 ring-white z-10 shrink-0"
+                          src={reviewsData.highlightReview.avatarUrl || "/images/placeholder.svg"}
+                          onError={(e) => {
+                            e.currentTarget.src = "/images/placeholder.svg";
+                          }}
+                        />
+                      </div>
+                      <p className="text-[16px] font-bold">
+                        {reviewsData.highlightReview.authorName}
+                      </p>
+                      <p className="text-[12px] text-white/80 font-medium mt-0.5">
+                        {reviewsData.highlightReview.sourceLabel || reviewsData.highlightReview.authorRoleOrLocation}
+                      </p>
+                      <blockquote className="mt-2.5 text-[13px] leading-relaxed text-white/95">
+                        &ldquo;{reviewsData.highlightReview.quote}&rdquo;
+                      </blockquote>
+                      <div className="mt-4 flex items-center justify-center gap-2">
+                        <span className="font-extrabold text-[18px]">
+                          {Number(reviewsData.highlightReview.rating || 5).toFixed(1)}
+                        </span>
+                        <span className="text-[12px] font-medium text-white/80">/ 5.0 Rating</span>
+                        <div className="flex items-center text-white ml-1">
+                          {[...Array(Math.min(5, Math.max(1, Math.round(Number(reviewsData.highlightReview.rating) || 5))))].map((_, i) => (
+                            <Star key={i} className="h-4 w-4 fill-current" />
+                          ))}
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="rounded-2xl bg-gradient-to-br from-brand-orange to-brand-orange-alt p-6 text-center text-white shadow-md">
+                      <p className="text-[16px] font-bold">Verified Google &amp; Trustpilot Care</p>
+                      <p className="mt-2 text-[13px] leading-relaxed text-white/90">
+                        Rated {reviewsData.googleRating} / 5.0 on Google and {reviewsData.trustpilotRating} / 5.0 on Trustpilot by international patients supported across India.
+                      </p>
+                      <div className="mt-4 flex items-center justify-center gap-3">
+                        <a
+                          href={reviewsData.googleProfileUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3.5 py-1.5 text-xs font-bold text-white transition-colors"
+                        >
+                          <span>View Google Reviews</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </a>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Security & Compliance Card */}
                   <div className="rounded-2xl bg-navy p-6 text-white shadow-md border border-gray-800">
@@ -798,7 +856,7 @@ export function AboutTemplate({ data }: AboutTemplateProps) {
                             className="h-8 w-8 rounded-full object-cover ring-2 ring-navy"
                             src={`/uploads/about/${imgName}.webp`}
                             onError={(e) => {
-                              e.currentTarget.src = `https://curemeabroad.com/v2/about-us/${imgName}.webp`;
+                              e.currentTarget.src = "/images/placeholder.svg";
                             }}
                           />
                         )
@@ -825,7 +883,9 @@ export function AboutTemplate({ data }: AboutTemplateProps) {
                 <div className="flex flex-col gap-4 lg:w-[32%]">
                   {/* Patients Worldwide */}
                   <div className="rounded-2xl bg-white shadow-sm border border-gray-200/80 p-5 hover:shadow-md transition-shadow">
-                    <p className="text-[15px] font-bold text-gray-900">Patients worldwide</p>
+                    <p className="text-[15px] font-bold text-gray-900">
+                      {reviewsData.patientsWorldwideLabel}
+                    </p>
                     <div className="mt-3 flex items-center justify-between">
                       <div className="flex -space-x-2">
                         {["testi-suit", "testi-bearded", "testi-elder", "testi-blonde"].map((imgName, i) => (
@@ -834,72 +894,91 @@ export function AboutTemplate({ data }: AboutTemplateProps) {
                             alt=""
                             className="h-8 w-8 rounded-full object-cover ring-2 ring-white"
                             src={`/uploads/about/${imgName}.webp`}
+                            onError={(e) => {
+                              e.currentTarget.src = "/images/placeholder.svg";
+                            }}
                           />
                         ))}
                       </div>
                       <span className="text-xs font-bold text-gray-700">
-                        US &bull; UK &bull; DE &bull; AU
+                        {reviewsData.patientsCountriesLabel}
                       </span>
                     </div>
-                    <div className="my-3 h-px bg-gray-100" />
-                    <p className="text-[12px] leading-relaxed text-gray-500 line-clamp-3">
-                      &ldquo;The service was outstanding, reliable, and very reasonably priced — I felt supported through the whole journey.&rdquo;
-                    </p>
-                    <div className="mt-3 flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-gray-900">Verified review</span>
-                      <div className="flex items-center gap-1">
-                        <div className="flex text-brand-orange">
-                          {[...Array(5)].map((_, i) => (
-                            <Star key={i} className="h-3 w-3 fill-current" />
-                          ))}
-                        </div>
-                        <span className="text-[11px] text-gray-400 font-semibold">5.0</span>
-                      </div>
-                    </div>
+                    {reviewsData.patientsWorldwideQuote && (
+                      <>
+                        <div className="my-3 h-px bg-gray-100" />
+                        <p className="text-[12px] leading-relaxed text-gray-500 line-clamp-3">
+                          &ldquo;{reviewsData.patientsWorldwideQuote}&rdquo;
+                        </p>
+                      </>
+                    )}
                   </div>
 
                   {/* Trustpilot Widget Box */}
-                  <div className="rounded-2xl bg-white shadow-sm border border-gray-200/80 p-5 text-center hover:shadow-md transition-shadow">
+                  <a
+                    href={reviewsData.trustpilotProfileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block rounded-2xl bg-white shadow-sm border border-gray-200/80 p-5 text-center hover:shadow-md transition-shadow"
+                  >
                     <span className="text-[17px] font-bold text-gray-900">Trustpilot</span>
                     <div className="flex items-center justify-center gap-1 my-2">
-                      {[...Array(4)].map((_, i) => (
-                        <span
-                          key={i}
-                          className="flex h-7 w-7 items-center justify-center rounded-[4px] bg-[#00b67a]"
-                        >
-                          <Star className="h-4 w-4 fill-white text-white" />
-                        </span>
-                      ))}
-                      <span className="flex h-7 w-7 items-center justify-center rounded-[4px] bg-[#00b67a]/40">
-                        <Star className="h-4 w-4 fill-white text-white" />
-                      </span>
+                      {[1, 2, 3, 4, 5].map((starPos) => {
+                        const score = Number(reviewsData.trustpilotRating) || 4.2;
+                        const filled = score >= starPos;
+                        const partial = !filled && score > starPos - 1;
+                        return (
+                          <span
+                            key={starPos}
+                            className={`flex h-7 w-7 items-center justify-center rounded-[4px] ${
+                              filled
+                                ? "bg-[#00b67a]"
+                                : partial
+                                  ? "bg-[#00b67a]/50"
+                                  : "bg-gray-200"
+                            }`}
+                          >
+                            <Star className="h-4 w-4 fill-white text-white" />
+                          </span>
+                        );
+                      })}
                     </div>
-                    <p className="text-[13px] text-gray-500 font-medium">Rated 4.2 / 5.0</p>
-                  </div>
+                    <p className="text-[13px] text-gray-500 font-medium">
+                      Rated {reviewsData.trustpilotRating} / 5.0
+                      {reviewsData.trustpilotReviewCount > 0
+                        ? ` (${reviewsData.trustpilotReviewCount} reviews)`
+                        : ""}
+                    </p>
+                  </a>
 
-                  {/* Verified Review snippet */}
-                  <div className="rounded-2xl bg-white shadow-sm border border-gray-200/80 p-4 flex gap-3 hover:shadow-md transition-shadow">
-                    <img
-                      alt="Verified patient review"
-                      loading="lazy"
-                      className="h-16 w-16 rounded-xl object-cover shrink-0"
-                      src="/uploads/about/testi-review.webp"
-                      onError={(e) => {
-                        e.currentTarget.src = "https://curemeabroad.com/v2/about-us/testi-review.webp";
-                      }}
-                    />
-                    <div className="min-w-0">
-                      <div className="flex text-brand-orange mb-1">
-                        {[...Array(5)].map((_, i) => (
-                          <Star key={i} className="h-3 w-3 fill-current" />
-                        ))}
+                  {/* Additional Dynamic Review Snippet (Right Column) */}
+                  {reviewsData.rightSnippetReview && (
+                    <div className="rounded-2xl bg-white shadow-sm border border-gray-200/80 p-4 flex gap-3 hover:shadow-md transition-shadow">
+                      <img
+                        alt={`${reviewsData.rightSnippetReview.authorName} review`}
+                        loading="lazy"
+                        className="h-16 w-16 rounded-xl object-cover shrink-0"
+                        src={reviewsData.rightSnippetReview.avatarUrl || "/images/placeholder.svg"}
+                        onError={(e) => {
+                          e.currentTarget.src = "/images/placeholder.svg";
+                        }}
+                      />
+                      <div className="min-w-0">
+                        <div className="flex text-brand-orange mb-1">
+                          {[...Array(Math.min(5, Math.max(1, Math.round(Number(reviewsData.rightSnippetReview.rating) || 5))))].map((_, i) => (
+                            <Star key={i} className="h-3 w-3 fill-current" />
+                          ))}
+                        </div>
+                        <blockquote className="text-[11px] text-gray-600 line-clamp-2 leading-snug">
+                          &ldquo;{reviewsData.rightSnippetReview.quote}&rdquo;
+                        </blockquote>
+                        <p className="text-[10px] font-bold text-gray-900 mt-1">
+                          {reviewsData.rightSnippetReview.authorName} &bull;{" "}
+                          {reviewsData.rightSnippetReview.sourceLabel || "Verified review"}
+                        </p>
                       </div>
-                      <blockquote className="text-[11px] text-gray-600 line-clamp-2 leading-snug">
-                        &ldquo;The service was outstanding, reliable, and very reasonably priced.&rdquo;
-                      </blockquote>
-                      <p className="text-[10px] font-bold text-gray-900 mt-1">Verified Google review</p>
                     </div>
-                  </div>
+                  )}
                 </div>
               </div>
             </section>

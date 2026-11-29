@@ -295,7 +295,6 @@ export function BlogTemplate({ data }: BlogTemplateProps) {
                     title={article.title}
                     subtitle={article.excerpt}
                     image={article.image}
-                    imageHeightClass="h-[210px]"
                     href={`/blogs/${article.slug}`}
                     actionLabel="Read Article"
                     actionIcon={

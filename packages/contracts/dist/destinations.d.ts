@@ -150,6 +150,95 @@ export declare const DestinationFaqSchema: z.ZodObject<{
     answer: string;
 }>;
 export type DestinationFaq = z.infer<typeof DestinationFaqSchema>;
+export declare const DestinationCityHubSchema: z.ZodObject<{
+    name: z.ZodString;
+    slug: z.ZodOptional<z.ZodString>;
+    tagline: z.ZodString;
+    accessNote: z.ZodDefault<z.ZodString>;
+    topSpecialties: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    hospitalCountLabel: z.ZodOptional<z.ZodString>;
+    highlightNote: z.ZodDefault<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    name: string;
+    tagline: string;
+    accessNote: string;
+    topSpecialties: string[];
+    highlightNote: string;
+    slug?: string | undefined;
+    hospitalCountLabel?: string | undefined;
+}, {
+    name: string;
+    tagline: string;
+    slug?: string | undefined;
+    accessNote?: string | undefined;
+    topSpecialties?: string[] | undefined;
+    hospitalCountLabel?: string | undefined;
+    highlightNote?: string | undefined;
+}>;
+export type DestinationCityHub = z.infer<typeof DestinationCityHubSchema>;
+export declare const DestinationQualityStandardsSchema: z.ZodObject<{
+    regulatoryBody: z.ZodDefault<z.ZodString>;
+    accreditationBody: z.ZodDefault<z.ZodString>;
+    doctorVerificationGuide: z.ZodDefault<z.ZodString>;
+    summary: z.ZodDefault<z.ZodString>;
+    badges: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+}, "strip", z.ZodTypeAny, {
+    summary: string;
+    regulatoryBody: string;
+    accreditationBody: string;
+    doctorVerificationGuide: string;
+    badges: string[];
+}, {
+    summary?: string | undefined;
+    regulatoryBody?: string | undefined;
+    accreditationBody?: string | undefined;
+    doctorVerificationGuide?: string | undefined;
+    badges?: string[] | undefined;
+}>;
+export type DestinationQualityStandards = z.infer<typeof DestinationQualityStandardsSchema>;
+export declare const DestinationSafetyAndPlanningSchema: z.ZodObject<{
+    safetySummary: z.ZodDefault<z.ZodString>;
+    medicalTourismInsurance: z.ZodDefault<z.ZodString>;
+    recoveryAndFollowUp: z.ZodDefault<z.ZodString>;
+    risksAndConsiderations: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+}, "strip", z.ZodTypeAny, {
+    safetySummary: string;
+    medicalTourismInsurance: string;
+    recoveryAndFollowUp: string;
+    risksAndConsiderations: string[];
+}, {
+    safetySummary?: string | undefined;
+    medicalTourismInsurance?: string | undefined;
+    recoveryAndFollowUp?: string | undefined;
+    risksAndConsiderations?: string[] | undefined;
+}>;
+export type DestinationSafetyAndPlanning = z.infer<typeof DestinationSafetyAndPlanningSchema>;
+export declare const DestinationTreatmentShowcaseSchema: z.ZodObject<{
+    name: z.ZodString;
+    slug: z.ZodOptional<z.ZodString>;
+    category: z.ZodDefault<z.ZodString>;
+    avgCostRange: z.ZodDefault<z.ZodString>;
+    savingsPercentage: z.ZodDefault<z.ZodNumber>;
+    description: z.ZodDefault<z.ZodString>;
+    highlights: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+}, "strip", z.ZodTypeAny, {
+    category: string;
+    name: string;
+    description: string;
+    savingsPercentage: number;
+    avgCostRange: string;
+    highlights: string[];
+    slug?: string | undefined;
+}, {
+    name: string;
+    slug?: string | undefined;
+    category?: string | undefined;
+    description?: string | undefined;
+    savingsPercentage?: number | undefined;
+    avgCostRange?: string | undefined;
+    highlights?: string[] | undefined;
+}>;
+export type DestinationTreatmentShowcase = z.infer<typeof DestinationTreatmentShowcaseSchema>;
 export declare const DestinationDetailSchema: z.ZodObject<{
     id: z.ZodString;
     name: z.ZodString;
@@ -160,6 +249,7 @@ export declare const DestinationDetailSchema: z.ZodObject<{
     heroImage: z.ZodDefault<z.ZodString>;
     galleryImages: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
     title: z.ZodString;
+    seoDescription: z.ZodOptional<z.ZodString>;
     headline: z.ZodString;
     subheadline: z.ZodString;
     overviewMarkdown: z.ZodString;
@@ -193,6 +283,31 @@ export declare const DestinationDetailSchema: z.ZodObject<{
         visaProcessingTime?: string | undefined;
     }>;
     popularProcedures: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    popularTreatmentCards: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        name: z.ZodString;
+        slug: z.ZodOptional<z.ZodString>;
+        category: z.ZodDefault<z.ZodString>;
+        avgCostRange: z.ZodDefault<z.ZodString>;
+        savingsPercentage: z.ZodDefault<z.ZodNumber>;
+        description: z.ZodDefault<z.ZodString>;
+        highlights: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    }, "strip", z.ZodTypeAny, {
+        category: string;
+        name: string;
+        description: string;
+        savingsPercentage: number;
+        avgCostRange: string;
+        highlights: string[];
+        slug?: string | undefined;
+    }, {
+        name: string;
+        slug?: string | undefined;
+        category?: string | undefined;
+        description?: string | undefined;
+        savingsPercentage?: number | undefined;
+        avgCostRange?: string | undefined;
+        highlights?: string[] | undefined;
+    }>, "many">>;
     costTable: z.ZodDefault<z.ZodArray<z.ZodObject<{
         procedureName: z.ZodString;
         specialty: z.ZodDefault<z.ZodString>;
@@ -226,6 +341,31 @@ export declare const DestinationDetailSchema: z.ZodObject<{
         hospitalStayDays?: string | undefined;
         totalRecoveryDays?: string | undefined;
         inclusiveNote?: string | undefined;
+    }>, "many">>;
+    cityHubs: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        name: z.ZodString;
+        slug: z.ZodOptional<z.ZodString>;
+        tagline: z.ZodString;
+        accessNote: z.ZodDefault<z.ZodString>;
+        topSpecialties: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        hospitalCountLabel: z.ZodOptional<z.ZodString>;
+        highlightNote: z.ZodDefault<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        name: string;
+        tagline: string;
+        accessNote: string;
+        topSpecialties: string[];
+        highlightNote: string;
+        slug?: string | undefined;
+        hospitalCountLabel?: string | undefined;
+    }, {
+        name: string;
+        tagline: string;
+        slug?: string | undefined;
+        accessNote?: string | undefined;
+        topSpecialties?: string[] | undefined;
+        hospitalCountLabel?: string | undefined;
+        highlightNote?: string | undefined;
     }>, "many">>;
     hospitals: z.ZodDefault<z.ZodArray<z.ZodObject<{
         id: z.ZodString;
@@ -329,6 +469,41 @@ export declare const DestinationDetailSchema: z.ZodObject<{
         currencyAndPayments?: string | undefined;
         bestTimeToVisit?: string | undefined;
     }>>;
+    qualityStandards: z.ZodOptional<z.ZodObject<{
+        regulatoryBody: z.ZodDefault<z.ZodString>;
+        accreditationBody: z.ZodDefault<z.ZodString>;
+        doctorVerificationGuide: z.ZodDefault<z.ZodString>;
+        summary: z.ZodDefault<z.ZodString>;
+        badges: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    }, "strip", z.ZodTypeAny, {
+        summary: string;
+        regulatoryBody: string;
+        accreditationBody: string;
+        doctorVerificationGuide: string;
+        badges: string[];
+    }, {
+        summary?: string | undefined;
+        regulatoryBody?: string | undefined;
+        accreditationBody?: string | undefined;
+        doctorVerificationGuide?: string | undefined;
+        badges?: string[] | undefined;
+    }>>;
+    safetyAndPlanning: z.ZodOptional<z.ZodObject<{
+        safetySummary: z.ZodDefault<z.ZodString>;
+        medicalTourismInsurance: z.ZodDefault<z.ZodString>;
+        recoveryAndFollowUp: z.ZodDefault<z.ZodString>;
+        risksAndConsiderations: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    }, "strip", z.ZodTypeAny, {
+        safetySummary: string;
+        medicalTourismInsurance: string;
+        recoveryAndFollowUp: string;
+        risksAndConsiderations: string[];
+    }, {
+        safetySummary?: string | undefined;
+        medicalTourismInsurance?: string | undefined;
+        recoveryAndFollowUp?: string | undefined;
+        risksAndConsiderations?: string[] | undefined;
+    }>>;
     faqs: z.ZodDefault<z.ZodArray<z.ZodObject<{
         question: z.ZodString;
         answer: z.ZodString;
@@ -418,6 +593,38 @@ export declare const DestinationDetailSchema: z.ZodObject<{
         answer: string;
     }[];
     active: boolean;
+    seoDescription?: string | undefined;
+    popularTreatmentCards?: {
+        category: string;
+        name: string;
+        description: string;
+        savingsPercentage: number;
+        avgCostRange: string;
+        highlights: string[];
+        slug?: string | undefined;
+    }[] | undefined;
+    cityHubs?: {
+        name: string;
+        tagline: string;
+        accessNote: string;
+        topSpecialties: string[];
+        highlightNote: string;
+        slug?: string | undefined;
+        hospitalCountLabel?: string | undefined;
+    }[] | undefined;
+    qualityStandards?: {
+        summary: string;
+        regulatoryBody: string;
+        accreditationBody: string;
+        doctorVerificationGuide: string;
+        badges: string[];
+    } | undefined;
+    safetyAndPlanning?: {
+        safetySummary: string;
+        medicalTourismInsurance: string;
+        recoveryAndFollowUp: string;
+        risksAndConsiderations: string[];
+    } | undefined;
 }, {
     id: string;
     title: string;
@@ -437,12 +644,22 @@ export declare const DestinationDetailSchema: z.ZodObject<{
     region?: string | undefined;
     heroImage?: string | undefined;
     galleryImages?: string[] | undefined;
+    seoDescription?: string | undefined;
     whyChoosePoints?: {
         title: string;
         description: string;
         icon?: string | undefined;
     }[] | undefined;
     popularProcedures?: string[] | undefined;
+    popularTreatmentCards?: {
+        name: string;
+        slug?: string | undefined;
+        category?: string | undefined;
+        description?: string | undefined;
+        savingsPercentage?: number | undefined;
+        avgCostRange?: string | undefined;
+        highlights?: string[] | undefined;
+    }[] | undefined;
     costTable?: {
         procedureName: string;
         destinationPrice: string;
@@ -454,6 +671,15 @@ export declare const DestinationDetailSchema: z.ZodObject<{
         hospitalStayDays?: string | undefined;
         totalRecoveryDays?: string | undefined;
         inclusiveNote?: string | undefined;
+    }[] | undefined;
+    cityHubs?: {
+        name: string;
+        tagline: string;
+        slug?: string | undefined;
+        accessNote?: string | undefined;
+        topSpecialties?: string[] | undefined;
+        hospitalCountLabel?: string | undefined;
+        highlightNote?: string | undefined;
     }[] | undefined;
     hospitals?: {
         id: string;
@@ -491,6 +717,19 @@ export declare const DestinationDetailSchema: z.ZodObject<{
         currencyAndPayments?: string | undefined;
         bestTimeToVisit?: string | undefined;
     } | undefined;
+    qualityStandards?: {
+        summary?: string | undefined;
+        regulatoryBody?: string | undefined;
+        accreditationBody?: string | undefined;
+        doctorVerificationGuide?: string | undefined;
+        badges?: string[] | undefined;
+    } | undefined;
+    safetyAndPlanning?: {
+        safetySummary?: string | undefined;
+        medicalTourismInsurance?: string | undefined;
+        recoveryAndFollowUp?: string | undefined;
+        risksAndConsiderations?: string[] | undefined;
+    } | undefined;
     faqs?: {
         question: string;
         answer: string;
@@ -517,6 +756,11 @@ export declare const DestinationCardItemSchema: z.ZodObject<{
     type: z.ZodEnum<["country", "city"]>;
     active: z.ZodOptional<z.ZodBoolean>;
     verified: z.ZodOptional<z.ZodBoolean>;
+    title: z.ZodOptional<z.ZodString>;
+    seoDescription: z.ZodOptional<z.ZodString>;
+    headline: z.ZodOptional<z.ZodString>;
+    subheadline: z.ZodOptional<z.ZodString>;
+    heroImage: z.ZodOptional<z.ZodString>;
     overviewMarkdown: z.ZodOptional<z.ZodString>;
     whyChoosePoints: z.ZodOptional<z.ZodArray<z.ZodObject<{
         title: z.ZodString;
@@ -530,6 +774,31 @@ export declare const DestinationCardItemSchema: z.ZodObject<{
         title: string;
         description: string;
         icon?: string | undefined;
+    }>, "many">>;
+    popularTreatmentCards: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        name: z.ZodString;
+        slug: z.ZodOptional<z.ZodString>;
+        category: z.ZodDefault<z.ZodString>;
+        avgCostRange: z.ZodDefault<z.ZodString>;
+        savingsPercentage: z.ZodDefault<z.ZodNumber>;
+        description: z.ZodDefault<z.ZodString>;
+        highlights: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    }, "strip", z.ZodTypeAny, {
+        category: string;
+        name: string;
+        description: string;
+        savingsPercentage: number;
+        avgCostRange: string;
+        highlights: string[];
+        slug?: string | undefined;
+    }, {
+        name: string;
+        slug?: string | undefined;
+        category?: string | undefined;
+        description?: string | undefined;
+        savingsPercentage?: number | undefined;
+        avgCostRange?: string | undefined;
+        highlights?: string[] | undefined;
     }>, "many">>;
     costTable: z.ZodOptional<z.ZodArray<z.ZodObject<{
         procedureName: z.ZodString;
@@ -564,6 +833,96 @@ export declare const DestinationCardItemSchema: z.ZodObject<{
         hospitalStayDays?: string | undefined;
         totalRecoveryDays?: string | undefined;
         inclusiveNote?: string | undefined;
+    }>, "many">>;
+    cityHubs: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        name: z.ZodString;
+        slug: z.ZodOptional<z.ZodString>;
+        tagline: z.ZodString;
+        accessNote: z.ZodDefault<z.ZodString>;
+        topSpecialties: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        hospitalCountLabel: z.ZodOptional<z.ZodString>;
+        highlightNote: z.ZodDefault<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        name: string;
+        tagline: string;
+        accessNote: string;
+        topSpecialties: string[];
+        highlightNote: string;
+        slug?: string | undefined;
+        hospitalCountLabel?: string | undefined;
+    }, {
+        name: string;
+        tagline: string;
+        slug?: string | undefined;
+        accessNote?: string | undefined;
+        topSpecialties?: string[] | undefined;
+        hospitalCountLabel?: string | undefined;
+        highlightNote?: string | undefined;
+    }>, "many">>;
+    hospitals: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        name: z.ZodString;
+        slug: z.ZodString;
+        city: z.ZodString;
+        country: z.ZodString;
+        image: z.ZodDefault<z.ZodString>;
+        rating: z.ZodDefault<z.ZodNumber>;
+        accreditations: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        specialties: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        bedsCount: z.ZodDefault<z.ZodNumber>;
+        rankBadge: z.ZodDefault<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        id: string;
+        slug: string;
+        name: string;
+        country: string;
+        rating: number;
+        city: string;
+        image: string;
+        accreditations: string[];
+        specialties: string[];
+        bedsCount: number;
+        rankBadge: string;
+    }, {
+        id: string;
+        slug: string;
+        name: string;
+        country: string;
+        city: string;
+        rating?: number | undefined;
+        image?: string | undefined;
+        accreditations?: string[] | undefined;
+        specialties?: string[] | undefined;
+        bedsCount?: number | undefined;
+        rankBadge?: string | undefined;
+    }>, "many">>;
+    doctors: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        name: z.ZodString;
+        slug: z.ZodString;
+        specialty: z.ZodString;
+        hospital: z.ZodString;
+        experience: z.ZodDefault<z.ZodString>;
+        rating: z.ZodDefault<z.ZodNumber>;
+        image: z.ZodDefault<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        id: string;
+        slug: string;
+        name: string;
+        specialty: string;
+        rating: number;
+        image: string;
+        hospital: string;
+        experience: string;
+    }, {
+        id: string;
+        slug: string;
+        name: string;
+        specialty: string;
+        hospital: string;
+        rating?: number | undefined;
+        image?: string | undefined;
+        experience?: string | undefined;
     }>, "many">>;
     travelInfo: z.ZodOptional<z.ZodObject<{
         visaTitle: z.ZodOptional<z.ZodDefault<z.ZodString>>;
@@ -602,6 +961,41 @@ export declare const DestinationCardItemSchema: z.ZodObject<{
         currencyAndPayments?: string | undefined;
         bestTimeToVisit?: string | undefined;
     }>>;
+    qualityStandards: z.ZodOptional<z.ZodObject<{
+        regulatoryBody: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        accreditationBody: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        doctorVerificationGuide: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        summary: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        badges: z.ZodOptional<z.ZodDefault<z.ZodArray<z.ZodString, "many">>>;
+    }, "strip", z.ZodTypeAny, {
+        summary?: string | undefined;
+        regulatoryBody?: string | undefined;
+        accreditationBody?: string | undefined;
+        doctorVerificationGuide?: string | undefined;
+        badges?: string[] | undefined;
+    }, {
+        summary?: string | undefined;
+        regulatoryBody?: string | undefined;
+        accreditationBody?: string | undefined;
+        doctorVerificationGuide?: string | undefined;
+        badges?: string[] | undefined;
+    }>>;
+    safetyAndPlanning: z.ZodOptional<z.ZodObject<{
+        safetySummary: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        medicalTourismInsurance: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        recoveryAndFollowUp: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        risksAndConsiderations: z.ZodOptional<z.ZodDefault<z.ZodArray<z.ZodString, "many">>>;
+    }, "strip", z.ZodTypeAny, {
+        safetySummary?: string | undefined;
+        medicalTourismInsurance?: string | undefined;
+        recoveryAndFollowUp?: string | undefined;
+        risksAndConsiderations?: string[] | undefined;
+    }, {
+        safetySummary?: string | undefined;
+        medicalTourismInsurance?: string | undefined;
+        recoveryAndFollowUp?: string | undefined;
+        risksAndConsiderations?: string[] | undefined;
+    }>>;
     faqs: z.ZodOptional<z.ZodArray<z.ZodObject<{
         question: z.ZodString;
         answer: z.ZodString;
@@ -638,15 +1032,20 @@ export declare const DestinationCardItemSchema: z.ZodObject<{
     savingsPercentage: number;
     visaProcessingDays: string;
     image: string;
+    tagline: string;
     flag: string;
     region: "Asia" | "India Hubs" | "Americas" | "Europe & Middle East";
     popularProcedures: string[];
     hospitalCount: number;
     flightConnectivity: string;
     cityHighlights: string;
-    tagline: string;
     featured: boolean;
+    title?: string | undefined;
+    heroImage?: string | undefined;
     galleryImages?: string[] | undefined;
+    seoDescription?: string | undefined;
+    headline?: string | undefined;
+    subheadline?: string | undefined;
     overviewMarkdown?: string | undefined;
     whyChoosePoints?: {
         title: string;
@@ -659,6 +1058,15 @@ export declare const DestinationCardItemSchema: z.ZodObject<{
         annualMedicalTourists?: string | undefined;
         visaProcessingTime?: string | undefined;
     } | undefined;
+    popularTreatmentCards?: {
+        category: string;
+        name: string;
+        description: string;
+        savingsPercentage: number;
+        avgCostRange: string;
+        highlights: string[];
+        slug?: string | undefined;
+    }[] | undefined;
     costTable?: {
         specialty: string;
         procedureName: string;
@@ -670,6 +1078,38 @@ export declare const DestinationCardItemSchema: z.ZodObject<{
         hospitalStayDays: string;
         totalRecoveryDays: string;
         inclusiveNote: string;
+    }[] | undefined;
+    cityHubs?: {
+        name: string;
+        tagline: string;
+        accessNote: string;
+        topSpecialties: string[];
+        highlightNote: string;
+        slug?: string | undefined;
+        hospitalCountLabel?: string | undefined;
+    }[] | undefined;
+    hospitals?: {
+        id: string;
+        slug: string;
+        name: string;
+        country: string;
+        rating: number;
+        city: string;
+        image: string;
+        accreditations: string[];
+        specialties: string[];
+        bedsCount: number;
+        rankBadge: string;
+    }[] | undefined;
+    doctors?: {
+        id: string;
+        slug: string;
+        name: string;
+        specialty: string;
+        rating: number;
+        image: string;
+        hospital: string;
+        experience: string;
     }[] | undefined;
     travelInfo?: {
         visaTitle?: string | undefined;
@@ -683,6 +1123,19 @@ export declare const DestinationCardItemSchema: z.ZodObject<{
         languageAssistance?: string | undefined;
         currencyAndPayments?: string | undefined;
         bestTimeToVisit?: string | undefined;
+    } | undefined;
+    qualityStandards?: {
+        summary?: string | undefined;
+        regulatoryBody?: string | undefined;
+        accreditationBody?: string | undefined;
+        doctorVerificationGuide?: string | undefined;
+        badges?: string[] | undefined;
+    } | undefined;
+    safetyAndPlanning?: {
+        safetySummary?: string | undefined;
+        medicalTourismInsurance?: string | undefined;
+        recoveryAndFollowUp?: string | undefined;
+        risksAndConsiderations?: string[] | undefined;
     } | undefined;
     faqs?: {
         question: string;
@@ -699,15 +1152,20 @@ export declare const DestinationCardItemSchema: z.ZodObject<{
     savingsPercentage: number;
     visaProcessingDays: string;
     image: string;
+    tagline: string;
     flag: string;
     region: "Asia" | "India Hubs" | "Americas" | "Europe & Middle East";
     popularProcedures: string[];
     hospitalCount: number;
     flightConnectivity: string;
     cityHighlights: string;
-    tagline: string;
     featured: boolean;
+    title?: string | undefined;
+    heroImage?: string | undefined;
     galleryImages?: string[] | undefined;
+    seoDescription?: string | undefined;
+    headline?: string | undefined;
+    subheadline?: string | undefined;
     overviewMarkdown?: string | undefined;
     whyChoosePoints?: {
         title: string;
@@ -720,6 +1178,15 @@ export declare const DestinationCardItemSchema: z.ZodObject<{
         annualMedicalTourists?: string | undefined;
         visaProcessingTime?: string | undefined;
     } | undefined;
+    popularTreatmentCards?: {
+        name: string;
+        slug?: string | undefined;
+        category?: string | undefined;
+        description?: string | undefined;
+        savingsPercentage?: number | undefined;
+        avgCostRange?: string | undefined;
+        highlights?: string[] | undefined;
+    }[] | undefined;
     costTable?: {
         procedureName: string;
         destinationPrice: string;
@@ -731,6 +1198,38 @@ export declare const DestinationCardItemSchema: z.ZodObject<{
         hospitalStayDays?: string | undefined;
         totalRecoveryDays?: string | undefined;
         inclusiveNote?: string | undefined;
+    }[] | undefined;
+    cityHubs?: {
+        name: string;
+        tagline: string;
+        slug?: string | undefined;
+        accessNote?: string | undefined;
+        topSpecialties?: string[] | undefined;
+        hospitalCountLabel?: string | undefined;
+        highlightNote?: string | undefined;
+    }[] | undefined;
+    hospitals?: {
+        id: string;
+        slug: string;
+        name: string;
+        country: string;
+        city: string;
+        rating?: number | undefined;
+        image?: string | undefined;
+        accreditations?: string[] | undefined;
+        specialties?: string[] | undefined;
+        bedsCount?: number | undefined;
+        rankBadge?: string | undefined;
+    }[] | undefined;
+    doctors?: {
+        id: string;
+        slug: string;
+        name: string;
+        specialty: string;
+        hospital: string;
+        rating?: number | undefined;
+        image?: string | undefined;
+        experience?: string | undefined;
     }[] | undefined;
     travelInfo?: {
         visaTitle?: string | undefined;
@@ -744,6 +1243,19 @@ export declare const DestinationCardItemSchema: z.ZodObject<{
         languageAssistance?: string | undefined;
         currencyAndPayments?: string | undefined;
         bestTimeToVisit?: string | undefined;
+    } | undefined;
+    qualityStandards?: {
+        summary?: string | undefined;
+        regulatoryBody?: string | undefined;
+        accreditationBody?: string | undefined;
+        doctorVerificationGuide?: string | undefined;
+        badges?: string[] | undefined;
+    } | undefined;
+    safetyAndPlanning?: {
+        safetySummary?: string | undefined;
+        medicalTourismInsurance?: string | undefined;
+        recoveryAndFollowUp?: string | undefined;
+        risksAndConsiderations?: string[] | undefined;
     } | undefined;
     faqs?: {
         question: string;
@@ -771,14 +1283,25 @@ export interface DestinationCardItem {
     type: "country" | "city";
     active?: boolean;
     verified?: boolean;
+    title?: string;
+    seoDescription?: string;
+    headline?: string;
+    subheadline?: string;
+    heroImage?: string;
     overviewMarkdown?: string;
     whyChoosePoints?: {
         title: string;
         description: string;
         icon?: string;
     }[];
+    popularTreatmentCards?: DestinationTreatmentShowcase[];
     costTable?: DestinationProcedureCost[];
+    cityHubs?: DestinationCityHub[];
+    hospitals?: DestinationHospitalRef[];
+    doctors?: DestinationDoctorRef[];
     travelInfo?: Partial<DestinationTravelInfo>;
+    qualityStandards?: Partial<DestinationQualityStandards>;
+    safetyAndPlanning?: Partial<DestinationSafetyAndPlanning>;
     faqs?: DestinationFaq[];
     galleryImages?: string[];
     metrics?: {
@@ -832,6 +1355,11 @@ export declare const DestinationLandingPayloadSchema: z.ZodObject<{
         type: z.ZodEnum<["country", "city"]>;
         active: z.ZodOptional<z.ZodBoolean>;
         verified: z.ZodOptional<z.ZodBoolean>;
+        title: z.ZodOptional<z.ZodString>;
+        seoDescription: z.ZodOptional<z.ZodString>;
+        headline: z.ZodOptional<z.ZodString>;
+        subheadline: z.ZodOptional<z.ZodString>;
+        heroImage: z.ZodOptional<z.ZodString>;
         overviewMarkdown: z.ZodOptional<z.ZodString>;
         whyChoosePoints: z.ZodOptional<z.ZodArray<z.ZodObject<{
             title: z.ZodString;
@@ -845,6 +1373,31 @@ export declare const DestinationLandingPayloadSchema: z.ZodObject<{
             title: string;
             description: string;
             icon?: string | undefined;
+        }>, "many">>;
+        popularTreatmentCards: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            name: z.ZodString;
+            slug: z.ZodOptional<z.ZodString>;
+            category: z.ZodDefault<z.ZodString>;
+            avgCostRange: z.ZodDefault<z.ZodString>;
+            savingsPercentage: z.ZodDefault<z.ZodNumber>;
+            description: z.ZodDefault<z.ZodString>;
+            highlights: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        }, "strip", z.ZodTypeAny, {
+            category: string;
+            name: string;
+            description: string;
+            savingsPercentage: number;
+            avgCostRange: string;
+            highlights: string[];
+            slug?: string | undefined;
+        }, {
+            name: string;
+            slug?: string | undefined;
+            category?: string | undefined;
+            description?: string | undefined;
+            savingsPercentage?: number | undefined;
+            avgCostRange?: string | undefined;
+            highlights?: string[] | undefined;
         }>, "many">>;
         costTable: z.ZodOptional<z.ZodArray<z.ZodObject<{
             procedureName: z.ZodString;
@@ -879,6 +1432,96 @@ export declare const DestinationLandingPayloadSchema: z.ZodObject<{
             hospitalStayDays?: string | undefined;
             totalRecoveryDays?: string | undefined;
             inclusiveNote?: string | undefined;
+        }>, "many">>;
+        cityHubs: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            name: z.ZodString;
+            slug: z.ZodOptional<z.ZodString>;
+            tagline: z.ZodString;
+            accessNote: z.ZodDefault<z.ZodString>;
+            topSpecialties: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+            hospitalCountLabel: z.ZodOptional<z.ZodString>;
+            highlightNote: z.ZodDefault<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            name: string;
+            tagline: string;
+            accessNote: string;
+            topSpecialties: string[];
+            highlightNote: string;
+            slug?: string | undefined;
+            hospitalCountLabel?: string | undefined;
+        }, {
+            name: string;
+            tagline: string;
+            slug?: string | undefined;
+            accessNote?: string | undefined;
+            topSpecialties?: string[] | undefined;
+            hospitalCountLabel?: string | undefined;
+            highlightNote?: string | undefined;
+        }>, "many">>;
+        hospitals: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            name: z.ZodString;
+            slug: z.ZodString;
+            city: z.ZodString;
+            country: z.ZodString;
+            image: z.ZodDefault<z.ZodString>;
+            rating: z.ZodDefault<z.ZodNumber>;
+            accreditations: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+            specialties: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+            bedsCount: z.ZodDefault<z.ZodNumber>;
+            rankBadge: z.ZodDefault<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            slug: string;
+            name: string;
+            country: string;
+            rating: number;
+            city: string;
+            image: string;
+            accreditations: string[];
+            specialties: string[];
+            bedsCount: number;
+            rankBadge: string;
+        }, {
+            id: string;
+            slug: string;
+            name: string;
+            country: string;
+            city: string;
+            rating?: number | undefined;
+            image?: string | undefined;
+            accreditations?: string[] | undefined;
+            specialties?: string[] | undefined;
+            bedsCount?: number | undefined;
+            rankBadge?: string | undefined;
+        }>, "many">>;
+        doctors: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            id: z.ZodString;
+            name: z.ZodString;
+            slug: z.ZodString;
+            specialty: z.ZodString;
+            hospital: z.ZodString;
+            experience: z.ZodDefault<z.ZodString>;
+            rating: z.ZodDefault<z.ZodNumber>;
+            image: z.ZodDefault<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            id: string;
+            slug: string;
+            name: string;
+            specialty: string;
+            rating: number;
+            image: string;
+            hospital: string;
+            experience: string;
+        }, {
+            id: string;
+            slug: string;
+            name: string;
+            specialty: string;
+            hospital: string;
+            rating?: number | undefined;
+            image?: string | undefined;
+            experience?: string | undefined;
         }>, "many">>;
         travelInfo: z.ZodOptional<z.ZodObject<{
             visaTitle: z.ZodOptional<z.ZodDefault<z.ZodString>>;
@@ -917,6 +1560,41 @@ export declare const DestinationLandingPayloadSchema: z.ZodObject<{
             currencyAndPayments?: string | undefined;
             bestTimeToVisit?: string | undefined;
         }>>;
+        qualityStandards: z.ZodOptional<z.ZodObject<{
+            regulatoryBody: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+            accreditationBody: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+            doctorVerificationGuide: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+            summary: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+            badges: z.ZodOptional<z.ZodDefault<z.ZodArray<z.ZodString, "many">>>;
+        }, "strip", z.ZodTypeAny, {
+            summary?: string | undefined;
+            regulatoryBody?: string | undefined;
+            accreditationBody?: string | undefined;
+            doctorVerificationGuide?: string | undefined;
+            badges?: string[] | undefined;
+        }, {
+            summary?: string | undefined;
+            regulatoryBody?: string | undefined;
+            accreditationBody?: string | undefined;
+            doctorVerificationGuide?: string | undefined;
+            badges?: string[] | undefined;
+        }>>;
+        safetyAndPlanning: z.ZodOptional<z.ZodObject<{
+            safetySummary: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+            medicalTourismInsurance: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+            recoveryAndFollowUp: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+            risksAndConsiderations: z.ZodOptional<z.ZodDefault<z.ZodArray<z.ZodString, "many">>>;
+        }, "strip", z.ZodTypeAny, {
+            safetySummary?: string | undefined;
+            medicalTourismInsurance?: string | undefined;
+            recoveryAndFollowUp?: string | undefined;
+            risksAndConsiderations?: string[] | undefined;
+        }, {
+            safetySummary?: string | undefined;
+            medicalTourismInsurance?: string | undefined;
+            recoveryAndFollowUp?: string | undefined;
+            risksAndConsiderations?: string[] | undefined;
+        }>>;
         faqs: z.ZodOptional<z.ZodArray<z.ZodObject<{
             question: z.ZodString;
             answer: z.ZodString;
@@ -953,15 +1631,20 @@ export declare const DestinationLandingPayloadSchema: z.ZodObject<{
         savingsPercentage: number;
         visaProcessingDays: string;
         image: string;
+        tagline: string;
         flag: string;
         region: "Asia" | "India Hubs" | "Americas" | "Europe & Middle East";
         popularProcedures: string[];
         hospitalCount: number;
         flightConnectivity: string;
         cityHighlights: string;
-        tagline: string;
         featured: boolean;
+        title?: string | undefined;
+        heroImage?: string | undefined;
         galleryImages?: string[] | undefined;
+        seoDescription?: string | undefined;
+        headline?: string | undefined;
+        subheadline?: string | undefined;
         overviewMarkdown?: string | undefined;
         whyChoosePoints?: {
             title: string;
@@ -974,6 +1657,15 @@ export declare const DestinationLandingPayloadSchema: z.ZodObject<{
             annualMedicalTourists?: string | undefined;
             visaProcessingTime?: string | undefined;
         } | undefined;
+        popularTreatmentCards?: {
+            category: string;
+            name: string;
+            description: string;
+            savingsPercentage: number;
+            avgCostRange: string;
+            highlights: string[];
+            slug?: string | undefined;
+        }[] | undefined;
         costTable?: {
             specialty: string;
             procedureName: string;
@@ -985,6 +1677,38 @@ export declare const DestinationLandingPayloadSchema: z.ZodObject<{
             hospitalStayDays: string;
             totalRecoveryDays: string;
             inclusiveNote: string;
+        }[] | undefined;
+        cityHubs?: {
+            name: string;
+            tagline: string;
+            accessNote: string;
+            topSpecialties: string[];
+            highlightNote: string;
+            slug?: string | undefined;
+            hospitalCountLabel?: string | undefined;
+        }[] | undefined;
+        hospitals?: {
+            id: string;
+            slug: string;
+            name: string;
+            country: string;
+            rating: number;
+            city: string;
+            image: string;
+            accreditations: string[];
+            specialties: string[];
+            bedsCount: number;
+            rankBadge: string;
+        }[] | undefined;
+        doctors?: {
+            id: string;
+            slug: string;
+            name: string;
+            specialty: string;
+            rating: number;
+            image: string;
+            hospital: string;
+            experience: string;
         }[] | undefined;
         travelInfo?: {
             visaTitle?: string | undefined;
@@ -998,6 +1722,19 @@ export declare const DestinationLandingPayloadSchema: z.ZodObject<{
             languageAssistance?: string | undefined;
             currencyAndPayments?: string | undefined;
             bestTimeToVisit?: string | undefined;
+        } | undefined;
+        qualityStandards?: {
+            summary?: string | undefined;
+            regulatoryBody?: string | undefined;
+            accreditationBody?: string | undefined;
+            doctorVerificationGuide?: string | undefined;
+            badges?: string[] | undefined;
+        } | undefined;
+        safetyAndPlanning?: {
+            safetySummary?: string | undefined;
+            medicalTourismInsurance?: string | undefined;
+            recoveryAndFollowUp?: string | undefined;
+            risksAndConsiderations?: string[] | undefined;
         } | undefined;
         faqs?: {
             question: string;
@@ -1014,15 +1751,20 @@ export declare const DestinationLandingPayloadSchema: z.ZodObject<{
         savingsPercentage: number;
         visaProcessingDays: string;
         image: string;
+        tagline: string;
         flag: string;
         region: "Asia" | "India Hubs" | "Americas" | "Europe & Middle East";
         popularProcedures: string[];
         hospitalCount: number;
         flightConnectivity: string;
         cityHighlights: string;
-        tagline: string;
         featured: boolean;
+        title?: string | undefined;
+        heroImage?: string | undefined;
         galleryImages?: string[] | undefined;
+        seoDescription?: string | undefined;
+        headline?: string | undefined;
+        subheadline?: string | undefined;
         overviewMarkdown?: string | undefined;
         whyChoosePoints?: {
             title: string;
@@ -1035,6 +1777,15 @@ export declare const DestinationLandingPayloadSchema: z.ZodObject<{
             annualMedicalTourists?: string | undefined;
             visaProcessingTime?: string | undefined;
         } | undefined;
+        popularTreatmentCards?: {
+            name: string;
+            slug?: string | undefined;
+            category?: string | undefined;
+            description?: string | undefined;
+            savingsPercentage?: number | undefined;
+            avgCostRange?: string | undefined;
+            highlights?: string[] | undefined;
+        }[] | undefined;
         costTable?: {
             procedureName: string;
             destinationPrice: string;
@@ -1046,6 +1797,38 @@ export declare const DestinationLandingPayloadSchema: z.ZodObject<{
             hospitalStayDays?: string | undefined;
             totalRecoveryDays?: string | undefined;
             inclusiveNote?: string | undefined;
+        }[] | undefined;
+        cityHubs?: {
+            name: string;
+            tagline: string;
+            slug?: string | undefined;
+            accessNote?: string | undefined;
+            topSpecialties?: string[] | undefined;
+            hospitalCountLabel?: string | undefined;
+            highlightNote?: string | undefined;
+        }[] | undefined;
+        hospitals?: {
+            id: string;
+            slug: string;
+            name: string;
+            country: string;
+            city: string;
+            rating?: number | undefined;
+            image?: string | undefined;
+            accreditations?: string[] | undefined;
+            specialties?: string[] | undefined;
+            bedsCount?: number | undefined;
+            rankBadge?: string | undefined;
+        }[] | undefined;
+        doctors?: {
+            id: string;
+            slug: string;
+            name: string;
+            specialty: string;
+            hospital: string;
+            rating?: number | undefined;
+            image?: string | undefined;
+            experience?: string | undefined;
         }[] | undefined;
         travelInfo?: {
             visaTitle?: string | undefined;
@@ -1059,6 +1842,19 @@ export declare const DestinationLandingPayloadSchema: z.ZodObject<{
             languageAssistance?: string | undefined;
             currencyAndPayments?: string | undefined;
             bestTimeToVisit?: string | undefined;
+        } | undefined;
+        qualityStandards?: {
+            summary?: string | undefined;
+            regulatoryBody?: string | undefined;
+            accreditationBody?: string | undefined;
+            doctorVerificationGuide?: string | undefined;
+            badges?: string[] | undefined;
+        } | undefined;
+        safetyAndPlanning?: {
+            safetySummary?: string | undefined;
+            medicalTourismInsurance?: string | undefined;
+            recoveryAndFollowUp?: string | undefined;
+            risksAndConsiderations?: string[] | undefined;
         } | undefined;
         faqs?: {
             question: string;
@@ -1101,15 +1897,20 @@ export declare const DestinationLandingPayloadSchema: z.ZodObject<{
         savingsPercentage: number;
         visaProcessingDays: string;
         image: string;
+        tagline: string;
         flag: string;
         region: "Asia" | "India Hubs" | "Americas" | "Europe & Middle East";
         popularProcedures: string[];
         hospitalCount: number;
         flightConnectivity: string;
         cityHighlights: string;
-        tagline: string;
         featured: boolean;
+        title?: string | undefined;
+        heroImage?: string | undefined;
         galleryImages?: string[] | undefined;
+        seoDescription?: string | undefined;
+        headline?: string | undefined;
+        subheadline?: string | undefined;
         overviewMarkdown?: string | undefined;
         whyChoosePoints?: {
             title: string;
@@ -1122,6 +1923,15 @@ export declare const DestinationLandingPayloadSchema: z.ZodObject<{
             annualMedicalTourists?: string | undefined;
             visaProcessingTime?: string | undefined;
         } | undefined;
+        popularTreatmentCards?: {
+            category: string;
+            name: string;
+            description: string;
+            savingsPercentage: number;
+            avgCostRange: string;
+            highlights: string[];
+            slug?: string | undefined;
+        }[] | undefined;
         costTable?: {
             specialty: string;
             procedureName: string;
@@ -1133,6 +1943,38 @@ export declare const DestinationLandingPayloadSchema: z.ZodObject<{
             hospitalStayDays: string;
             totalRecoveryDays: string;
             inclusiveNote: string;
+        }[] | undefined;
+        cityHubs?: {
+            name: string;
+            tagline: string;
+            accessNote: string;
+            topSpecialties: string[];
+            highlightNote: string;
+            slug?: string | undefined;
+            hospitalCountLabel?: string | undefined;
+        }[] | undefined;
+        hospitals?: {
+            id: string;
+            slug: string;
+            name: string;
+            country: string;
+            rating: number;
+            city: string;
+            image: string;
+            accreditations: string[];
+            specialties: string[];
+            bedsCount: number;
+            rankBadge: string;
+        }[] | undefined;
+        doctors?: {
+            id: string;
+            slug: string;
+            name: string;
+            specialty: string;
+            rating: number;
+            image: string;
+            hospital: string;
+            experience: string;
         }[] | undefined;
         travelInfo?: {
             visaTitle?: string | undefined;
@@ -1146,6 +1988,19 @@ export declare const DestinationLandingPayloadSchema: z.ZodObject<{
             languageAssistance?: string | undefined;
             currencyAndPayments?: string | undefined;
             bestTimeToVisit?: string | undefined;
+        } | undefined;
+        qualityStandards?: {
+            summary?: string | undefined;
+            regulatoryBody?: string | undefined;
+            accreditationBody?: string | undefined;
+            doctorVerificationGuide?: string | undefined;
+            badges?: string[] | undefined;
+        } | undefined;
+        safetyAndPlanning?: {
+            safetySummary?: string | undefined;
+            medicalTourismInsurance?: string | undefined;
+            recoveryAndFollowUp?: string | undefined;
+            risksAndConsiderations?: string[] | undefined;
         } | undefined;
         faqs?: {
             question: string;
@@ -1188,15 +2043,20 @@ export declare const DestinationLandingPayloadSchema: z.ZodObject<{
         savingsPercentage: number;
         visaProcessingDays: string;
         image: string;
+        tagline: string;
         flag: string;
         region: "Asia" | "India Hubs" | "Americas" | "Europe & Middle East";
         popularProcedures: string[];
         hospitalCount: number;
         flightConnectivity: string;
         cityHighlights: string;
-        tagline: string;
         featured: boolean;
+        title?: string | undefined;
+        heroImage?: string | undefined;
         galleryImages?: string[] | undefined;
+        seoDescription?: string | undefined;
+        headline?: string | undefined;
+        subheadline?: string | undefined;
         overviewMarkdown?: string | undefined;
         whyChoosePoints?: {
             title: string;
@@ -1209,6 +2069,15 @@ export declare const DestinationLandingPayloadSchema: z.ZodObject<{
             annualMedicalTourists?: string | undefined;
             visaProcessingTime?: string | undefined;
         } | undefined;
+        popularTreatmentCards?: {
+            name: string;
+            slug?: string | undefined;
+            category?: string | undefined;
+            description?: string | undefined;
+            savingsPercentage?: number | undefined;
+            avgCostRange?: string | undefined;
+            highlights?: string[] | undefined;
+        }[] | undefined;
         costTable?: {
             procedureName: string;
             destinationPrice: string;
@@ -1220,6 +2089,38 @@ export declare const DestinationLandingPayloadSchema: z.ZodObject<{
             hospitalStayDays?: string | undefined;
             totalRecoveryDays?: string | undefined;
             inclusiveNote?: string | undefined;
+        }[] | undefined;
+        cityHubs?: {
+            name: string;
+            tagline: string;
+            slug?: string | undefined;
+            accessNote?: string | undefined;
+            topSpecialties?: string[] | undefined;
+            hospitalCountLabel?: string | undefined;
+            highlightNote?: string | undefined;
+        }[] | undefined;
+        hospitals?: {
+            id: string;
+            slug: string;
+            name: string;
+            country: string;
+            city: string;
+            rating?: number | undefined;
+            image?: string | undefined;
+            accreditations?: string[] | undefined;
+            specialties?: string[] | undefined;
+            bedsCount?: number | undefined;
+            rankBadge?: string | undefined;
+        }[] | undefined;
+        doctors?: {
+            id: string;
+            slug: string;
+            name: string;
+            specialty: string;
+            hospital: string;
+            rating?: number | undefined;
+            image?: string | undefined;
+            experience?: string | undefined;
         }[] | undefined;
         travelInfo?: {
             visaTitle?: string | undefined;
@@ -1233,6 +2134,19 @@ export declare const DestinationLandingPayloadSchema: z.ZodObject<{
             languageAssistance?: string | undefined;
             currencyAndPayments?: string | undefined;
             bestTimeToVisit?: string | undefined;
+        } | undefined;
+        qualityStandards?: {
+            summary?: string | undefined;
+            regulatoryBody?: string | undefined;
+            accreditationBody?: string | undefined;
+            doctorVerificationGuide?: string | undefined;
+            badges?: string[] | undefined;
+        } | undefined;
+        safetyAndPlanning?: {
+            safetySummary?: string | undefined;
+            medicalTourismInsurance?: string | undefined;
+            recoveryAndFollowUp?: string | undefined;
+            risksAndConsiderations?: string[] | undefined;
         } | undefined;
         faqs?: {
             question: string;

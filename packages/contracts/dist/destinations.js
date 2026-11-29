@@ -56,6 +56,42 @@ export const DestinationFaqSchema = z.object({
     question: z.string().min(1),
     answer: z.string().min(1),
 });
+export const DestinationCityHubSchema = z.object({
+    name: z.string(),
+    slug: z.string().optional(),
+    tagline: z.string(),
+    accessNote: z.string().default("International airport & medical corridor access"),
+    topSpecialties: z.array(z.string()).default([]),
+    hospitalCountLabel: z.string().optional(),
+    highlightNote: z.string().default("")
+});
+export const DestinationQualityStandardsSchema = z.object({
+    regulatoryBody: z.string().default("National Ministry of Health Regulatory Framework"),
+    accreditationBody: z.string().default("Joint Commission International (JCI) & ISO 9001"),
+    doctorVerificationGuide: z.string().default("Verify board certifications and national medical license numbers prior to admission."),
+    summary: z.string().default("Private hospitals maintain rigorous international accreditation, sterile operating protocols, and English-fluent international patient departments."),
+    badges: z.array(z.string()).default(["JCI Accredited", "ISO Certified", "Board-Certified Specialists"])
+});
+export const DestinationSafetyAndPlanningSchema = z.object({
+    safetySummary: z.string().default("Leading medical clinics operate inside established private healthcare corridors with verified airport-to-hospital patient escort."),
+    medicalTourismInsurance: z.string().default("Standard travel insurance typically excludes planned surgeries abroad. Dedicated Medical Tourism Complication Insurance (MTI) can be added for post-op surety."),
+    recoveryAndFollowUp: z.string().default("Patients receive complete English operative reports, pathology records, discharge summaries, and scheduled video follow-ups with home primary-care continuity."),
+    risksAndConsiderations: z.array(z.string()).default([
+        "Verify individual surgeon license & specialty board certification before confirming treatment",
+        "Confirm your quote explicitly bundles surgeon fees, anesthesia, hospital nights, and standard post-op medication",
+        "Schedule sufficient in-country recovery days before long-haul air travel",
+        "Bring printed and digital copies of all prior imaging, lab panels, and prescription histories"
+    ])
+});
+export const DestinationTreatmentShowcaseSchema = z.object({
+    name: z.string(),
+    slug: z.string().optional(),
+    category: z.string().default("Surgical Care"),
+    avgCostRange: z.string().default("$3,000 - $8,000"),
+    savingsPercentage: z.number().default(70),
+    description: z.string().default(""),
+    highlights: z.array(z.string()).default([])
+});
 export const DestinationDetailSchema = z.object({
     id: z.string(),
     name: z.string(),
@@ -66,6 +102,7 @@ export const DestinationDetailSchema = z.object({
     heroImage: z.string().default("/uploads/destinations/hero-default.jpg"),
     galleryImages: z.array(z.string()).default([]),
     title: z.string(),
+    seoDescription: z.string().optional(),
     headline: z.string(),
     subheadline: z.string(),
     overviewMarkdown: z.string(),
@@ -81,10 +118,14 @@ export const DestinationDetailSchema = z.object({
         visaProcessingTime: z.string().default("3 - 5 Days"),
     }),
     popularProcedures: z.array(z.string()).default([]),
+    popularTreatmentCards: z.array(DestinationTreatmentShowcaseSchema).optional(),
     costTable: z.array(DestinationProcedureCostSchema).default([]),
+    cityHubs: z.array(DestinationCityHubSchema).optional(),
     hospitals: z.array(DestinationHospitalRefSchema).default([]),
     doctors: z.array(DestinationDoctorRefSchema).default([]),
     travelInfo: DestinationTravelInfoSchema.default({}),
+    qualityStandards: DestinationQualityStandardsSchema.optional(),
+    safetyAndPlanning: DestinationSafetyAndPlanningSchema.optional(),
     faqs: z.array(DestinationFaqSchema).default([]),
     active: z.boolean().default(true),
 });
@@ -107,14 +148,25 @@ export const DestinationCardItemSchema = z.object({
     type: z.enum(["country", "city"]),
     active: z.boolean().optional(),
     verified: z.boolean().optional(),
+    title: z.string().optional(),
+    seoDescription: z.string().optional(),
+    headline: z.string().optional(),
+    subheadline: z.string().optional(),
+    heroImage: z.string().optional(),
     overviewMarkdown: z.string().optional(),
     whyChoosePoints: z.array(z.object({
         title: z.string(),
         description: z.string(),
         icon: z.string().default("ShieldCheck").optional(),
     })).optional(),
+    popularTreatmentCards: z.array(DestinationTreatmentShowcaseSchema).optional(),
     costTable: z.array(DestinationProcedureCostSchema).optional(),
+    cityHubs: z.array(DestinationCityHubSchema).optional(),
+    hospitals: z.array(DestinationHospitalRefSchema).optional(),
+    doctors: z.array(DestinationDoctorRefSchema).optional(),
     travelInfo: DestinationTravelInfoSchema.partial().optional(),
+    qualityStandards: DestinationQualityStandardsSchema.partial().optional(),
+    safetyAndPlanning: DestinationSafetyAndPlanningSchema.partial().optional(),
     faqs: z.array(DestinationFaqSchema).optional(),
     galleryImages: z.array(z.string()).optional(),
     metrics: z.object({
@@ -873,6 +925,118 @@ With state-of-the-art hospitals accredited by Joint Commission International (JC
             answer: "Patients typically save between 70% and 80% compared to private, out-of-pocket costs in the United States and Canada. For example, a gastric sleeve costs approximately $4,200 in Mexico compared to $18,500+ in the US, and an All-on-4 dental restoration costs around $8,500 compared to $28,000+ in the US."
         }
     ],
+    popularTreatmentCards: [
+        {
+            name: "Bariatric Surgery",
+            slug: "bariatric-weight-loss-surgery",
+            category: "Weight Loss & Metabolic",
+            avgCostRange: "$3,995 - $8,500",
+            savingsPercentage: 77,
+            description: "Laparoscopic gastric sleeve, Roux-en-Y gastric bypass, and revision surgery led by ASMBS-affiliated bariatric surgeons.",
+            highlights: ["2-Night Hospital Stay", "Leak Test Included", "Nutrition Follow-Up"]
+        },
+        {
+            name: "Dental Care & Implants",
+            slug: "dental-treatment",
+            category: "Restorative Dentistry",
+            avgCostRange: "$380 - $9,500",
+            savingsPercentage: 75,
+            description: "All-on-4 / All-on-6 full arch implants, zirconia crowns, and E-max veneers using FDA-cleared Nobel Biocare & Straumann fixtures.",
+            highlights: ["3D CBCT Imaging", "Same-Day Temporaries", "Los Algodones & Tijuana"]
+        },
+        {
+            name: "Cosmetic & Plastic Surgery",
+            slug: "plastic-reconstructive-surgery",
+            category: "Aesthetic Surgery",
+            avgCostRange: "$2,800 - $9,200",
+            savingsPercentage: 70,
+            description: "Rhinoplasty, mommy makeovers, liposuction, breast augmentation, and body contouring performed by CMCPER & ISAPS surgeons.",
+            highlights: ["Board-Certified Surgeons", "Accredited OR Suites", "Recovery Suites"]
+        },
+        {
+            name: "Orthopedic Joint Replacement",
+            slug: "orthopedic-surgery",
+            category: "Bones & Joints",
+            avgCostRange: "$7,800 - $12,500",
+            savingsPercentage: 78,
+            description: "Total knee replacement, anterior hip replacement, and arthroscopic sports reconstruction with Stryker & Zimmer implants.",
+            highlights: ["FDA Implants", "In-Hospital Rehab", "Zero Waitlist"]
+        },
+        {
+            name: "Fertility & IVF",
+            slug: "ivf-fertility-treatment",
+            category: "Reproductive Medicine",
+            avgCostRange: "$3,800 - $6,500",
+            savingsPercentage: 68,
+            description: "IVF cycles with ICSI, PGT-A genetic screening, egg freezing, and donor programs in modern embryology laboratories.",
+            highlights: ["English-Speaking Team", "PGT-A Genetics", "Personalized Protocols"]
+        },
+        {
+            name: "Oncology & Cancer Care",
+            slug: "oncology-cancer-care",
+            category: "Specialized Oncology",
+            avgCostRange: "$5,000 - $35,000",
+            savingsPercentage: 70,
+            description: "Surgical oncology, immunotherapy, and radiation oncology at academic centers affiliated with major US research networks.",
+            highlights: ["Multidisciplinary Tumor Boards", "JCI Hospitals", "Targeted Therapy"]
+        }
+    ],
+    cityHubs: [
+        {
+            name: "Tijuana",
+            slug: "tijuana",
+            tagline: "Border Bariatric, Cosmetic & Dental Surgical Capital",
+            accessNote: "15 mins via Cross Border Xpress (CBX) skybridge from San Diego",
+            topSpecialties: ["Bariatric Surgery", "All-on-4 Dental", "Plastic Surgery"],
+            hospitalCountLabel: "14+ Accredited Clinics",
+            highlightNote: "Located just minutes south of San Diego in the modern Zona Río medical district with private recovery hotels and hospital-escorted transfers."
+        },
+        {
+            name: "Los Algodones (Molar City)",
+            slug: "los-algodones",
+            tagline: "Global Capital for Dental Implants & Prosthodontics",
+            accessNote: "Drive-across border 15 mins from Yuma, Arizona",
+            topSpecialties: ["Dental Implants", "Veneers", "Root Canals & Crowns"],
+            hospitalCountLabel: "10+ Dental Centers",
+            highlightNote: "Walkable border dental corridor known worldwide for concentrated US-trained implantologists, on-site digital labs, and same-week restorations."
+        },
+        {
+            name: "Cancún & Riviera Maya",
+            slug: "cancun",
+            tagline: "Resort Recovery & JCI Hospital Care",
+            accessNote: "Direct 2–4 hr flights from 40+ US & Canadian hubs to CUN",
+            topSpecialties: ["Orthopedics", "Plastic Surgery", "Executive Screening"],
+            hospitalCountLabel: "6+ JCI / Canada Accredited Centers",
+            highlightNote: "Combines triple-accredited acute care hospitals like Galenia with tranquil coastal recovery resorts tailored for North American travelers."
+        },
+        {
+            name: "Mexico City & Monterrey",
+            slug: "mexico-city",
+            tagline: "Quaternary Academic & Oncology Centers",
+            accessNote: "Major international gateways (MEX & MTY) with non-stop flights",
+            topSpecialties: ["Cardiac Surgery", "Oncology", "Complex Orthopedics", "Neurosurgery"],
+            hospitalCountLabel: "12+ Quaternary Hospitals",
+            highlightNote: "Houses academic medical giants including Hospital Médica Sur and Christus Muguerza for complex surgical and cancer interventions."
+        }
+    ],
+    qualityStandards: {
+        regulatoryBody: "COFEPRIS (Federal Commission for the Protection against Sanitary Risk)",
+        accreditationBody: "Joint Commission International (JCI), CSG (General Health Council) & Accreditation Canada",
+        doctorVerificationGuide: "Verify your surgeon's official Mexican federal license (Cédula Profesional) via sep.gob.mx alongside specialty board credentials (CMCOEM, CMCPER, ACS, or ISAPS).",
+        summary: "Leading private hospitals in Mexico undergo strict dual auditing by COFEPRIS and Mexico's General Health Council (CSG), with top hubs holding JCI and Mayo Clinic Care Network affiliations.",
+        badges: ["JCI Accredited", "COFEPRIS Regulated", "CSG Certified", "Cédula Profesional Verified"]
+    },
+    safetyAndPlanning: {
+        safetySummary: "Treatment takes place exclusively within established, private medical districts (Zona Río Tijuana, Cancun Hotel Zone, San Pedro Garza García in Monterrey, and Tlalpan in Mexico City) with vetted door-to-door transfers.",
+        medicalTourismInsurance: "Standard US Medicare, Medicaid, and domestic PPO plans rarely cover elective procedures abroad. Patients can add specialized Medical Tourism Complication Insurance (MTI) covering emergency evacuation and extended recovery stays.",
+        recoveryAndFollowUp: "Before leaving your clinic, AKEEZO ensures you receive complete English discharge summaries, surgical/operative notes, implant serial cards, imaging files, and scheduled tele-follow-ups for your US/Canadian physician.",
+        risksAndConsiderations: [
+            "Always verify both facility accreditation (JCI/CSG) and the surgeon's individual Cédula Profesional specialty license",
+            "Confirm your written hospital quote explicitly covers surgeon fees, anesthesia, facility charges, leak/pre-op diagnostics, and initial medications",
+            "Allow 5 to 14 days in-country for post-operative monitoring before boarding long-haul return flights (or confirm short drive-across clearance for border hubs)",
+            "Arrange dedicated Medical Tourism Insurance if undergoing major bariatric, orthopedic, or cardiac intervention"
+        ]
+    },
     active: true
 };
 // =========================================================================
@@ -1150,6 +1314,109 @@ Home to world-renowned healthcare networks like Apollo Hospitals, Fortis Healthc
             answer: "Not at all. English is the universal language of medical practice and instruction in India. All doctors, nurses, and administrative coordinators speak English fluently. In addition, AKEEZO provides dedicated on-ground interpreters for Arabic, French, Russian, Spanish, and regional languages at no additional fee."
         }
     ],
+    popularTreatmentCards: [
+        {
+            name: "Cardiac Surgery & CABG",
+            slug: "cardiac-surgery",
+            category: "Cardiovascular Care",
+            avgCostRange: "$4,500 - $8,200",
+            savingsPercentage: 92,
+            description: "Off-pump beating-heart bypass, robotic valve repair, TAVI, and complex pediatric cardiac procedures.",
+            highlights: ["Dedicated Cardiac ICUs", "Zero Waitlists", "High-Volume Institutes"]
+        },
+        {
+            name: "Oncology & CyberKnife",
+            slug: "oncology-cancer-care",
+            category: "Radiation & Surgical Oncology",
+            avgCostRange: "$5,500 - $18,000",
+            savingsPercentage: 88,
+            description: "Proton Beam Therapy, CyberKnife radiosurgery, CAR-T cell therapy, and Bone Marrow Transplants.",
+            highlights: ["Proton Beam Access", "Multidisciplinary Boards", "HEPA BMT Units"]
+        },
+        {
+            name: "Organ Transplantation",
+            slug: "organ-transplants",
+            category: "Quaternary Hepatology & Renal",
+            avgCostRange: "$14,000 - $34,000",
+            savingsPercentage: 90,
+            description: "Living-donor liver and kidney transplants performed by globally acclaimed high-volume transplant teams.",
+            highlights: ["95%+ Graft Survival", "Authorization Support", "Dedicated Transplant ICUs"]
+        },
+        {
+            name: "Robotic Joint Replacement",
+            slug: "orthopedic-surgery",
+            category: "Orthopedics & Spine",
+            avgCostRange: "$3,800 - $6,500",
+            savingsPercentage: 89,
+            description: "MAKO robotic knee & hip replacement, complex spine decompression, and sports ACL reconstruction.",
+            highlights: ["US-FDA Implants", "Robotic Precision", "Early Mobility Physio"]
+        },
+        {
+            name: "Fertility & IVF",
+            slug: "ivf-fertility-treatment",
+            category: "Reproductive Medicine",
+            avgCostRange: "$2,800 - $4,800",
+            savingsPercentage: 80,
+            description: "IVF with ICSI, PGT-A genetic screening, and fertility preservation in CAP-accredited embryology labs.",
+            highlights: ["PGT-A Genetic Screening", "High Implantation Rates", "Private Fertility Suites"]
+        }
+    ],
+    cityHubs: [
+        {
+            name: "New Delhi & NCR (Gurugram / Noida)",
+            slug: "new-delhi",
+            tagline: "Quaternary Transplants, Oncology & Cardiology Capital",
+            accessNote: "Non-stop international flights to Indira Gandhi International Airport (DEL)",
+            topSpecialties: ["Cardiac Bypass", "Liver Transplant", "CyberKnife Oncology"],
+            hospitalCountLabel: "18+ JCI & NABH Centers",
+            highlightNote: "Houses Medanta The Medicity, Fortis FMRI, Max Saket, and Indraprastha Apollo with full international lounges and multilingual translators."
+        },
+        {
+            name: "Mumbai",
+            slug: "mumbai",
+            tagline: "Western India Flagship Oncology & Robotic Surgery Hub",
+            accessNote: "Direct international flights to Chhatrapati Shivaji Maharaj International (BOM)",
+            topSpecialties: ["Robotic Surgery", "Cancer Care", "Cardiac Intervention"],
+            hospitalCountLabel: "14+ Tertiary Centers",
+            highlightNote: "Home to Kokilaben Hospital, Tata Memorial network, and Jaslok with Full-Time Specialist systems."
+        },
+        {
+            name: "Chennai",
+            slug: "chennai",
+            tagline: "India's Health Capital — Proton Therapy & Cardiac Pioneer",
+            accessNote: "International connections to Chennai Airport (MAA)",
+            topSpecialties: ["Proton Beam Oncology", "Heart Transplants", "Orthopedics"],
+            hospitalCountLabel: "16+ Multi-Specialty Hubs",
+            highlightNote: "Hosts Apollo Proton Cancer Centre (South Asia's first Proton center) and MGM Healthcare."
+        },
+        {
+            name: "Bengaluru & Hyderabad",
+            slug: "bengaluru",
+            tagline: "Digital Genomics, Orthopedics & Bariatric Excellence",
+            accessNote: "Non-stop international flights to BLR & HYD airports",
+            topSpecialties: ["Neurosurgery", "Joint Replacement", "IVF & Bariatrics"],
+            hospitalCountLabel: "20+ Accredited Centers",
+            highlightNote: "Narayana Health City, Manipal, and AIG Hospitals combine clinical scale with serene year-round recovery weather."
+        }
+    ],
+    qualityStandards: {
+        regulatoryBody: "Ministry of Health & Family Welfare + National Medical Commission (NMC)",
+        accreditationBody: "JCI (Joint Commission International USA), NABH & NABL Laboratories",
+        doctorVerificationGuide: "Verify attending clinicians via the National Medical Commission (nmc.org.in) Indian Medical Register alongside UK FRCS/MRCP and US Board credentials.",
+        summary: "India's top medical corridors uphold triple-layer quality compliance with NABH clinical auditing, NABL pathology accreditation, and JCI USA patient safety benchmarks.",
+        badges: ["JCI Accredited", "NABH Certified", "NABL Pathology", "NMC Registered Surgeons"]
+    },
+    safetyAndPlanning: {
+        safetySummary: "Patients are received directly inside secured international hospital lounges in Delhi NCR, Mumbai, Chennai, and Bengaluru, supported 24/7 by bilingual Akeezo medical coordinators.",
+        medicalTourismInsurance: "We assist patients in arranging pre-travel Medical Tourism Insurance coverage and official hospital e-Med visa invitation letters within 24 hours.",
+        recoveryAndFollowUp: "Complete digital pathology, surgical discharge dossiers, and post-return video follow-up schedules are handed over prior to departure.",
+        risksAndConsiderations: [
+            "Obtain official hospital e-Medical Visa Invitation Letters via AKEEZO prior to booking flights",
+            "Ensure written direct-hospital itemized billing guarantees zero hidden agent commissions",
+            "Confirm ICU & ward length-of-stay assumptions before surgical admission",
+            "Plan recommended convalescence duration in India before clearance to fly home"
+        ]
+    },
     active: true
 };
 export const THAILAND_DESTINATION_DETAIL = {
@@ -1457,6 +1724,123 @@ While renowned worldwide as the undisputed capital for Sapphire FUE and DHI hair
     ],
     active: true
 };
+const DEFAULT_QUALITY_STANDARDS = {
+    regulatoryBody: "National Ministry of Health Regulatory Framework",
+    accreditationBody: "Joint Commission International (JCI) & ISO 9001",
+    doctorVerificationGuide: "Verify board certifications and national medical license numbers prior to admission.",
+    summary: "Private hospitals maintain rigorous international accreditation, sterile operating protocols, and English-fluent international patient departments.",
+    badges: ["JCI Accredited", "ISO Certified", "Board-Certified Specialists"]
+};
+const DEFAULT_SAFETY_PLANNING = {
+    safetySummary: "Leading medical clinics operate inside established private healthcare corridors with verified airport-to-hospital patient escort.",
+    medicalTourismInsurance: "Standard travel insurance typically excludes planned surgeries abroad. Dedicated Medical Tourism Complication Insurance (MTI) can be added for post-op surety.",
+    recoveryAndFollowUp: "Patients receive complete English operative reports, pathology records, discharge summaries, and scheduled video follow-ups with home primary-care continuity.",
+    risksAndConsiderations: [
+        "Verify individual surgeon license & specialty board certification before confirming treatment",
+        "Confirm your quote explicitly bundles surgeon fees, anesthesia, hospital nights, and standard post-op medication",
+        "Schedule sufficient in-country recovery days before long-haul air travel",
+        "Bring printed and digital copies of all prior imaging, lab panels, and prescription histories"
+    ]
+};
+function mergeDestinationRecord(found, fallbackBase, isExactBase) {
+    const displayName = found.name || found.country || fallbackBase.name;
+    const countryName = found.country || fallbackBase.country;
+    const costTable = Array.isArray(found.costTable) && found.costTable.length > 0
+        ? found.costTable
+        : fallbackBase.costTable;
+    const popularProcedures = Array.isArray(found.popularProcedures) && found.popularProcedures.length > 0
+        ? found.popularProcedures
+        : fallbackBase.popularProcedures;
+    const popularTreatmentCards = Array.isArray(found.popularTreatmentCards) && found.popularTreatmentCards.length > 0
+        ? found.popularTreatmentCards
+        : (fallbackBase.popularTreatmentCards && fallbackBase.popularTreatmentCards.length > 0
+            ? fallbackBase.popularTreatmentCards
+            : popularProcedures.slice(0, 6).map((proc, idx) => ({
+                name: proc,
+                category: costTable[idx]?.specialty || "Specialized Treatment",
+                avgCostRange: costTable[idx]?.destinationPrice || "$3,000 - $8,000",
+                savingsPercentage: costTable[idx]?.savingsPercentage || 70,
+                description: costTable[idx]?.inclusiveNote || `Comprehensive ${proc} care coordinated at accredited ${displayName} facilities.`,
+                highlights: ["Accredited Facility", "English Coordinator", "Zero Markup"]
+            })));
+    const cityHubs = Array.isArray(found.cityHubs) && found.cityHubs.length > 0
+        ? found.cityHubs
+        : (fallbackBase.cityHubs && fallbackBase.cityHubs.length > 0
+            ? fallbackBase.cityHubs
+            : (typeof found.cityHighlights === "string" && found.cityHighlights.trim()
+                ? found.cityHighlights.split(",").map((c) => c.trim()).filter(Boolean).slice(0, 4).map((cityName) => ({
+                    name: cityName,
+                    tagline: `Premier Medical District in ${cityName}`,
+                    accessNote: found.flightConnectivity || "International airport & hospital transfers",
+                    topSpecialties: popularProcedures.slice(0, 3),
+                    highlightNote: `Accredited multi-specialty private hospitals and English-fluent international patient desks in ${cityName}.`
+                }))
+                : []));
+    return {
+        ...fallbackBase,
+        id: found.id || fallbackBase.id,
+        name: displayName,
+        country: countryName,
+        slug: found.slug || fallbackBase.slug,
+        flag: found.flag || fallbackBase.flag,
+        region: found.region || fallbackBase.region,
+        title: found.title || (isExactBase ? fallbackBase.title : `Medical Tourism in ${displayName}: Clinics & Costs 2026 | AKEEZO`),
+        seoDescription: found.seoDescription || found.subheadline || (isExactBase ? fallbackBase.subheadline : found.tagline || fallbackBase.subheadline),
+        headline: found.headline || (isExactBase ? fallbackBase.headline : `Medical Tourism in ${displayName}: Clinics & Costs 2026`),
+        subheadline: found.subheadline || (isExactBase ? fallbackBase.subheadline : found.tagline || fallbackBase.subheadline),
+        heroImage: found.heroImage || found.image || fallbackBase.heroImage,
+        galleryImages: Array.isArray(found.galleryImages) && found.galleryImages.length > 0
+            ? found.galleryImages
+            : (fallbackBase.galleryImages && fallbackBase.galleryImages.length > 0 ? fallbackBase.galleryImages : [found.image || fallbackBase.heroImage]),
+        overviewMarkdown: found.overviewMarkdown && found.overviewMarkdown.trim()
+            ? found.overviewMarkdown
+            : fallbackBase.overviewMarkdown,
+        whyChoosePoints: Array.isArray(found.whyChoosePoints) && found.whyChoosePoints.length > 0
+            ? found.whyChoosePoints
+            : fallbackBase.whyChoosePoints,
+        metrics: {
+            accreditedHospitalsCount: found.metrics?.accreditedHospitalsCount ||
+                (isExactBase
+                    ? fallbackBase.metrics.accreditedHospitalsCount
+                    : found.hospitalCount
+                        ? `${found.hospitalCount}+ Clinics`
+                        : fallbackBase.metrics.accreditedHospitalsCount),
+            avgSavingsPercentage: found.metrics?.avgSavingsPercentage ||
+                (isExactBase
+                    ? fallbackBase.metrics.avgSavingsPercentage
+                    : found.savingsPercentage
+                        ? `${found.savingsPercentage}%`
+                        : fallbackBase.metrics.avgSavingsPercentage),
+            annualMedicalTourists: found.metrics?.annualMedicalTourists || fallbackBase.metrics.annualMedicalTourists,
+            visaProcessingTime: found.metrics?.visaProcessingTime ||
+                (isExactBase
+                    ? fallbackBase.metrics.visaProcessingTime
+                    : found.visaProcessingDays || fallbackBase.metrics.visaProcessingTime),
+        },
+        popularProcedures,
+        popularTreatmentCards,
+        costTable,
+        cityHubs,
+        hospitals: Array.isArray(found.hospitals) ? found.hospitals : fallbackBase.hospitals,
+        doctors: Array.isArray(found.doctors) ? found.doctors : fallbackBase.doctors,
+        travelInfo: {
+            ...fallbackBase.travelInfo,
+            ...(found.travelInfo || {}),
+        },
+        qualityStandards: {
+            ...DEFAULT_QUALITY_STANDARDS,
+            ...(fallbackBase.qualityStandards || {}),
+            ...(found.qualityStandards || {}),
+        },
+        safetyAndPlanning: {
+            ...DEFAULT_SAFETY_PLANNING,
+            ...(fallbackBase.safetyAndPlanning || {}),
+            ...(found.safetyAndPlanning || {}),
+        },
+        faqs: Array.isArray(found.faqs) && found.faqs.length > 0 ? found.faqs : fallbackBase.faqs,
+        active: found.active !== false
+    };
+}
 // Helper function to resolve any destination detail
 export function getDestinationDetail(slug, customList) {
     const normalizedSlug = slug.toLowerCase().trim();
@@ -1474,71 +1858,41 @@ export function getDestinationDetail(slug, customList) {
     if (customList && customList.length > 0) {
         const found = customList.find((d) => d.slug && d.slug.toLowerCase() === normalizedSlug);
         if (found) {
-            if (found.overviewMarkdown && found.title) {
-                return found;
-            }
             const fallbackBase = baseDetail || INDIA_DESTINATION_DETAIL;
-            return {
-                ...fallbackBase,
-                id: found.id || fallbackBase.id,
-                name: found.name || found.country || fallbackBase.name,
-                country: found.country || fallbackBase.country,
-                slug: found.slug || fallbackBase.slug,
-                title: found.title || (baseDetail ? baseDetail.title : `Medical Tourism in ${found.country || found.name || fallbackBase.country}: Clinics & Costs 2026 | AKEEZO`),
-                headline: found.headline || (baseDetail ? baseDetail.headline : `Medical Tourism in ${found.country || found.name || fallbackBase.country}: Clinics & Costs 2026`),
-                subheadline: found.subheadline || (baseDetail ? baseDetail.subheadline : found.tagline || fallbackBase.subheadline),
-                heroImage: found.image || found.heroImage || fallbackBase.heroImage,
-                popularProcedures: found.popularProcedures || fallbackBase.popularProcedures,
-                active: found.active !== false
-            };
+            return mergeDestinationRecord(found, fallbackBase, Boolean(baseDetail));
         }
     }
-    if (baseDetail)
-        return baseDetail;
+    if (baseDetail) {
+        return mergeDestinationRecord({}, baseDetail, true);
+    }
     // Check if it's an Indian city slug
     const matchedCity = ALL_DESTINATIONS.find((d) => d.slug === normalizedSlug && d.type === "city");
     if (matchedCity) {
-        return {
-            ...INDIA_DESTINATION_DETAIL,
-            id: matchedCity.id,
+        return mergeDestinationRecord({
+            ...matchedCity,
             name: `${matchedCity.name}, India`,
-            country: "India",
-            slug: matchedCity.slug,
-            title: `Medical Tourism in ${matchedCity.name}: Hospitals & Costs 2026 | AKEEZO`,
-            headline: `Medical Tourism in ${matchedCity.name}: Hospitals & Costs 2026`,
             subheadline: `${matchedCity.tagline} — Accredited Multi-Specialty Quaternary Hospitals & Personalized Care Coordination`,
-            heroImage: matchedCity.image,
-            popularProcedures: matchedCity.popularProcedures,
             metrics: {
                 accreditedHospitalsCount: `${matchedCity.hospitalCount}+ Hospitals`,
                 avgSavingsPercentage: `${matchedCity.savingsPercentage}% Savings`,
                 annualMedicalTourists: "250K+ Patients",
                 visaProcessingTime: "3 - 5 Days (e-Med)"
             }
-        };
+        }, INDIA_DESTINATION_DETAIL, false);
     }
     // Check generic country in ALL_DESTINATIONS
     const matchedCountry = ALL_DESTINATIONS.find((d) => d.slug === normalizedSlug);
     if (matchedCountry) {
-        return {
-            ...INDIA_DESTINATION_DETAIL,
-            id: matchedCountry.id,
-            name: matchedCountry.name,
-            country: matchedCountry.country,
-            slug: matchedCountry.slug,
-            flag: matchedCountry.flag,
-            title: `Medical Tourism in ${matchedCountry.name}: Clinics & Costs 2026 | AKEEZO`,
-            headline: `Medical Tourism in ${matchedCountry.name}: Clinics & Costs 2026`,
+        return mergeDestinationRecord({
+            ...matchedCountry,
             subheadline: `${matchedCountry.tagline} — Top JCI & Internationally Accredited Medical Centers`,
-            heroImage: matchedCountry.image,
-            popularProcedures: matchedCountry.popularProcedures,
             metrics: {
                 accreditedHospitalsCount: `${matchedCountry.hospitalCount}+ Clinics`,
                 avgSavingsPercentage: `${matchedCountry.savingsPercentage}% Savings`,
                 annualMedicalTourists: "500K+ Patients",
                 visaProcessingTime: matchedCountry.visaProcessingDays
             }
-        };
+        }, INDIA_DESTINATION_DETAIL, false);
     }
     return undefined;
 }

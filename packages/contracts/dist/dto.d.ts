@@ -305,6 +305,71 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
                 measurementId?: string | undefined;
                 anonymizeIp?: boolean | undefined;
             }>>;
+            googleReviews: z.ZodDefault<z.ZodObject<{
+                enabled: z.ZodDefault<z.ZodBoolean>;
+                placeId: z.ZodDefault<z.ZodString>;
+                apiKey: z.ZodDefault<z.ZodString>;
+                apiKeyMasked: z.ZodDefault<z.ZodString>;
+                profileUrl: z.ZodDefault<z.ZodString>;
+                mode: z.ZodDefault<z.ZodEnum<["live_with_fallback", "manual_only"]>>;
+                status: z.ZodDefault<z.ZodEnum<["connected", "unconfigured", "error", "manual"]>>;
+                lastSyncedAt: z.ZodOptional<z.ZodString>;
+                lastError: z.ZodOptional<z.ZodString>;
+            }, "strip", z.ZodTypeAny, {
+                status: "error" | "manual" | "connected" | "unconfigured";
+                enabled: boolean;
+                mode: "live_with_fallback" | "manual_only";
+                apiKey: string;
+                apiKeyMasked: string;
+                placeId: string;
+                profileUrl: string;
+                lastSyncedAt?: string | undefined;
+                lastError?: string | undefined;
+            }, {
+                status?: "error" | "manual" | "connected" | "unconfigured" | undefined;
+                enabled?: boolean | undefined;
+                mode?: "live_with_fallback" | "manual_only" | undefined;
+                apiKey?: string | undefined;
+                apiKeyMasked?: string | undefined;
+                placeId?: string | undefined;
+                profileUrl?: string | undefined;
+                lastSyncedAt?: string | undefined;
+                lastError?: string | undefined;
+            }>>;
+            trustpilot: z.ZodDefault<z.ZodObject<{
+                enabled: z.ZodDefault<z.ZodBoolean>;
+                businessUnitId: z.ZodDefault<z.ZodString>;
+                domain: z.ZodDefault<z.ZodString>;
+                apiKey: z.ZodDefault<z.ZodString>;
+                apiKeyMasked: z.ZodDefault<z.ZodString>;
+                profileUrl: z.ZodDefault<z.ZodString>;
+                mode: z.ZodDefault<z.ZodEnum<["live_with_fallback", "manual_only"]>>;
+                status: z.ZodDefault<z.ZodEnum<["connected", "unconfigured", "error", "manual"]>>;
+                lastSyncedAt: z.ZodOptional<z.ZodString>;
+                lastError: z.ZodOptional<z.ZodString>;
+            }, "strip", z.ZodTypeAny, {
+                status: "error" | "manual" | "connected" | "unconfigured";
+                enabled: boolean;
+                mode: "live_with_fallback" | "manual_only";
+                apiKey: string;
+                apiKeyMasked: string;
+                profileUrl: string;
+                businessUnitId: string;
+                domain: string;
+                lastSyncedAt?: string | undefined;
+                lastError?: string | undefined;
+            }, {
+                status?: "error" | "manual" | "connected" | "unconfigured" | undefined;
+                enabled?: boolean | undefined;
+                mode?: "live_with_fallback" | "manual_only" | undefined;
+                apiKey?: string | undefined;
+                apiKeyMasked?: string | undefined;
+                profileUrl?: string | undefined;
+                lastSyncedAt?: string | undefined;
+                lastError?: string | undefined;
+                businessUnitId?: string | undefined;
+                domain?: string | undefined;
+            }>>;
             googleAnalyticsId: z.ZodOptional<z.ZodString>;
             firebaseProjectMasked: z.ZodOptional<z.ZodString>;
             smtpHostMasked: z.ZodOptional<z.ZodString>;
@@ -341,6 +406,29 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
                 measurementId: string;
                 anonymizeIp: boolean;
             };
+            googleReviews: {
+                status: "error" | "manual" | "connected" | "unconfigured";
+                enabled: boolean;
+                mode: "live_with_fallback" | "manual_only";
+                apiKey: string;
+                apiKeyMasked: string;
+                placeId: string;
+                profileUrl: string;
+                lastSyncedAt?: string | undefined;
+                lastError?: string | undefined;
+            };
+            trustpilot: {
+                status: "error" | "manual" | "connected" | "unconfigured";
+                enabled: boolean;
+                mode: "live_with_fallback" | "manual_only";
+                apiKey: string;
+                apiKeyMasked: string;
+                profileUrl: string;
+                businessUnitId: string;
+                domain: string;
+                lastSyncedAt?: string | undefined;
+                lastError?: string | undefined;
+            };
             googleAnalyticsId?: string | undefined;
             firebaseProjectMasked?: string | undefined;
             smtpHostMasked?: string | undefined;
@@ -376,6 +464,29 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
                 enabled?: boolean | undefined;
                 measurementId?: string | undefined;
                 anonymizeIp?: boolean | undefined;
+            } | undefined;
+            googleReviews?: {
+                status?: "error" | "manual" | "connected" | "unconfigured" | undefined;
+                enabled?: boolean | undefined;
+                mode?: "live_with_fallback" | "manual_only" | undefined;
+                apiKey?: string | undefined;
+                apiKeyMasked?: string | undefined;
+                placeId?: string | undefined;
+                profileUrl?: string | undefined;
+                lastSyncedAt?: string | undefined;
+                lastError?: string | undefined;
+            } | undefined;
+            trustpilot?: {
+                status?: "error" | "manual" | "connected" | "unconfigured" | undefined;
+                enabled?: boolean | undefined;
+                mode?: "live_with_fallback" | "manual_only" | undefined;
+                apiKey?: string | undefined;
+                apiKeyMasked?: string | undefined;
+                profileUrl?: string | undefined;
+                lastSyncedAt?: string | undefined;
+                lastError?: string | undefined;
+                businessUnitId?: string | undefined;
+                domain?: string | undefined;
             } | undefined;
             googleAnalyticsId?: string | undefined;
             firebaseProjectMasked?: string | undefined;
@@ -587,20 +698,20 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
             name?: string | undefined;
             savingsPercentage?: number | undefined;
             image?: string | undefined;
+            tagline?: string | undefined;
             active?: boolean | undefined;
             hospitalCount?: number | undefined;
             cityHighlights?: string | undefined;
-            tagline?: string | undefined;
         }, {
             country: string;
             slug?: string | undefined;
             name?: string | undefined;
             savingsPercentage?: number | undefined;
             image?: string | undefined;
+            tagline?: string | undefined;
             active?: boolean | undefined;
             hospitalCount?: number | undefined;
             cityHighlights?: string | undefined;
-            tagline?: string | undefined;
         }>, "many">>;
         currencySettings: z.ZodDefault<z.ZodObject<{
             defaultCurrency: z.ZodDefault<z.ZodString>;
@@ -671,21 +782,6 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
         }>>;
     }, "strip", z.ZodTypeAny, {
         phone: string;
-        tagline: string;
-        brandName: string;
-        legalEntityName: string;
-        officeAddress: string;
-        careEmail: string;
-        medicalEmail: string;
-        partnershipEmail: string;
-        grievanceEmail: string;
-        dpoEmail: string;
-        consentEmail: string;
-        supportEmail: string;
-        showTopUtilityBar: boolean;
-        emergencyNotice: string;
-        telegramChannel: string;
-        supportedLocales: string[];
         websiteTheme: {
             primaryColor: string;
             secondaryColor: string;
@@ -741,6 +837,21 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
             contentBackground: string;
             cardBackground: string;
         };
+        tagline: string;
+        brandName: string;
+        legalEntityName: string;
+        officeAddress: string;
+        careEmail: string;
+        medicalEmail: string;
+        partnershipEmail: string;
+        grievanceEmail: string;
+        dpoEmail: string;
+        consentEmail: string;
+        supportEmail: string;
+        showTopUtilityBar: boolean;
+        emergencyNotice: string;
+        telegramChannel: string;
+        supportedLocales: string[];
         carouselSlides: {
             id: string;
             title: string;
@@ -819,6 +930,29 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
                 measurementId: string;
                 anonymizeIp: boolean;
             };
+            googleReviews: {
+                status: "error" | "manual" | "connected" | "unconfigured";
+                enabled: boolean;
+                mode: "live_with_fallback" | "manual_only";
+                apiKey: string;
+                apiKeyMasked: string;
+                placeId: string;
+                profileUrl: string;
+                lastSyncedAt?: string | undefined;
+                lastError?: string | undefined;
+            };
+            trustpilot: {
+                status: "error" | "manual" | "connected" | "unconfigured";
+                enabled: boolean;
+                mode: "live_with_fallback" | "manual_only";
+                apiKey: string;
+                apiKeyMasked: string;
+                profileUrl: string;
+                businessUnitId: string;
+                domain: string;
+                lastSyncedAt?: string | undefined;
+                lastError?: string | undefined;
+            };
             googleAnalyticsId?: string | undefined;
             firebaseProjectMasked?: string | undefined;
             smtpHostMasked?: string | undefined;
@@ -884,42 +1018,13 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
             name?: string | undefined;
             savingsPercentage?: number | undefined;
             image?: string | undefined;
+            tagline?: string | undefined;
             active?: boolean | undefined;
             hospitalCount?: number | undefined;
             cityHighlights?: string | undefined;
-            tagline?: string | undefined;
         }[] | undefined;
     }, {
         phone?: string | undefined;
-        tagline?: string | undefined;
-        primaryColor?: string | undefined;
-        secondaryColor?: string | undefined;
-        accentColor?: string | undefined;
-        actionColor?: string | undefined;
-        socialIconColor?: string | undefined;
-        confidentBannerBgColor?: string | undefined;
-        confidentBannerTextColor?: string | undefined;
-        navActiveColor?: string | undefined;
-        floatingButtonBgColor?: string | undefined;
-        floatingButtonTextColor?: string | undefined;
-        brandName?: string | undefined;
-        legalEntityName?: string | undefined;
-        officeAddress?: string | undefined;
-        headquartersAddress?: string | undefined;
-        careEmail?: string | undefined;
-        medicalEmail?: string | undefined;
-        partnershipEmail?: string | undefined;
-        grievanceEmail?: string | undefined;
-        dpoEmail?: string | undefined;
-        consentEmail?: string | undefined;
-        supportEmail?: string | undefined;
-        contactEmail?: string | undefined;
-        emergencyHelpline?: string | undefined;
-        whatsappHelpline?: string | undefined;
-        showTopUtilityBar?: boolean | undefined;
-        emergencyNotice?: string | undefined;
-        telegramChannel?: string | undefined;
-        supportedLocales?: string[] | undefined;
         websiteTheme?: {
             primaryColor?: string | undefined;
             secondaryColor?: string | undefined;
@@ -975,6 +1080,35 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
             contentBackground?: string | undefined;
             cardBackground?: string | undefined;
         } | undefined;
+        tagline?: string | undefined;
+        primaryColor?: string | undefined;
+        secondaryColor?: string | undefined;
+        accentColor?: string | undefined;
+        actionColor?: string | undefined;
+        socialIconColor?: string | undefined;
+        confidentBannerBgColor?: string | undefined;
+        confidentBannerTextColor?: string | undefined;
+        navActiveColor?: string | undefined;
+        floatingButtonBgColor?: string | undefined;
+        floatingButtonTextColor?: string | undefined;
+        brandName?: string | undefined;
+        legalEntityName?: string | undefined;
+        officeAddress?: string | undefined;
+        headquartersAddress?: string | undefined;
+        careEmail?: string | undefined;
+        medicalEmail?: string | undefined;
+        partnershipEmail?: string | undefined;
+        grievanceEmail?: string | undefined;
+        dpoEmail?: string | undefined;
+        consentEmail?: string | undefined;
+        supportEmail?: string | undefined;
+        contactEmail?: string | undefined;
+        emergencyHelpline?: string | undefined;
+        whatsappHelpline?: string | undefined;
+        showTopUtilityBar?: boolean | undefined;
+        emergencyNotice?: string | undefined;
+        telegramChannel?: string | undefined;
+        supportedLocales?: string[] | undefined;
         integrations?: {
             googleTagManager?: {
                 enabled?: boolean | undefined;
@@ -1006,6 +1140,29 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
                 enabled?: boolean | undefined;
                 measurementId?: string | undefined;
                 anonymizeIp?: boolean | undefined;
+            } | undefined;
+            googleReviews?: {
+                status?: "error" | "manual" | "connected" | "unconfigured" | undefined;
+                enabled?: boolean | undefined;
+                mode?: "live_with_fallback" | "manual_only" | undefined;
+                apiKey?: string | undefined;
+                apiKeyMasked?: string | undefined;
+                placeId?: string | undefined;
+                profileUrl?: string | undefined;
+                lastSyncedAt?: string | undefined;
+                lastError?: string | undefined;
+            } | undefined;
+            trustpilot?: {
+                status?: "error" | "manual" | "connected" | "unconfigured" | undefined;
+                enabled?: boolean | undefined;
+                mode?: "live_with_fallback" | "manual_only" | undefined;
+                apiKey?: string | undefined;
+                apiKeyMasked?: string | undefined;
+                profileUrl?: string | undefined;
+                lastSyncedAt?: string | undefined;
+                lastError?: string | undefined;
+                businessUnitId?: string | undefined;
+                domain?: string | undefined;
             } | undefined;
             googleAnalyticsId?: string | undefined;
             firebaseProjectMasked?: string | undefined;
@@ -1087,10 +1244,10 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
             name?: string | undefined;
             savingsPercentage?: number | undefined;
             image?: string | undefined;
+            tagline?: string | undefined;
             active?: boolean | undefined;
             hospitalCount?: number | undefined;
             cityHighlights?: string | undefined;
-            tagline?: string | undefined;
         }[] | undefined;
         currencySettings?: {
             defaultCurrency?: string | undefined;
@@ -1127,21 +1284,6 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
     statusCode: number;
     siteSettings: {
         phone: string;
-        tagline: string;
-        brandName: string;
-        legalEntityName: string;
-        officeAddress: string;
-        careEmail: string;
-        medicalEmail: string;
-        partnershipEmail: string;
-        grievanceEmail: string;
-        dpoEmail: string;
-        consentEmail: string;
-        supportEmail: string;
-        showTopUtilityBar: boolean;
-        emergencyNotice: string;
-        telegramChannel: string;
-        supportedLocales: string[];
         websiteTheme: {
             primaryColor: string;
             secondaryColor: string;
@@ -1197,6 +1339,21 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
             contentBackground: string;
             cardBackground: string;
         };
+        tagline: string;
+        brandName: string;
+        legalEntityName: string;
+        officeAddress: string;
+        careEmail: string;
+        medicalEmail: string;
+        partnershipEmail: string;
+        grievanceEmail: string;
+        dpoEmail: string;
+        consentEmail: string;
+        supportEmail: string;
+        showTopUtilityBar: boolean;
+        emergencyNotice: string;
+        telegramChannel: string;
+        supportedLocales: string[];
         carouselSlides: {
             id: string;
             title: string;
@@ -1275,6 +1432,29 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
                 measurementId: string;
                 anonymizeIp: boolean;
             };
+            googleReviews: {
+                status: "error" | "manual" | "connected" | "unconfigured";
+                enabled: boolean;
+                mode: "live_with_fallback" | "manual_only";
+                apiKey: string;
+                apiKeyMasked: string;
+                placeId: string;
+                profileUrl: string;
+                lastSyncedAt?: string | undefined;
+                lastError?: string | undefined;
+            };
+            trustpilot: {
+                status: "error" | "manual" | "connected" | "unconfigured";
+                enabled: boolean;
+                mode: "live_with_fallback" | "manual_only";
+                apiKey: string;
+                apiKeyMasked: string;
+                profileUrl: string;
+                businessUnitId: string;
+                domain: string;
+                lastSyncedAt?: string | undefined;
+                lastError?: string | undefined;
+            };
             googleAnalyticsId?: string | undefined;
             firebaseProjectMasked?: string | undefined;
             smtpHostMasked?: string | undefined;
@@ -1340,10 +1520,10 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
             name?: string | undefined;
             savingsPercentage?: number | undefined;
             image?: string | undefined;
+            tagline?: string | undefined;
             active?: boolean | undefined;
             hospitalCount?: number | undefined;
             cityHighlights?: string | undefined;
-            tagline?: string | undefined;
         }[] | undefined;
     };
     revisionId?: string | undefined;
@@ -1361,35 +1541,6 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
     pageKind: "home" | "treatmentDirectory" | "treatmentDetail" | "procedureDetail" | "hospitalDirectory" | "hospitalDetail" | "doctorDirectory" | "doctorDetail" | "destinationDirectory" | "destinationDetail" | "cityDetail" | "calculatorLanding" | "calculatorWizard" | "calculatorResult" | "journeyPlanner" | "blogDirectory" | "article" | "contributorProfile" | "about" | "missionVision" | "partnerLanding" | "partnerComparison" | "partnerApplication" | "contact" | "faq" | "helpCentre" | "legal" | "specializedGuide" | "serviceDetail" | "medicineEnquiry" | "community" | "communityThread" | "notFound" | "serverError";
     siteSettings: {
         phone?: string | undefined;
-        tagline?: string | undefined;
-        primaryColor?: string | undefined;
-        secondaryColor?: string | undefined;
-        accentColor?: string | undefined;
-        actionColor?: string | undefined;
-        socialIconColor?: string | undefined;
-        confidentBannerBgColor?: string | undefined;
-        confidentBannerTextColor?: string | undefined;
-        navActiveColor?: string | undefined;
-        floatingButtonBgColor?: string | undefined;
-        floatingButtonTextColor?: string | undefined;
-        brandName?: string | undefined;
-        legalEntityName?: string | undefined;
-        officeAddress?: string | undefined;
-        headquartersAddress?: string | undefined;
-        careEmail?: string | undefined;
-        medicalEmail?: string | undefined;
-        partnershipEmail?: string | undefined;
-        grievanceEmail?: string | undefined;
-        dpoEmail?: string | undefined;
-        consentEmail?: string | undefined;
-        supportEmail?: string | undefined;
-        contactEmail?: string | undefined;
-        emergencyHelpline?: string | undefined;
-        whatsappHelpline?: string | undefined;
-        showTopUtilityBar?: boolean | undefined;
-        emergencyNotice?: string | undefined;
-        telegramChannel?: string | undefined;
-        supportedLocales?: string[] | undefined;
         websiteTheme?: {
             primaryColor?: string | undefined;
             secondaryColor?: string | undefined;
@@ -1445,6 +1596,35 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
             contentBackground?: string | undefined;
             cardBackground?: string | undefined;
         } | undefined;
+        tagline?: string | undefined;
+        primaryColor?: string | undefined;
+        secondaryColor?: string | undefined;
+        accentColor?: string | undefined;
+        actionColor?: string | undefined;
+        socialIconColor?: string | undefined;
+        confidentBannerBgColor?: string | undefined;
+        confidentBannerTextColor?: string | undefined;
+        navActiveColor?: string | undefined;
+        floatingButtonBgColor?: string | undefined;
+        floatingButtonTextColor?: string | undefined;
+        brandName?: string | undefined;
+        legalEntityName?: string | undefined;
+        officeAddress?: string | undefined;
+        headquartersAddress?: string | undefined;
+        careEmail?: string | undefined;
+        medicalEmail?: string | undefined;
+        partnershipEmail?: string | undefined;
+        grievanceEmail?: string | undefined;
+        dpoEmail?: string | undefined;
+        consentEmail?: string | undefined;
+        supportEmail?: string | undefined;
+        contactEmail?: string | undefined;
+        emergencyHelpline?: string | undefined;
+        whatsappHelpline?: string | undefined;
+        showTopUtilityBar?: boolean | undefined;
+        emergencyNotice?: string | undefined;
+        telegramChannel?: string | undefined;
+        supportedLocales?: string[] | undefined;
         integrations?: {
             googleTagManager?: {
                 enabled?: boolean | undefined;
@@ -1476,6 +1656,29 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
                 enabled?: boolean | undefined;
                 measurementId?: string | undefined;
                 anonymizeIp?: boolean | undefined;
+            } | undefined;
+            googleReviews?: {
+                status?: "error" | "manual" | "connected" | "unconfigured" | undefined;
+                enabled?: boolean | undefined;
+                mode?: "live_with_fallback" | "manual_only" | undefined;
+                apiKey?: string | undefined;
+                apiKeyMasked?: string | undefined;
+                placeId?: string | undefined;
+                profileUrl?: string | undefined;
+                lastSyncedAt?: string | undefined;
+                lastError?: string | undefined;
+            } | undefined;
+            trustpilot?: {
+                status?: "error" | "manual" | "connected" | "unconfigured" | undefined;
+                enabled?: boolean | undefined;
+                mode?: "live_with_fallback" | "manual_only" | undefined;
+                apiKey?: string | undefined;
+                apiKeyMasked?: string | undefined;
+                profileUrl?: string | undefined;
+                lastSyncedAt?: string | undefined;
+                lastError?: string | undefined;
+                businessUnitId?: string | undefined;
+                domain?: string | undefined;
             } | undefined;
             googleAnalyticsId?: string | undefined;
             firebaseProjectMasked?: string | undefined;
@@ -1557,10 +1760,10 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
             name?: string | undefined;
             savingsPercentage?: number | undefined;
             image?: string | undefined;
+            tagline?: string | undefined;
             active?: boolean | undefined;
             hospitalCount?: number | undefined;
             cityHighlights?: string | undefined;
-            tagline?: string | undefined;
         }[] | undefined;
         currencySettings?: {
             defaultCurrency?: string | undefined;

@@ -35,7 +35,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
   imageAlt,
   fallbackImage = "/images/placeholder.svg",
   onImageError,
-  imageHeightClass = "h-[210px]",
+  imageHeightClass = "aspect-[290/260]",
   imagePositionClass = "",
   imageElement,
   href,
@@ -76,7 +76,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
       <div className="flex flex-1 flex-col w-full h-full">
         {/* Top Layered Rounded-3xl Image Container */}
         <div
-          className={`relative z-10 rounded-3xl ${imageHeightClass} bg-surface-muted overflow-hidden shadow-xs`}
+          className={`relative z-10 w-full rounded-3xl ${imageHeightClass} bg-surface-muted overflow-hidden shadow-xs`}
         >
           {imageElement ?? (
             <img

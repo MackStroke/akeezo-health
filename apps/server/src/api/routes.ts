@@ -19,6 +19,8 @@ import {
 import { toSafeSiteSettings } from "../ssr/renderer.js";
 import { SEED_TREATMENTS } from "../seeds/pageCmsSeedData.js";
 import { resolveAboutStats } from "../utils/aboutStats.js";
+import { resolveAboutReviews } from "../utils/aboutReviews.js";
+import { resolveEnrichedDestinationDetail } from "../utils/destinationEnricher.js";
 import { caseManagementRouter } from "./caseManagementRoutes.js";
 import { authRouter } from "./authRoutes.js";
 import { cmsAdminRouter } from "./cmsAdminRoutes.js";
@@ -925,10 +927,15 @@ apiRouter.get("/route", async (req: Request, res: Response) => {
           } catch {}
         }
         const { stats: resolvedStats, liveStats } = await resolveAboutStats(aboutPayload.stats);
-        aboutPayload = {
+        const aboutWithStats = {
           ...aboutPayload,
           stats: resolvedStats,
           liveStats,
+        };
+        const reviewsSection = resolveAboutReviews(aboutWithStats, settingsDoc);
+        aboutPayload = {
+          ...aboutWithStats,
+          reviewsSection,
         };
         const aboutDto: PublicRouteResponseDTO = {
           pageKind: "about",
@@ -1017,7 +1024,7 @@ apiRouter.get("/route", async (req: Request, res: Response) => {
         }
 
         if (isDetail) {
-          const destination = getDestinationDetail(slug, fallbackDestinations);
+          const destination = await resolveEnrichedDestinationDetail(slug, fallbackDestinations);
           if (destination) {
             const detailDto: PublicRouteResponseDTO = {
               pageKind: "destinationDetail",
@@ -1025,7 +1032,7 @@ apiRouter.get("/route", async (req: Request, res: Response) => {
               locale,
               seo: {
                 title: destination.title,
-                description: destination.subheadline,
+                description: destination.seoDescription || destination.subheadline,
                 canonicalPath: `/destinations/${destination.slug || slug}`,
                 robots: "index,follow",
                 schemaKind: "MedicalWebPage"
@@ -1282,10 +1289,15 @@ apiRouter.get("/route", async (req: Request, res: Response) => {
     let finalPayload: Record<string, unknown> = (revision?.payload as Record<string, unknown>) || {};
     if (routeEntry.pageKind === "about" || normalizedPath === "/about" || normalizedPath === "/about-us") {
       const { stats, liveStats } = await resolveAboutStats((finalPayload as any).stats);
-      finalPayload = {
+      const aboutWithStats = {
         ...finalPayload,
         stats,
         liveStats,
+      };
+      const reviewsSection = resolveAboutReviews(aboutWithStats, settingsDoc);
+      finalPayload = {
+        ...aboutWithStats,
+        reviewsSection,
       };
     }
 
@@ -1399,7 +1411,7 @@ apiRouter.get("/destinations/:slug", async (req: Request, res: Response) => {
         }
       }
     }
-    const destination = getDestinationDetail(req.params.slug, fallbackDestinations);
+    const destination = await resolveEnrichedDestinationDetail(req.params.slug, fallbackDestinations);
     if (!destination) {
       res.status(404).json({ error: { code: "NOT_FOUND", message: "Destination not found" } });
       return;
