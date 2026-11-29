@@ -1,5 +1,12 @@
 import mongoose, { Schema, type Document, type Model } from "mongoose";
-import { type CarouselSlide, DEFAULT_CAROUSEL_SLIDES } from "@akeezo/contracts";
+import {
+  type CarouselSlide,
+  DEFAULT_CAROUSEL_SLIDES,
+  type CurrencySettings,
+  DEFAULT_CURRENCY_SETTINGS,
+  DEFAULT_CURRENCY_RATES,
+  DEFAULT_SUPPORTED_CURRENCIES
+} from "@akeezo/contracts";
 
 export interface ISiteSettings extends Document {
   environment: string;
@@ -176,6 +183,7 @@ export interface ISiteSettings extends Document {
   carouselSlides?: CarouselSlide[];
   defaultLanguage?: string;
   defaultTimezone?: string;
+  currencySettings?: CurrencySettings;
   version: number;
   createdAt: Date;
   updatedAt: Date;
@@ -390,6 +398,28 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
     },
     defaultLanguage: { type: String, default: "en" },
     defaultTimezone: { type: String, default: "Asia/Kolkata" },
+    currencySettings: {
+      defaultCurrency: { type: String, default: "USD" },
+      defaultCurrencySymbol: { type: String, default: "$" },
+      defaultFormat: { type: String, default: "symbol_first" },
+      autoDetectLocationCurrency: { type: Boolean, default: true },
+      rates: { type: Schema.Types.Mixed, default: DEFAULT_CURRENCY_RATES },
+      supportedCurrencies: {
+        type: [
+          {
+            code: { type: String, required: true },
+            name: { type: String, required: true },
+            symbol: { type: String, required: true },
+            rateToUsd: { type: Number, default: 1 },
+            countryCode: { type: String },
+            flagUrl: { type: String },
+            format: { type: String, default: "symbol_first" },
+            isActive: { type: Boolean, default: true }
+          }
+        ],
+        default: DEFAULT_SUPPORTED_CURRENCIES
+      }
+    },
     version: { type: Number, default: 1 }
   },
   {

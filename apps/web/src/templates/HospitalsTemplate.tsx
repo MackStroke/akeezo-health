@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import type { PublicRouteResponseDTO } from "@akeezo/contracts";
 import {
   Search,
@@ -177,13 +177,35 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
     }
   };
 
+  const scrollToHospital = (index: number) => {
+    if (!topSliderRef.current) return;
+    const cardWidth = 360 + 24;
+    topSliderRef.current.scrollTo({ left: index * cardWidth, behavior: "smooth" });
+    setTopHospitalIndex(index);
+  };
+
   const handlePrevSlide = () => {
-    setTopHospitalIndex((prev) => Math.max(0, prev - 1));
+    const nextIdx = Math.max(0, topHospitalIndex - 1);
+    scrollToHospital(nextIdx);
   };
 
   const handleNextSlide = () => {
-    setTopHospitalIndex((prev) => Math.min(TOP_HOSPITALS.length - 1, prev + 1));
+    const nextIdx = Math.min(TOP_HOSPITALS.length - 1, topHospitalIndex + 1);
+    scrollToHospital(nextIdx);
   };
+
+  useEffect(() => {
+    const slider = topSliderRef.current;
+    if (!slider) return;
+    const handleScroll = () => {
+      const scrollLeft = slider.scrollLeft;
+      const cardWidth = 360 + 24;
+      const newIndex = Math.round(scrollLeft / cardWidth);
+      setTopHospitalIndex(Math.min(TOP_HOSPITALS.length - 1, Math.max(0, newIndex)));
+    };
+    slider.addEventListener("scroll", handleScroll, { passive: true });
+    return () => slider.removeEventListener("scroll", handleScroll);
+  }, []);
 
   // JSON-LD Schemas
   const medicalSchema = {
@@ -215,7 +237,7 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-zinc-900 font-sans selection:bg-brand-orange/20 selection:text-brand-orange">
+    <div className="min-h-screen flex flex-col bg-background text-ink font-sans selection:bg-brand-orange/20 selection:text-brand-orange">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(medicalSchema) }}
@@ -594,6 +616,23 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                     </div>
                   ))}
                 </div>
+
+                {/* Dot-style Slider Animation Indicators */}
+                <div className="flex items-center justify-center gap-2 mt-5">
+                  {TOP_HOSPITALS.map((h, idx) => (
+                    <button
+                      key={h.id || idx}
+                      type="button"
+                      onClick={() => scrollToHospital(idx)}
+                      aria-label={`Go to hospital slide ${idx + 1}`}
+                      className={`rounded-full transition-all duration-300 cursor-pointer ${
+                        topHospitalIndex === idx
+                          ? "w-2.5 h-2.5 bg-brand-orange scale-125 ring-2 ring-brand-orange/30 shadow-xs"
+                          : "w-2 h-2 bg-gray-300 hover:bg-gray-400"
+                      }`}
+                    />
+                  ))}
+                </div>
               </div>
             </section>
 
@@ -672,7 +711,7 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                 {RECENTLY_VIEWED_HOSPITALS.map((h) => (
                   <div
                     key={h.id}
-                    className="relative flex items-stretch gap-3 rounded-2xl border border-[#EDEDED] bg-white p-3 shadow-xs hover:shadow-md transition-shadow cursor-pointer group"
+                    className="relative flex items-stretch gap-3 rounded-2xl border border-border bg-white p-3 shadow-xs hover:shadow-md transition-shadow cursor-pointer group"
                   >
                     <div className="relative w-24 h-24 shrink-0 overflow-hidden rounded-xl bg-gray-100">
                       <img

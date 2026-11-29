@@ -46,7 +46,7 @@ export const NotFoundTemplate: React.FC<NotFoundTemplateProps> = ({ data }) => {
   ];
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#f8fafc] font-sans text-ink selection:bg-surface-teal selection:text-action">
+    <div className="flex flex-col min-h-screen bg-background font-sans text-ink selection:bg-surface-teal selection:text-action">
       {/* Canonical Header */}
       <SiteHeader siteSettings={siteSettings} activePath={data.path} />
 
@@ -138,7 +138,7 @@ export const NotFoundTemplate: React.FC<NotFoundTemplateProps> = ({ data }) => {
               href={`https://wa.me/${phoneClean}?text=Hello%20Akeezo%20Care%20Desk,%20I%20need%20help%20finding%20treatment%20information`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-border-orange bg-surface-orange px-6 py-3 text-xs sm:text-sm font-bold text-action-accent hover:bg-[#ffe8d9] transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-border-orange bg-surface-orange px-6 py-3 text-xs sm:text-sm font-bold text-action-accent hover:bg-border-orange/60 transition-colors"
             >
               <PhoneCall className="size-4 text-action-accent" />
               <span>Chat with 24/7 Desk</span>

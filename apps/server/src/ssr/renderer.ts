@@ -27,6 +27,7 @@ import {
 } from "@akeezo/contracts";
 import { env } from "../config/env.js";
 import { SEED_TREATMENTS } from "../seeds/pageCmsSeedData.js";
+import { resolveAboutStats } from "../utils/aboutStats.js";
 
 function getSafePaths(): { filename: string; dirname: string } {
   try {
@@ -164,7 +165,8 @@ export function toSafeSiteSettings(doc: any): SiteSettingsDTO {
     directoryDoctors: doc?.directoryDoctors || undefined,
     directoryHospitals: doc?.directoryHospitals || undefined,
     directoryTreatments: doc?.directoryTreatments || undefined,
-    directoryDestinations: doc?.directoryDestinations || undefined
+    directoryDestinations: doc?.directoryDestinations || undefined,
+    currencySettings: doc?.currencySettings || undefined
   });
 }
 
@@ -480,12 +482,22 @@ export async function handleSsr(req: Request, res: Response, next: NextFunction)
         schemaKind: "MedicalWebPage"
       };
 
+      let resolvedRoutePayload: Record<string, unknown> = (revision?.payload as Record<string, unknown>) || {};
+      if (routeEntry.pageKind === "about" || normalizedPath === "/about" || normalizedPath === "/about-us") {
+        const { stats, liveStats } = await resolveAboutStats((resolvedRoutePayload as any).stats);
+        resolvedRoutePayload = {
+          ...resolvedRoutePayload,
+          stats,
+          liveStats,
+        };
+      }
+
       dto = {
         pageKind: routeEntry.pageKind,
         path: routeEntry.path,
         locale: routeEntry.locale || "en",
         seo,
-        payload: (revision?.payload as Record<string, unknown>) || {},
+        payload: resolvedRoutePayload,
         revisionId: revision?._id?.toString(),
         siteSettings,
         statusCode: routeEntry.statusCode || 200
@@ -962,6 +974,7 @@ export async function handleSsr(req: Request, res: Response, next: NextFunction)
     } else if (normalizedPath === "/about" || normalizedPath === "/about-us") {
       statusCode = 200;
       const revData = await getFallbackPageRevision("about");
+      const { stats: resolvedStats, liveStats } = await resolveAboutStats((revData?.payload as any)?.stats);
       dto = {
         pageKind: "about",
         path: normalizedPath,
@@ -977,7 +990,9 @@ export async function handleSsr(req: Request, res: Response, next: NextFunction)
         payload: {
           ...(revData?.payload || {}),
           headline: (revData?.payload as any)?.headline || "Hey! We're AKEEZO",
-          subheadline: (revData?.payload as any)?.subheadline || "We're a team of patient advocates, healthcare researchers, and travel experts — obsessed with one thing: making world-class medical care reachable for anyone, anywhere."
+          subheadline: (revData?.payload as any)?.subheadline || "We're a team of patient advocates, healthcare researchers, and travel experts — obsessed with one thing: making world-class medical care reachable for anyone, anywhere.",
+          stats: resolvedStats,
+          liveStats,
         },
         siteSettings,
         statusCode: 200

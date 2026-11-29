@@ -1,5 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-import { DEFAULT_CAROUSEL_SLIDES } from "@akeezo/contracts";
+import { DEFAULT_CAROUSEL_SLIDES, DEFAULT_CURRENCY_RATES, DEFAULT_SUPPORTED_CURRENCIES } from "@akeezo/contracts";
 const SiteSettingsSchema = new Schema({
     environment: { type: String, default: "development", unique: true, required: true },
     brandName: { type: String, default: "AKEEZO", required: true },
@@ -208,6 +208,28 @@ const SiteSettingsSchema = new Schema({
     },
     defaultLanguage: { type: String, default: "en" },
     defaultTimezone: { type: String, default: "Asia/Kolkata" },
+    currencySettings: {
+        defaultCurrency: { type: String, default: "USD" },
+        defaultCurrencySymbol: { type: String, default: "$" },
+        defaultFormat: { type: String, default: "symbol_first" },
+        autoDetectLocationCurrency: { type: Boolean, default: true },
+        rates: { type: Schema.Types.Mixed, default: DEFAULT_CURRENCY_RATES },
+        supportedCurrencies: {
+            type: [
+                {
+                    code: { type: String, required: true },
+                    name: { type: String, required: true },
+                    symbol: { type: String, required: true },
+                    rateToUsd: { type: Number, default: 1 },
+                    countryCode: { type: String },
+                    flagUrl: { type: String },
+                    format: { type: String, default: "symbol_first" },
+                    isActive: { type: Boolean, default: true }
+                }
+            ],
+            default: DEFAULT_SUPPORTED_CURRENCIES
+        }
+    },
     version: { type: Number, default: 1 }
 }, {
     timestamps: true

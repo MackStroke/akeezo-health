@@ -89,11 +89,11 @@ export const LegalTemplate: React.FC<LegalTemplateProps> = ({ data }) => {
                 {articles.map((article: any) => (
                   <div
                     key={article._id || article.slug}
-                    className="p-6 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between hover:shadow-md hover:border-[#007A6C]/40 transition group"
+                    className="p-6 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between hover:shadow-md hover:border-action/40 transition group"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold uppercase tracking-wider text-[11px] text-[#007A6C] bg-teal-50 px-2.5 py-0.5 rounded-full border border-[#00C7BE]/30">
+                        <span className="font-bold uppercase tracking-wider text-[11px] text-action bg-surface-teal px-2.5 py-0.5 rounded-full border border-brand-teal/30">
                           {article.category}
                         </span>
                         <span className="text-slate-400 font-semibold">
@@ -101,7 +101,7 @@ export const LegalTemplate: React.FC<LegalTemplateProps> = ({ data }) => {
                         </span>
                       </div>
 
-                      <h3 className="text-lg font-bold text-slate-900 group-hover:text-[#007A6C] transition line-clamp-2">
+                      <h3 className="text-lg font-bold text-slate-900 group-hover:text-action transition line-clamp-2">
                         <a href={`/blog/${article.slug}`}>{article.title}</a>
                       </h3>
 
@@ -116,7 +116,7 @@ export const LegalTemplate: React.FC<LegalTemplateProps> = ({ data }) => {
                       </div>
                       <a
                         href={`/blog/${article.slug}`}
-                        className="font-bold text-[#007A6C] group-hover:text-[#005F54] flex items-center gap-1"
+                        className="font-bold text-action group-hover:text-action-hover flex items-center gap-1"
                       >
                         <span>Read Guide</span>
                         <span>→</span>
@@ -184,7 +184,7 @@ export const LegalTemplate: React.FC<LegalTemplateProps> = ({ data }) => {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
                       <div className="flex items-center gap-2.5">
-                        <span className="font-mono text-base font-black px-3 py-1 rounded-lg bg-teal-50 text-[#007A6C] border border-[#00C7BE]/30">
+                        <span className="font-mono text-base font-black px-3 py-1 rounded-lg bg-surface-teal text-action border border-brand-teal/30">
                           {entry.version}
                         </span>
                         <span className="text-xs uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
@@ -215,7 +215,7 @@ export const LegalTemplate: React.FC<LegalTemplateProps> = ({ data }) => {
                         <ul className="space-y-2">
                           {entry.items.map((item: any, idx: number) => (
                             <li key={idx} className="flex items-start gap-2 text-xs text-slate-700 leading-relaxed">
-                              <span className="mt-1 w-1.5 h-1.5 rounded-full bg-[#007A6C] shrink-0" />
+                              <span className="mt-1 w-1.5 h-1.5 rounded-full bg-action shrink-0" />
                               <div className="flex-1">
                                 {item.badge && (
                                   <span className="inline-block mr-1.5 px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-[10px] font-bold text-slate-600">
@@ -1500,7 +1500,7 @@ export const LegalTemplate: React.FC<LegalTemplateProps> = ({ data }) => {
           if (!article) {
             return (
               <div className="p-8 text-center text-slate-500 bg-white rounded-xl border border-slate-200">
-                Article not found. Please browse our <a href="/blog" className="text-[#007A6C] underline font-bold">medical blog directory</a>.
+                Article not found. Please browse our <a href="/blog" className="text-action underline font-bold">medical blog directory</a>.
               </div>
             );
           }
@@ -1509,11 +1509,11 @@ export const LegalTemplate: React.FC<LegalTemplateProps> = ({ data }) => {
               {/* Article Header */}
               <div className="space-y-3 pb-6 border-b border-slate-200">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <a href="/blog" className="text-[#007A6C] hover:underline font-bold">
+                  <a href="/blog" className="text-action hover:underline font-bold">
                     ← Back to All Guides
                   </a>
                   <span className="text-slate-300">•</span>
-                  <span className="font-bold uppercase tracking-wider text-[11px] text-[#007A6C] bg-teal-50 px-2.5 py-0.5 rounded-full border border-[#00C7BE]/30">
+                  <span className="font-bold uppercase tracking-wider text-[11px] text-action bg-surface-teal px-2.5 py-0.5 rounded-full border border-brand-teal/30">
                     {article.category}
                   </span>
                   <span className="text-slate-300">•</span>
@@ -1531,13 +1531,13 @@ export const LegalTemplate: React.FC<LegalTemplateProps> = ({ data }) => {
                 </h1>
 
                 {article.excerpt && (
-                  <p className="text-sm text-slate-600 leading-relaxed font-medium bg-slate-50 p-4 rounded-xl border-l-4 border-[#007A6C]">
+                  <p className="text-sm text-slate-600 leading-relaxed font-medium bg-slate-50 p-4 rounded-xl border-l-4 border-action">
                     {article.excerpt}
                   </p>
                 )}
 
                 <div className="flex items-center gap-3 pt-2 text-xs text-slate-500">
-                  <div className="w-8 h-8 rounded-full bg-[#007A6C] text-white flex items-center justify-center font-bold text-xs">
+                  <div className="w-8 h-8 rounded-full bg-action text-white flex items-center justify-center font-bold text-xs">
                     {article.author?.name ? article.author.name[0] : "A"}
                   </div>
                   <div>
@@ -1552,12 +1552,12 @@ export const LegalTemplate: React.FC<LegalTemplateProps> = ({ data }) => {
                 className="prose prose-slate max-w-none text-sm leading-relaxed space-y-4"
                 dangerouslySetInnerHTML={{
                   __html: (article.content || "")
-                    .replace(/^### (.*$)/gim, '<h3 style="font-size:1.15rem;font-weight:800;color:#061E1B;margin-top:20px;margin-bottom:8px;">$1</h3>')
-                    .replace(/^## (.*$)/gim, '<h2 style="font-size:1.35rem;font-weight:800;color:#061E1B;margin-top:28px;margin-bottom:12px;border-bottom:1px solid #E2E8F0;padding-bottom:6px;">$1</h2>')
-                    .replace(/\*\*(.*?)\*\*/g, '<strong style="color:#061E1B;">$1</strong>')
-                    .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" style="color:#007A6C;text-decoration:underline;font-weight:600;">$1</a>')
+                    .replace(/^### (.*$)/gim, '<h3 style="font-size:1.15rem;font-weight:800;color:var(--navy, #061E1B);margin-top:20px;margin-bottom:8px;">$1</h3>')
+                    .replace(/^## (.*$)/gim, '<h2 style="font-size:1.35rem;font-weight:800;color:var(--navy, #061E1B);margin-top:28px;margin-bottom:12px;border-bottom:1px solid var(--border, #E2E8F0);padding-bottom:6px;">$1</h2>')
+                    .replace(/\*\*(.*?)\*\*/g, '<strong style="color:var(--navy, #061E1B);">$1</strong>')
+                    .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" style="color:var(--action, #007A6C);text-decoration:underline;font-weight:600;">$1</a>')
                     .replace(/^- (.*$)/gim, '<li style="margin-left:20px;list-style-type:disc;margin-bottom:4px;">$1</li>')
-                    .replace(/\n\n/g, '<p style="margin-bottom:14px;color:#334155;line-height:1.75;"></p>')
+                    .replace(/\n\n/g, '<p style="margin-bottom:14px;color:var(--ink-muted, #334155);line-height:1.75;"></p>')
                 }}
               />
 
@@ -1574,9 +1574,9 @@ export const LegalTemplate: React.FC<LegalTemplateProps> = ({ data }) => {
               )}
 
               {/* Inbound Consultation Callout */}
-              <div className="p-6 bg-gradient-to-r from-[#061E1B] via-teal-950 to-[#061E1B] text-white rounded-2xl border border-[#00C7BE]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+              <div className="p-6 bg-gradient-to-r from-navy via-action-hover to-navy text-white rounded-2xl border border-brand-teal/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
                 <div className="space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#00C7BE]">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-brand-teal">
                     Heal In India with Akeezo
                   </span>
                   <h3 className="text-base font-bold text-white">
@@ -1588,7 +1588,7 @@ export const LegalTemplate: React.FC<LegalTemplateProps> = ({ data }) => {
                 </div>
                 <a
                   href="/calculator"
-                  className="px-4 py-2.5 bg-[#FF6B00] hover:bg-[#e05f00] text-white text-xs font-bold rounded-xl shadow-xs transition whitespace-nowrap text-center"
+                  className="px-4 py-2.5 bg-brand-orange hover:bg-brand-orange/90 text-white text-xs font-bold rounded-xl shadow-xs transition whitespace-nowrap text-center"
                 >
                   Get Free Treatment Quote →
                 </a>
@@ -1605,9 +1605,9 @@ export const LegalTemplate: React.FC<LegalTemplateProps> = ({ data }) => {
                       <a
                         key={rel._id || rel.slug}
                         href={`/blog/${rel.slug}`}
-                        className="p-3 bg-white rounded-xl border border-slate-200 hover:border-[#007A6C] transition text-xs space-y-1 block"
+                        className="p-3 bg-white rounded-xl border border-slate-200 hover:border-action transition text-xs space-y-1 block"
                       >
-                        <span className="text-[10px] uppercase font-bold text-[#007A6C]">
+                        <span className="text-[10px] uppercase font-bold text-action">
                           {rel.category}
                         </span>
                         <div className="font-bold text-slate-800 line-clamp-2">
@@ -1707,7 +1707,7 @@ export const LegalTemplate: React.FC<LegalTemplateProps> = ({ data }) => {
   const meta = getDocMeta();
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#f8fafc] font-sans text-ink">
+    <div className="flex flex-col min-h-screen bg-background font-sans text-ink">
       <SiteHeader siteSettings={siteSettings} activePath={path} />
       <div className="flex-1">
         <LegalLayout

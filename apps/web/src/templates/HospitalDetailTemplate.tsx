@@ -28,6 +28,7 @@ import {
 import { SiteHeader } from "../components/SiteHeader.js";
 import { SiteFooter } from "../components/SiteFooter.js";
 import { HospitalEnquiryModal } from "../components/HospitalEnquiryModal.js";
+import { StickySectionSubnav } from "../components/StickySectionSubnav.js";
 import { getHospitalDetail, YANHEE_HOSPITAL_DETAIL } from "../data/hospitalsData.js";
 
 export interface HospitalDetailTemplateProps {
@@ -51,9 +52,6 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedProcedureForModal, setSelectedProcedureForModal] = useState<string | undefined>(undefined);
-
-  // Active Subnav Tab
-  const [activeTab, setActiveTab] = useState("overview");
 
   // FAQ Accordion State
   const [openFaqIndices, setOpenFaqIndices] = useState<number[]>([0, 1]);
@@ -153,7 +151,7 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FDFCFB] flex flex-col font-sans text-gray-900 selection:bg-surface-teal selection:text-action">
+    <div className="min-h-screen bg-background flex flex-col font-sans text-ink selection:bg-surface-teal selection:text-action">
       {/* Schema.org Injection */}
       <script
         type="application/ld+json"
@@ -285,7 +283,7 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
 
                 <div className="flex flex-wrap items-center gap-4 text-xs text-gray-600">
                   <span className="flex items-center gap-1 font-semibold text-gray-800">
-                    <MapPin className="size-4 text-[#007A6C]" />
+                    <MapPin className="size-4 text-action" />
                     <span>{hospital.address}</span>
                   </span>
                   <span className="text-gray-300">|</span>
@@ -324,7 +322,7 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
             {/* Quick Stats Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-6">
               <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 flex items-center gap-3">
-                <div className="size-10 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center shrink-0 text-[#007A6C]">
+                <div className="size-10 rounded-xl bg-surface-teal border border-border-teal flex items-center justify-center shrink-0 text-action">
                   <Bed className="size-5" />
                 </div>
                 <div>
@@ -387,35 +385,19 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
         </section>
 
         {/* Sticky Sub-Navigation Bar */}
-        <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-200 shadow-2xs">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <nav className="flex items-center gap-1 sm:gap-2 overflow-x-auto py-2.5 no-scrollbar">
-              {tabs.map((tab) => (
-                <a
-                  key={tab.id}
-                  href={`#${tab.id}`}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                    activeTab === tab.id
-                      ? "bg-[#007A6C] text-white shadow-xs"
-                      : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
-                  }`}
-                >
-                  {tab.label}
-                </a>
-              ))}
-              <div className="ml-auto shrink-0 pl-2">
-                <button
-                  type="button"
-                  onClick={() => handleOpenBooking()}
-                  className="bg-brand-orange hover:bg-brand-orange-hover text-white text-xs font-bold px-4 py-1.5 rounded-full transition-colors cursor-pointer"
-                >
-                  Get Hospital Quote
-                </button>
-              </div>
-            </nav>
-          </div>
-        </div>
+        <StickySectionSubnav
+          ariaLabel="Hospital profile sections"
+          items={tabs}
+          rightSlot={
+            <button
+              type="button"
+              onClick={() => handleOpenBooking()}
+              className="bg-brand-orange hover:bg-brand-orange-hover text-white text-xs font-bold px-4 py-2 rounded-full transition-colors cursor-pointer min-h-9 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
+            >
+              Get Hospital Quote
+            </button>
+          }
+        />
 
         {/* Main Content Layout with Sticky Sidebar */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
@@ -423,7 +405,7 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
             {/* Left Content Column */}
             <div className="space-y-12">
               {/* SECTION 1: Overview */}
-              <section id="overview" className="bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-xs space-y-6">
+              <section id="overview" className="scroll-mt-[112px] lg:scroll-mt-[184px] bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-xs space-y-6">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-action">
                     About The Medical Center
@@ -440,7 +422,7 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
                 {/* Narrative prose */}
                 <div className="prose prose-sm max-w-none text-gray-700 space-y-4">
                   <div className="p-4 bg-teal-50/50 border border-teal-100 rounded-2xl">
-                    <h3 className="text-sm font-bold text-[#007A6C] flex items-center gap-2 mb-2">
+                    <h3 className="text-sm font-bold text-action flex items-center gap-2 mb-2">
                       <Award className="size-4" />
                       <span>Ratings &amp; Official Certifications</span>
                     </h3>
@@ -468,7 +450,7 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
               </section>
 
               {/* SECTION 2: Why Choose */}
-              <section id="why-choose" className="bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-xs space-y-6">
+              <section id="why-choose" className="scroll-mt-[112px] lg:scroll-mt-[184px] bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-xs space-y-6">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-action">
                     International Excellence
@@ -480,7 +462,7 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="p-5 bg-gray-50 rounded-2xl border border-gray-100 space-y-2">
-                    <div className="size-10 rounded-xl bg-teal-100 text-[#007A6C] flex items-center justify-center font-bold">
+                    <div className="size-10 rounded-xl bg-surface-teal text-action flex items-center justify-center font-bold">
                       75%
                     </div>
                     <h3 className="text-sm font-bold text-gray-900">High Patient Loyalty</h3>
@@ -522,7 +504,7 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
               </section>
 
               {/* SECTION 3: Cost of Surgeries */}
-              <section id="cost" className="bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-xs space-y-6">
+              <section id="cost" className="scroll-mt-[112px] lg:scroll-mt-[184px] bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-xs space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <span className="text-xs font-bold uppercase tracking-wider text-brand-orange">
@@ -536,7 +518,7 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
                     </p>
                   </div>
 
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-xs font-bold text-[#FF6D1B] self-start sm:self-auto">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-xs font-bold text-brand-orange-alt self-start sm:self-auto">
                     <DollarSign className="size-3.5" />
                     <span>Average 65% - 75% Savings</span>
                   </span>
@@ -561,7 +543,7 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
                             <div className="font-bold text-gray-900 text-sm">{sc.procedure}</div>
                             <div className="text-[11px] text-gray-500">{sc.category}</div>
                           </td>
-                          <td className="p-3.5 sm:px-4 font-bold text-[#007A6C] text-sm whitespace-nowrap">
+                          <td className="p-3.5 sm:px-4 font-bold text-action text-sm whitespace-nowrap">
                             {sc.hospitalPriceUsd}
                           </td>
                           <td className="p-3.5 sm:px-4 text-gray-500 line-through whitespace-nowrap">
@@ -596,7 +578,7 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
               </section>
 
               {/* SECTION 4: Treatments Yanhee Is Known For */}
-              <section id="treatments" className="bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-xs space-y-6">
+              <section id="treatments" className="scroll-mt-[112px] lg:scroll-mt-[184px] bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-xs space-y-6">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-action">
                     Clinical Specialties
@@ -610,16 +592,16 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
                   {hospital.specialties.map((spec) => (
                     <div
                       key={spec}
-                      className="p-4 rounded-2xl border border-gray-100 bg-gray-50/60 hover:bg-white hover:border-[#007A6C]/40 hover:shadow-xs transition-all flex flex-col justify-between group"
+                      className="p-4 rounded-2xl border border-gray-100 bg-gray-50/60 hover:bg-white hover:border-action/40 hover:shadow-xs transition-all flex flex-col justify-between group"
                     >
                       <div className="space-y-1.5">
-                        <Stethoscope className="size-5 text-[#007A6C] group-hover:scale-110 transition-transform" />
+                        <Stethoscope className="size-5 text-action group-hover:scale-110 transition-transform" />
                         <h3 className="text-xs font-bold text-gray-900 leading-snug">{spec}</h3>
                       </div>
                       <button
                         type="button"
                         onClick={() => handleOpenBooking(spec)}
-                        className="mt-3 text-[11px] font-bold text-[#FF6D1B] hover:text-[#e65c0d] flex items-center gap-1 cursor-pointer"
+                        className="mt-3 text-[11px] font-bold text-brand-orange-alt hover:text-brand-orange flex items-center gap-1 cursor-pointer"
                       >
                         <span>Inquire</span>
                         <ChevronRight className="size-3" />
@@ -630,7 +612,7 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
               </section>
 
               {/* SECTION 5: Facilities, Rooms & Highlights */}
-              <section id="facilities" className="bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-xs space-y-6">
+              <section id="facilities" className="scroll-mt-[112px] lg:scroll-mt-[184px] bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-xs space-y-6">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-action">
                     Hospital Infrastructure
@@ -646,7 +628,7 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {hospital.roomTypes.map((rt) => (
                       <div key={rt.name} className="p-4 rounded-2xl border border-gray-200 bg-gray-50/50 space-y-3">
-                        <div className="text-sm font-bold text-[#007A6C]">{rt.name}</div>
+                        <div className="text-sm font-bold text-action">{rt.name}</div>
                         <p className="text-xs text-gray-600 leading-relaxed">{rt.description}</p>
                         <div className="pt-2 border-t border-gray-200 space-y-1">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
@@ -655,7 +637,7 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
                           <ul className="text-xs text-gray-700 space-y-1">
                             {rt.amenities.map((a) => (
                               <li key={a} className="flex items-center gap-1.5">
-                                <Check className="size-3 text-[#007A6C] shrink-0" />
+                                <Check className="size-3 text-action shrink-0" />
                                 <span>{a}</span>
                               </li>
                             ))}
@@ -715,7 +697,7 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
               </section>
 
               {/* SECTION 6: Doctors & Specialists */}
-              <section id="doctors" className="bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-xs space-y-6">
+              <section id="doctors" className="scroll-mt-[112px] lg:scroll-mt-[184px] bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-xs space-y-6">
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-xs font-bold uppercase tracking-wider text-action">
@@ -725,7 +707,7 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
                       Specialists at {hospital.name}
                     </h2>
                   </div>
-                  <a href="/doctors" className="text-xs font-bold text-[#007A6C] hover:underline flex items-center gap-1">
+                  <a href="/doctors" className="text-xs font-bold text-action hover:underline flex items-center gap-1">
                     <span>View All Doctors</span>
                     <ArrowRight className="size-3.5" />
                   </a>
@@ -735,9 +717,9 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
                   {hospital.doctors.map((doc) => (
                     <div
                       key={doc.id}
-                      className="p-4 bg-gray-50 rounded-2xl border border-gray-200 text-center space-y-3 hover:bg-white hover:border-[#007A6C] transition-all group"
+                      className="p-4 bg-gray-50 rounded-2xl border border-gray-200 text-center space-y-3 hover:bg-white hover:border-action transition-all group"
                     >
-                      <div className="size-20 rounded-full mx-auto overflow-hidden border-2 border-gray-200 group-hover:border-[#007A6C] transition-colors">
+                      <div className="size-20 rounded-full mx-auto overflow-hidden border-2 border-gray-200 group-hover:border-action transition-colors">
                         <img
                           src={doc.image}
                           alt={doc.name}
@@ -750,13 +732,13 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
                       </div>
                       <div>
                         <h3 className="text-sm font-bold text-gray-900 line-clamp-1">{doc.name}</h3>
-                        <p className="text-xs text-[#007A6C] font-semibold mt-0.5">{doc.specialty}</p>
+                        <p className="text-xs text-action font-semibold mt-0.5">{doc.specialty}</p>
                         <p className="text-[11px] text-gray-500 mt-0.5">{doc.experience} experience</p>
                       </div>
                       <button
                         type="button"
                         onClick={() => handleOpenBooking(doc.specialty)}
-                        className="w-full py-2 bg-white hover:bg-[#007A6C] text-[#007A6C] hover:text-white border border-[#007A6C] rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                        className="w-full py-2 bg-white hover:bg-action text-action hover:text-white border border-action rounded-xl text-xs font-bold transition-colors cursor-pointer"
                       >
                         Book Teleconsultation
                       </button>
@@ -766,7 +748,7 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
               </section>
 
               {/* SECTION 7: Location & Airport Transfer */}
-              <section id="location" className="bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-xs space-y-6">
+              <section id="location" className="scroll-mt-[112px] lg:scroll-mt-[184px] bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-xs space-y-6">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-action">
                     Getting There
@@ -778,7 +760,7 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
 
                 <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200 space-y-2">
                   <div className="flex items-center gap-2 text-sm font-bold text-gray-900">
-                    <MapPin className="size-4 text-[#007A6C]" />
+                    <MapPin className="size-4 text-action" />
                     <span>{hospital.address}</span>
                   </div>
                   <p className="text-xs text-gray-600">{hospital.location?.travelNotes}</p>
@@ -808,7 +790,7 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
               </section>
 
               {/* SECTION 8: FAQ Accordion */}
-              <section id="faqs" className="bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-xs space-y-6">
+              <section id="faqs" className="scroll-mt-[112px] lg:scroll-mt-[184px] bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-xs space-y-6">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-action">
                     Common Questions
@@ -851,7 +833,7 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
             </div>
 
             {/* Right Sticky Booking & Inquiry Card */}
-            <div className="lg:sticky lg:top-20 space-y-5">
+            <div className="lg:sticky lg:top-[184px] lg:self-start space-y-5">
               <div className="bg-white rounded-3xl border border-gray-200 shadow-xl p-6 sm:p-7 space-y-6">
                 <div className="text-center space-y-2 pb-4 border-b border-gray-100">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold border border-emerald-200">
@@ -889,15 +871,15 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
 
                 <div className="space-y-2.5 pt-4 border-t border-gray-100 text-xs text-gray-600">
                   <div className="flex items-center gap-2">
-                    <Check className="size-3.5 text-[#007A6C] shrink-0" />
+                    <Check className="size-3.5 text-action shrink-0" />
                     <span>100% Price Match Guarantee directly from hospital</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Check className="size-3.5 text-[#007A6C] shrink-0" />
+                    <Check className="size-3.5 text-action shrink-0" />
                     <span>Official Medical Visa Invitation Letter provided</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Check className="size-3.5 text-[#007A6C] shrink-0" />
+                    <Check className="size-3.5 text-action shrink-0" />
                     <span>Airport VIP Pickup &amp; Multilingual Care Coordinator</span>
                   </div>
                 </div>
@@ -911,7 +893,7 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
               </div>
 
               {/* Akeezo Care Free Badge */}
-              <div className="bg-gradient-to-br from-[#007A6C] to-[#005a4f] text-white rounded-3xl p-6 shadow-md space-y-3">
+              <div className="bg-gradient-to-br from-action to-action-hover text-white rounded-3xl p-6 shadow-md space-y-3">
                 <div className="flex items-center gap-2 text-teal-200 text-xs font-bold">
                   <Sparkles className="size-4" />
                   <span>AKEEZO PATIENT GUARANTEE</span>

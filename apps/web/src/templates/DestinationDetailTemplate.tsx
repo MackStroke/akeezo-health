@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { SiteHeader } from "../components/SiteHeader.js";
 import { SiteFooter } from "../components/SiteFooter.js";
+import { StickySectionSubnav } from "../components/StickySectionSubnav.js";
 import {
   getDestinationDetail,
   MEXICO_DESTINATION_DETAIL,
@@ -47,7 +48,6 @@ export function DestinationDetailTemplate({ data }: DestinationDetailTemplatePro
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedProcedureForModal, setSelectedProcedureForModal] = useState<string | undefined>(undefined);
-  const [activeTab, setActiveTab] = useState("overview");
 
   // Form State
   const [formData, setFormData] = useState({
@@ -290,36 +290,17 @@ export function DestinationDetailTemplate({ data }: DestinationDetailTemplatePro
         </section>
 
         {/* STICKY SUBNAV BAR */}
-        <nav
-          aria-label="Destination page sections"
-          className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-border shadow-xs"
-        >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex overflow-x-auto no-scrollbar gap-1 sm:gap-2 py-3 text-xs font-bold">
-              {[
-                { id: "overview", label: "Overview" },
-                { id: "procedures-costs", label: "Surgeries & Costs" },
-                { id: "hospitals", label: `Top Hospitals (${destination.hospitals.length})` },
-                { id: "doctors", label: `Specialist Doctors (${destination.doctors.length})` },
-                { id: "travel-visa", label: "Travel & Visa Guide" },
-                { id: "faqs", label: "Frequently Asked Questions" }
-              ].map((item) => (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  onClick={() => setActiveTab(item.id)}
-                  className={`px-3 py-1.5 rounded-full whitespace-nowrap transition-colors cursor-pointer ${
-                    activeTab === item.id
-                      ? "bg-action text-white shadow-2xs"
-                      : "text-ink-muted hover:text-ink hover:bg-surface-muted"
-                  }`}
-                >
-                  {item.label}
-                </a>
-              ))}
-            </div>
-          </div>
-        </nav>
+        <StickySectionSubnav
+          ariaLabel="Destination page sections"
+          items={[
+            { id: "overview", label: "Overview" },
+            { id: "procedures-costs", label: "Surgeries & Costs" },
+            { id: "hospitals", label: `Top Hospitals (${destination.hospitals.length})` },
+            { id: "doctors", label: `Specialist Doctors (${destination.doctors.length})` },
+            { id: "travel-visa", label: "Travel & Visa Guide" },
+            { id: "faqs", label: "Frequently Asked Questions" },
+          ]}
+        />
 
         {/* MAIN BODY CONTAINER */}
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-10">
@@ -327,7 +308,7 @@ export function DestinationDetailTemplate({ data }: DestinationDetailTemplatePro
             {/* LEFT / CENTER CONTENT (2 Cols) */}
             <div className="lg:col-span-2 space-y-12">
               {/* 1. OVERVIEW & WHY CHOOSE */}
-              <section id="overview" className="scroll-mt-20">
+              <section id="overview" className="scroll-mt-[112px] lg:scroll-mt-[184px]">
                 <div className="rounded-2xl border border-border bg-white p-6 sm:p-8 shadow-xs">
                   <h2 className="text-xl sm:text-2xl font-extrabold text-ink mb-4">
                     Overview: Medical Tourism in {destination.name}
@@ -362,7 +343,7 @@ export function DestinationDetailTemplate({ data }: DestinationDetailTemplatePro
               </section>
 
               {/* 2. SURGERIES & COST COMPARISON TABLE */}
-              <section id="procedures-costs" className="scroll-mt-20">
+              <section id="procedures-costs" className="scroll-mt-[112px] lg:scroll-mt-[184px]">
                 <div className="rounded-2xl border border-border bg-white p-6 sm:p-8 shadow-xs">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
                     <div>
@@ -434,7 +415,7 @@ export function DestinationDetailTemplate({ data }: DestinationDetailTemplatePro
               </section>
 
               {/* 3. TOP ACCREDITED HOSPITALS */}
-              <section id="hospitals" className="scroll-mt-20">
+              <section id="hospitals" className="scroll-mt-[112px] lg:scroll-mt-[184px]">
                 <div className="rounded-2xl border border-border bg-white p-6 sm:p-8 shadow-xs">
                   <div className="flex items-center justify-between mb-6">
                     <div>
@@ -510,7 +491,7 @@ export function DestinationDetailTemplate({ data }: DestinationDetailTemplatePro
               </section>
 
               {/* 4. SPECIALIST DOCTORS */}
-              <section id="doctors" className="scroll-mt-20">
+              <section id="doctors" className="scroll-mt-[112px] lg:scroll-mt-[184px]">
                 <div className="rounded-2xl border border-border bg-white p-6 sm:p-8 shadow-xs">
                   <div className="flex items-center justify-between mb-6">
                     <div>
@@ -564,7 +545,7 @@ export function DestinationDetailTemplate({ data }: DestinationDetailTemplatePro
               </section>
 
               {/* 5. TRAVEL & VISA GUIDE */}
-              <section id="travel-visa" className="scroll-mt-20">
+              <section id="travel-visa" className="scroll-mt-[112px] lg:scroll-mt-[184px]">
                 <div className="rounded-2xl border border-border bg-white p-6 sm:p-8 shadow-xs">
                   <span className="text-xs font-extrabold uppercase tracking-wider text-action">
                     Smooth Inbound Journey
@@ -620,7 +601,7 @@ export function DestinationDetailTemplate({ data }: DestinationDetailTemplatePro
               </section>
 
               {/* 6. FAQS ACCORDION */}
-              <section id="faqs" className="scroll-mt-20">
+              <section id="faqs" className="scroll-mt-[112px] lg:scroll-mt-[184px]">
                 <div className="rounded-2xl border border-border bg-white p-6 sm:p-8 shadow-xs">
                   <span className="text-xs font-extrabold uppercase tracking-wider text-action">
                     Clear Answers
@@ -664,7 +645,7 @@ export function DestinationDetailTemplate({ data }: DestinationDetailTemplatePro
 
             {/* RIGHT SIDEBAR: CONSULTATION CARD */}
             <div className="space-y-6">
-              <div className="sticky top-20 rounded-2xl border border-border bg-white p-6 shadow-md">
+              <div className="lg:sticky lg:top-[184px] rounded-2xl border border-border bg-white p-6 shadow-md">
                 <div className="flex items-center gap-2 mb-3">
                   <span className="text-2xl">{destination.flag}</span>
                   <div>

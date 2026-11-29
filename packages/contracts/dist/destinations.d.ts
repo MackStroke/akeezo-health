@@ -515,6 +515,7 @@ export declare const DestinationCardItemSchema: z.ZodObject<{
     tagline: z.ZodString;
     featured: z.ZodBoolean;
     type: z.ZodEnum<["country", "city"]>;
+    active: z.ZodOptional<z.ZodBoolean>;
 }, "strip", z.ZodTypeAny, {
     type: "country" | "city";
     id: string;
@@ -532,6 +533,7 @@ export declare const DestinationCardItemSchema: z.ZodObject<{
     cityHighlights: string;
     tagline: string;
     featured: boolean;
+    active?: boolean | undefined;
 }, {
     type: "country" | "city";
     id: string;
@@ -549,6 +551,7 @@ export declare const DestinationCardItemSchema: z.ZodObject<{
     cityHighlights: string;
     tagline: string;
     featured: boolean;
+    active?: boolean | undefined;
 }>;
 export interface DestinationCardItem {
     id: string;
@@ -567,6 +570,7 @@ export interface DestinationCardItem {
     tagline: string;
     featured: boolean;
     type: "country" | "city";
+    active?: boolean;
 }
 export declare const ALL_DESTINATIONS: DestinationCardItem[];
 export declare const DESTINATION_REGIONS: readonly ["All Destinations", "India Hubs", "Americas", "Asia", "Europe & Middle East"];

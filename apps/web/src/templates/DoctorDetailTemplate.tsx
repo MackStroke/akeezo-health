@@ -22,6 +22,7 @@ import { SiteHeader } from "../components/SiteHeader.js";
 import { SiteFooter } from "../components/SiteFooter.js";
 import { DoctorBookingModal } from "../components/DoctorBookingModal.js";
 import { DoctorStickyBottomBar } from "../components/DoctorStickyBottomBar.js";
+import { StickySectionSubnav, scrollToSectionWithHeaderOffset } from "../components/StickySectionSubnav.js";
 import { ALL_DOCTORS, getDoctorDetail } from "../data/doctorsData.js";
 
 export interface DoctorDetailTemplateProps {
@@ -128,10 +129,7 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
   };
 
   const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
+    scrollToSectionWithHeaderOffset(id);
   };
 
   // Filter reviews
@@ -160,7 +158,7 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FDFCFB] flex flex-col font-sans text-slate-900 selection:bg-brand-orange/20 selection:text-brand-orange-hover">
+    <div className="min-h-screen bg-background flex flex-col font-sans text-ink selection:bg-brand-orange/20 selection:text-brand-orange-hover">
       {/* Schema.org JSON-LD Structured Data */}
       <script
         type="application/ld+json"
@@ -231,7 +229,7 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
       )}
 
       {/* Global Navigation Header */}
-      <SiteHeader />
+      <SiteHeader siteSettings={data.siteSettings} activePath="/doctors" />
 
       <main className="flex-1">
         {/* Breadcrumb Navigation Bar */}
@@ -244,7 +242,7 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
                   {i === breadcrumbs.length - 1 ? (
                     <span className="font-semibold text-slate-900 truncate">{bc.label}</span>
                   ) : (
-                    <a href={bc.href} className="hover:text-[#007A6C] transition">
+                    <a href={bc.href} className="hover:text-action transition">
                       {bc.label}
                     </a>
                   )}
@@ -260,7 +258,7 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
             <div className="flex flex-col md:flex-row items-start gap-6 lg:gap-8">
               {/* Doctor Avatar with Verified Ring */}
               <div className="relative shrink-0 mx-auto md:mx-0">
-                <div className="w-32 h-32 sm:w-40 sm:h-40 lg:w-48 lg:h-48 rounded-full overflow-hidden shadow-xl ring-4 ring-white border-2 border-[#00C7BE]">
+                <div className="w-32 h-32 sm:w-40 sm:h-40 lg:w-48 lg:h-48 rounded-full overflow-hidden shadow-xl ring-4 ring-white border-2 border-brand-teal">
                   <img
                     src={doctor.image}
                     alt={doctor.name}
@@ -268,17 +266,17 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
                   />
                 </div>
                 <div
-                  className="absolute bottom-1 right-2 bg-[#007A6C] text-white p-1.5 rounded-full shadow-md"
+                  className="absolute bottom-1 right-2 bg-action text-white p-1.5 rounded-full shadow-md"
                   title="Verified Healthcare Specialist"
                 >
-                  <BadgeCheck className="w-5 h-5 text-[#00C7BE]" />
+                  <BadgeCheck className="w-5 h-5 text-brand-teal" />
                 </div>
               </div>
 
               {/* Doctor Overview & Telemetry Badges */}
               <div className="flex-1 text-center md:text-left min-w-0">
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-2">
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-teal-50 text-[#007A6C] border border-teal-200">
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-surface-teal text-action border border-border-teal">
                     <Stethoscope className="w-3.5 h-3.5" />
                     <span>{doctor.specialty}</span>
                   </span>
@@ -297,7 +295,7 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
 
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-2 text-xs text-slate-500 mt-2">
                   <span className="flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-[#007A6C]" />
+                    <MapPin className="w-3.5 h-3.5 text-action" />
                     <span>
                       {doctor.hospital}, {doctor.city}, {doctor.country}
                     </span>
@@ -307,7 +305,7 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
                 {/* Telemetry Counter Cards (Matching Reference: Experience, Reviews, Rating) */}
                 <div className="grid grid-cols-3 gap-2 sm:gap-3 max-w-lg mt-5 mx-auto md:mx-0">
                   <div className="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-2xs text-center">
-                    <div className="text-lg sm:text-2xl font-black text-[#007A6C] leading-none">
+                    <div className="text-lg sm:text-2xl font-black text-action leading-none">
                       {doctor.experienceYears}+
                     </div>
                     <div className="text-[10px] sm:text-xs font-semibold text-slate-500 mt-1">
@@ -371,54 +369,18 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
         </div>
 
         {/* Sticky Anchor Navigation Bar */}
-        <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-6 overflow-x-auto py-3 text-xs sm:text-sm font-semibold text-slate-600 no-scrollbar">
-              <button
-                type="button"
-                onClick={() => scrollToSection("overview")}
-                className="hover:text-[#007A6C] transition whitespace-nowrap active:text-[#007A6C]"
-              >
-                Overview
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection("procedures")}
-                className="hover:text-[#007A6C] transition whitespace-nowrap"
-              >
-                Procedures ({doctor.procedures?.length || 0})
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection("experience")}
-                className="hover:text-[#007A6C] transition whitespace-nowrap"
-              >
-                Experience & Credentials
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection("reviews")}
-                className="hover:text-[#007A6C] transition whitespace-nowrap"
-              >
-                Reviews ({doctor.reviews?.length || 0})
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection("similar-doctors")}
-                className="hover:text-[#007A6C] transition whitespace-nowrap"
-              >
-                Similar Doctors
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection("faqs")}
-                className="hover:text-[#007A6C] transition whitespace-nowrap"
-              >
-                FAQs
-              </button>
-            </div>
-          </div>
-        </div>
+        <StickySectionSubnav
+          ariaLabel="Doctor profile sections"
+          onSelect={scrollToSection}
+          items={[
+            { id: "overview", label: "Overview" },
+            { id: "procedures", label: `Procedures (${doctor.procedures?.length || 0})` },
+            { id: "experience", label: "Experience & Credentials" },
+            { id: "reviews", label: `Reviews (${doctor.reviews?.length || 0})` },
+            { id: "similar-doctors", label: "Similar Doctors" },
+            { id: "faqs", label: "FAQs" },
+          ]}
+        />
 
         {/* Main Two-Column Layout Grid */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
@@ -426,9 +388,9 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
             {/* LEFT MAIN CONTENT COLUMN (8 cols) */}
             <div className="lg:col-span-8 space-y-10">
               {/* Promotional Offer Banner Card */}
-              <div className="bg-gradient-to-r from-teal-900 to-[#061E1B] text-white p-5 sm:p-6 rounded-3xl shadow-sm border border-teal-950 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="bg-gradient-to-r from-action-hover to-navy text-white p-5 sm:p-6 rounded-3xl shadow-sm border border-teal-950 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="space-y-1 text-center sm:text-left">
-                  <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider bg-[#FF6B00] text-white px-2.5 py-0.5 rounded-full">
+                  <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider bg-brand-orange text-white px-2.5 py-0.5 rounded-full">
                     <Sparkles className="w-3 h-3" />
                     <span>Akeezo Patient Surety</span>
                   </div>
@@ -443,14 +405,14 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
                 <button
                   type="button"
                   onClick={() => handleOpenBooking()}
-                  className="px-5 py-2.5 bg-[#00C7BE] hover:bg-[#00b0a8] text-[#061E1B] text-xs font-bold rounded-xl transition shrink-0 shadow-sm"
+                  className="px-5 py-2.5 bg-brand-teal hover:bg-brand-teal/90 text-navy text-xs font-bold rounded-xl transition shrink-0 shadow-sm"
                 >
                   Claim Offer
                 </button>
               </div>
 
               {/* SECTION: Overview / About Bio */}
-              <section id="overview" className="space-y-6">
+              <section id="overview" className="scroll-mt-[112px] lg:scroll-mt-[184px] space-y-6">
                 <div className="border-b border-slate-200 pb-3">
                   <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
                     About {doctor.name}
@@ -463,7 +425,7 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
 
                 {/* Professional Background Card (Matching Reference Specs) */}
                 <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-2xs space-y-4">
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-[#007A6C] flex items-center gap-2">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-action flex items-center gap-2">
                     <Building2 className="w-4 h-4" />
                     <span>Professional Background</span>
                   </h3>
@@ -501,8 +463,8 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
 
                 {/* Innovations & Clinical Milestones Card */}
                 {doctor.innovations && doctor.innovations.length > 0 && (
-                  <div className="bg-teal-50/40 rounded-3xl p-6 border border-teal-100/80 space-y-3">
-                    <h3 className="text-sm font-bold uppercase tracking-wider text-[#007A6C] flex items-center gap-2">
+                  <div className="bg-surface-teal/40 rounded-3xl p-6 border border-border-teal/80 space-y-3">
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-action flex items-center gap-2">
                       <Award className="w-4 h-4" />
                       <span>Clinical Innovations & Key Contributions</span>
                     </h3>
@@ -510,7 +472,7 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
                     <ul className="space-y-2 text-xs text-slate-700">
                       {doctor.innovations.map((item, idx) => (
                         <li key={idx} className="flex items-start gap-2.5">
-                          <CheckCircle2 className="w-4 h-4 text-[#007A6C] shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-action shrink-0 mt-0.5" />
                           <span>{item}</span>
                         </li>
                       ))}
@@ -520,7 +482,7 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
               </section>
 
               {/* SECTION: Procedures & Pricing Comparison */}
-              <section id="procedures" className="space-y-6 pt-4 border-t border-slate-200">
+              <section id="procedures" className="scroll-mt-[112px] lg:scroll-mt-[184px] space-y-6 pt-4 border-t border-slate-200">
                 <div className="border-b border-slate-200 pb-3 flex items-center justify-between">
                   <div>
                     <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
@@ -541,14 +503,14 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                           <div>
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#007A6C] bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-action bg-surface-teal px-2 py-0.5 rounded-full border border-border-teal">
                               {proc.category}
                             </span>
                             <h3 className="text-base sm:text-lg font-bold text-slate-900 mt-1">{proc.name}</h3>
                           </div>
 
                           <div className="text-right sm:text-right shrink-0">
-                            <div className="text-lg font-black text-[#007A6C]">{proc.indicativeCostUsd}</div>
+                            <div className="text-lg font-black text-action">{proc.indicativeCostUsd}</div>
                             <div className="text-[11px] text-slate-400 line-through">
                               US / UK avg: {proc.usUkCostUsd}
                             </div>
@@ -569,7 +531,7 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
                           <button
                             type="button"
                             onClick={() => handleOpenBooking(proc.name)}
-                            className="px-4 py-2 bg-[#FF6B00] hover:bg-[#e05f00] text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-2xs"
+                            className="px-4 py-2 bg-brand-orange hover:bg-brand-orange/90 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-2xs"
                           >
                             <span>Request Procedure Quote</span>
                             <ArrowRight className="w-3.5 h-3.5" />
@@ -586,7 +548,7 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
               </section>
 
               {/* SECTION: Experience & Education Timeline */}
-              <section id="experience" className="space-y-6 pt-4 border-t border-slate-200">
+              <section id="experience" className="scroll-mt-[112px] lg:scroll-mt-[184px] space-y-6 pt-4 border-t border-slate-200">
                 <div className="border-b border-slate-200 pb-3">
                   <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
                     Experience & Medical Credentials
@@ -596,7 +558,7 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   {/* Experience Timeline */}
                   <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-2xs space-y-4">
-                    <h3 className="text-sm font-bold uppercase tracking-wider text-[#007A6C] flex items-center gap-2">
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-action flex items-center gap-2">
                       <Clock className="w-4 h-4" />
                       <span>Career Appointments</span>
                     </h3>
@@ -605,7 +567,7 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
                       {doctor.experiences && doctor.experiences.length > 0 ? (
                         doctor.experiences.map((exp, idx) => (
                           <div key={idx} className="relative pl-5 border-l-2 border-teal-200/80 space-y-0.5">
-                            <span className="absolute -left-1.5 top-1 w-3 h-3 rounded-full bg-[#007A6C] ring-4 ring-white" />
+                            <span className="absolute -left-1.5 top-1 w-3 h-3 rounded-full bg-action ring-4 ring-white" />
                             <div className="font-bold text-slate-900">{exp.title}</div>
                             <div className="text-slate-600 font-medium">{exp.institution}</div>
                             <div className="text-[11px] text-teal-700 font-semibold">{exp.period}</div>
@@ -622,7 +584,7 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
 
                   {/* Education Timeline */}
                   <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-2xs space-y-4">
-                    <h3 className="text-sm font-bold uppercase tracking-wider text-[#007A6C] flex items-center gap-2">
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-action flex items-center gap-2">
                       <BookOpen className="w-4 h-4" />
                       <span>Education & Fellowships</span>
                     </h3>
@@ -646,7 +608,7 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
               </section>
 
               {/* SECTION: Patient Reviews */}
-              <section id="reviews" className="space-y-6 pt-4 border-t border-slate-200">
+              <section id="reviews" className="scroll-mt-[112px] lg:scroll-mt-[184px] space-y-6 pt-4 border-t border-slate-200">
                 <div className="border-b border-slate-200 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
@@ -698,7 +660,7 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-full bg-teal-100 text-[#007A6C] font-bold text-xs flex items-center justify-center">
+                            <div className="w-8 h-8 rounded-full bg-surface-teal text-action font-bold text-xs flex items-center justify-center">
                               {rev.author.charAt(0)}
                             </div>
                             <div>
@@ -731,7 +693,7 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
               </section>
 
               {/* SECTION: Similar Doctors */}
-              <section id="similar-doctors" className="space-y-6 pt-4 border-t border-slate-200">
+              <section id="similar-doctors" className="scroll-mt-[112px] lg:scroll-mt-[184px] space-y-6 pt-4 border-t border-slate-200">
                 <div className="border-b border-slate-200 pb-3">
                   <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
                     Similar Top Specialists in {doctor.specialty}
@@ -745,10 +707,10 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
                       href={`/doctors/${doc.slug}`}
                       className="group bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs hover:shadow-md transition block text-center"
                     >
-                      <div className="w-20 h-20 rounded-full overflow-hidden mx-auto border-2 border-slate-100 group-hover:border-[#00C7BE] transition mb-3">
+                      <div className="w-20 h-20 rounded-full overflow-hidden mx-auto border-2 border-slate-100 group-hover:border-brand-teal transition mb-3">
                         <img src={doc.image} alt={doc.name} className="w-full h-full object-cover" />
                       </div>
-                      <div className="font-bold text-xs text-slate-900 truncate group-hover:text-[#007A6C] transition">
+                      <div className="font-bold text-xs text-slate-900 truncate group-hover:text-action transition">
                         {doc.name}
                       </div>
                       <div className="text-[11px] text-slate-500 truncate mt-0.5">{doc.hospital}</div>
@@ -763,7 +725,7 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
               </section>
 
               {/* SECTION: FAQs Accordion */}
-              <section id="faqs" className="space-y-6 pt-4 border-t border-slate-200">
+              <section id="faqs" className="scroll-mt-[112px] lg:scroll-mt-[184px] space-y-6 pt-4 border-t border-slate-200">
                 <div className="border-b border-slate-200 pb-3">
                   <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
                     Frequently Asked Questions (FAQs)
@@ -782,12 +744,12 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
                           <button
                             type="button"
                             onClick={() => toggleFaq(idx)}
-                            className="w-full flex items-center justify-between p-4 text-left font-bold text-xs sm:text-sm text-slate-900 hover:text-[#007A6C] transition"
+                            className="w-full flex items-center justify-between p-4 text-left font-bold text-xs sm:text-sm text-slate-900 hover:text-action transition"
                           >
                             <span>{faq.question}</span>
                             <ChevronDown
                               className={`w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ${
-                                isOpen ? "rotate-180 text-[#007A6C]" : ""
+                                isOpen ? "rotate-180 text-action" : ""
                               }`}
                             />
                           </button>
@@ -807,10 +769,10 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
             </div>
 
             {/* RIGHT SIDEBAR COLUMN (4 cols) - Sticky Teleconsultation Booking Card */}
-            <div className="lg:col-span-4 sticky top-24 space-y-4">
+            <div className="lg:col-span-4 lg:sticky lg:top-[184px] lg:self-start space-y-4">
               <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-md space-y-5">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#007A6C] bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200">
+                  <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-action bg-surface-teal px-2.5 py-0.5 rounded-full border border-border-teal">
                     <Video className="w-3 h-3" />
                     <span>Instant Booking</span>
                   </div>
@@ -827,7 +789,7 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
                     <div className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">
                       Initial Evaluation
                     </div>
-                    <div className="text-base font-black text-[#007A6C] mt-0.5">
+                    <div className="text-base font-black text-action mt-0.5">
                       {doctor.teleconsultationFeeUsd || "Free Initial Review"}
                     </div>
                   </div>
@@ -840,19 +802,19 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
                 {/* Included Checklist */}
                 <div className="space-y-2 text-xs text-slate-600">
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#007A6C] shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-action shrink-0" />
                     <span>Pre-consultation clinical records triage</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#007A6C] shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-action shrink-0" />
                     <span>Direct hospital rate card with no hidden fees</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#007A6C] shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-action shrink-0" />
                     <span>Dedicated multilingual patient coordinator</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#007A6C] shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-action shrink-0" />
                     <span>100% Privacy & DPDP Act 2023 Compliant</span>
                   </div>
                 </div>
@@ -861,7 +823,7 @@ export function DoctorDetailTemplate({ data }: DoctorDetailTemplateProps) {
                 <button
                   type="button"
                   onClick={() => handleOpenBooking()}
-                  className="w-full py-3.5 bg-[#FF6B00] hover:bg-[#e05f00] text-white text-xs sm:text-sm font-bold rounded-2xl transition flex items-center justify-center gap-2 shadow-sm active:scale-98"
+                  className="w-full py-3.5 bg-brand-orange hover:bg-brand-orange/90 text-white text-xs sm:text-sm font-bold rounded-2xl transition flex items-center justify-center gap-2 shadow-sm active:scale-98"
                 >
                   <Video className="w-4 h-4" />
                   <span>Get Teleconsultation Now</span>

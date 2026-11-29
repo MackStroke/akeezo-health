@@ -13,7 +13,7 @@ export function DoctorStickyBottomBar({ doctor, onOpenBooking }: DoctorStickyBot
         <img
           src={doctor.image}
           alt={doctor.name}
-          className="w-10 h-10 rounded-full object-cover shrink-0 border border-[#00C7BE]"
+          className="w-10 h-10 rounded-full object-cover shrink-0 border border-brand-teal"
         />
         <div className="min-w-0">
           <div className="text-xs font-bold text-slate-900 truncate leading-tight">{doctor.name}</div>
@@ -31,7 +31,7 @@ export function DoctorStickyBottomBar({ doctor, onOpenBooking }: DoctorStickyBot
       <button
         type="button"
         onClick={onOpenBooking}
-        className="px-4 py-2.5 bg-[#FF6B00] hover:bg-[#e05f00] text-white text-xs font-bold rounded-xl shrink-0 transition flex items-center gap-1.5 shadow-sm active:scale-95"
+        className="px-4 py-2.5 bg-brand-orange hover:bg-brand-orange/90 text-white text-xs font-bold rounded-xl shrink-0 transition flex items-center gap-1.5 shadow-sm active:scale-95"
       >
         <Video className="w-3.5 h-3.5" />
         <span>Book Consult</span>

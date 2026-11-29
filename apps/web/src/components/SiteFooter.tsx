@@ -1105,7 +1105,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
             {/* Header */}
             <div className="flex items-center justify-between border-b border-border pb-3.5">
               <div className="flex items-center gap-2.5">
-                <div className="inline-flex size-9 items-center justify-center rounded-full bg-surface-teal text-action border border-[#b2ebe4]">
+                <div className="inline-flex size-9 items-center justify-center rounded-full bg-surface-teal text-action border border-border-teal">
                   <Globe2 className="size-4" />
                 </div>
                 <div>

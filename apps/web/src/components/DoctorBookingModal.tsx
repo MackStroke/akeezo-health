@@ -162,7 +162,7 @@ export function DoctorBookingModal({
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header Bar */}
-          <div className="bg-[#061E1B] text-white p-5 sm:p-6 relative">
+          <div className="bg-navy text-white p-5 sm:p-6 relative">
             <button
               type="button"
               onClick={handleCloseAttempt}
@@ -173,7 +173,7 @@ export function DoctorBookingModal({
             </button>
 
             <div className="flex items-center gap-3 mb-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#007A6C] text-white">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-action text-white">
                 Teleconsultation Booking
               </span>
               <span className="text-xs text-teal-300 flex items-center gap-1">
@@ -186,7 +186,7 @@ export function DoctorBookingModal({
               <img
                 src={doctor.image}
                 alt={doctor.name}
-                className="w-12 h-12 rounded-full object-cover border-2 border-[#00C7BE]"
+                className="w-12 h-12 rounded-full object-cover border-2 border-brand-teal"
               />
               <div>
                 <h3 className="font-bold text-base sm:text-lg leading-tight text-white">{doctor.name}</h3>
@@ -199,11 +199,11 @@ export function DoctorBookingModal({
             {/* Stepper Indicator */}
             {step !== 3 && (
               <div className="flex items-center justify-between mt-4 pt-3 border-t border-teal-900/60 text-xs">
-                <span className={`font-semibold ${step === 1 ? "text-[#00C7BE]" : "text-slate-400"}`}>
+                <span className={`font-semibold ${step === 1 ? "text-brand-teal" : "text-slate-400"}`}>
                   1. Mode & Schedule
                 </span>
                 <span className="text-slate-600">→</span>
-                <span className={`font-semibold ${step === 2 ? "text-[#00C7BE]" : "text-slate-400"}`}>
+                <span className={`font-semibold ${step === 2 ? "text-brand-teal" : "text-slate-400"}`}>
                   2. Patient Details
                 </span>
                 <span className="text-slate-600">→</span>
@@ -233,13 +233,13 @@ export function DoctorBookingModal({
                       onClick={() => setConsultationType("video")}
                       className={`p-3.5 rounded-2xl border text-left transition flex items-start gap-3 ${
                         consultationType === "video"
-                          ? "border-[#007A6C] bg-teal-50/50 ring-2 ring-[#007A6C]/20"
+                          ? "border-action bg-surface-teal/50 ring-2 ring-action/20"
                           : "border-slate-200 hover:border-slate-300"
                       }`}
                     >
                       <div
                         className={`p-2 rounded-xl shrink-0 ${
-                          consultationType === "video" ? "bg-[#007A6C] text-white" : "bg-slate-100 text-slate-600"
+                          consultationType === "video" ? "bg-action text-white" : "bg-slate-100 text-slate-600"
                         }`}
                       >
                         <Video className="w-4 h-4" />
@@ -257,13 +257,13 @@ export function DoctorBookingModal({
                       onClick={() => setConsultationType("in_person")}
                       className={`p-3.5 rounded-2xl border text-left transition flex items-start gap-3 ${
                         consultationType === "in_person"
-                          ? "border-[#007A6C] bg-teal-50/50 ring-2 ring-[#007A6C]/20"
+                          ? "border-action bg-surface-teal/50 ring-2 ring-action/20"
                           : "border-slate-200 hover:border-slate-300"
                       }`}
                     >
                       <div
                         className={`p-2 rounded-xl shrink-0 ${
-                          consultationType === "in_person" ? "bg-[#007A6C] text-white" : "bg-slate-100 text-slate-600"
+                          consultationType === "in_person" ? "bg-action text-white" : "bg-slate-100 text-slate-600"
                         }`}
                       >
                         <Building2 className="w-4 h-4" />
@@ -287,7 +287,7 @@ export function DoctorBookingModal({
                     <select
                       value={selectedProcedure}
                       onChange={(e) => setSelectedProcedure(e.target.value)}
-                      className="w-full text-xs font-medium px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00C7BE]"
+                      className="w-full text-xs font-medium px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal"
                     >
                       {doctor.procedures.map((p) => (
                         <option key={p.id} value={p.name}>
@@ -311,7 +311,7 @@ export function DoctorBookingModal({
                         min={new Date().toISOString().split("T")[0]}
                         value={preferredDate}
                         onChange={(e) => setPreferredDate(e.target.value)}
-                        className="w-full text-xs font-medium px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00C7BE]"
+                        className="w-full text-xs font-medium px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal"
                       />
                     </div>
                   </div>
@@ -323,7 +323,7 @@ export function DoctorBookingModal({
                     <select
                       value={preferredSlot}
                       onChange={(e) => setPreferredSlot(e.target.value)}
-                      className="w-full text-xs font-medium px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00C7BE]"
+                      className="w-full text-xs font-medium px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal"
                     >
                       <option value="Morning (09:00 - 12:00)">Morning (09:00 - 12:00)</option>
                       <option value="Afternoon (13:00 - 16:00)">Afternoon (13:00 - 16:00)</option>
@@ -336,7 +336,7 @@ export function DoctorBookingModal({
                   <button
                     type="button"
                     onClick={() => setStep(2)}
-                    className="w-full py-3 bg-[#007A6C] hover:bg-[#005F54] text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 shadow-sm"
+                    className="w-full py-3 bg-action hover:bg-action-hover text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 shadow-sm"
                   >
                     <span>Continue to Patient Details</span>
                     <ArrowRight className="w-4 h-4" />
@@ -358,7 +358,7 @@ export function DoctorBookingModal({
                     placeholder="e.g. John Doe"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full text-xs font-medium px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00C7BE]"
+                    className="w-full text-xs font-medium px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal"
                   />
                 </div>
 
@@ -373,7 +373,7 @@ export function DoctorBookingModal({
                       placeholder="+44 7911 123456"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full text-xs font-medium px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00C7BE]"
+                      className="w-full text-xs font-medium px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal"
                     />
                   </div>
 
@@ -386,7 +386,7 @@ export function DoctorBookingModal({
                       placeholder="patient@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full text-xs font-medium px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00C7BE]"
+                      className="w-full text-xs font-medium px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal"
                     />
                   </div>
                 </div>
@@ -400,7 +400,7 @@ export function DoctorBookingModal({
                     placeholder="e.g. United Kingdom, USA, UAE"
                     value={country}
                     onChange={(e) => setCountry(e.target.value)}
-                    className="w-full text-xs font-medium px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00C7BE]"
+                    className="w-full text-xs font-medium px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal"
                   />
                 </div>
 
@@ -413,7 +413,7 @@ export function DoctorBookingModal({
                     placeholder="Briefly describe prior treatments, diagnostics, or questions for Dr. Kahraman..."
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="w-full text-xs font-medium px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00C7BE] resize-none"
+                    className="w-full text-xs font-medium px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal resize-none"
                   />
                 </div>
 
@@ -423,7 +423,7 @@ export function DoctorBookingModal({
                     type="checkbox"
                     checked={hasDpdpConsent}
                     onChange={(e) => setHasDpdpConsent(e.target.checked)}
-                    className="mt-0.5 rounded border-slate-300 text-[#007A6C] focus:ring-[#00C7BE]"
+                    className="mt-0.5 rounded border-slate-300 text-action focus:ring-brand-teal"
                   />
                   <label htmlFor="dpdp-consent" className="text-[11px] text-slate-500 leading-tight select-none">
                     I consent to sharing my clinical inquiry with {doctor.hospital} and Akeezo under the Digital Personal
@@ -443,7 +443,7 @@ export function DoctorBookingModal({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="flex-1 py-3 bg-[#FF6B00] hover:bg-[#e05f00] text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
+                    className="flex-1 py-3 bg-brand-orange hover:bg-brand-orange/90 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
                   >
                     {isSubmitting ? (
                       <span>Registering Appointment...</span>
@@ -503,7 +503,7 @@ export function DoctorBookingModal({
                 {/* What Happens Next Timeline */}
                 <div className="bg-teal-50/60 border border-teal-100 rounded-2xl p-3.5 text-left text-xs space-y-1.5">
                   <div className="font-bold text-teal-900 flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[#007A6C]" />
+                    <Clock className="w-3.5 h-3.5 text-action" />
                     <span>What Happens Next?</span>
                   </div>
                   <ul className="text-[11px] text-teal-950/80 space-y-1 list-disc pl-4">

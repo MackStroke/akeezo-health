@@ -265,4 +265,67 @@ describe("Page and Service CMS Two-Way Synchronization Suite", () => {
     assert.ok(html.includes("India"), "HTML must contain destination name");
     assert.ok(html.includes("AKEEZO"), "HTML must contain brand name");
   });
+
+  test("17. About Section 2 Stats: syncs with real DB counts and supports Admin Panel custom override & restore", async () => {
+    // Cache current about revision so we leave DB pristine
+    const aboutPage = await Page.findOne({ slug: "about", locale: "en" }).lean();
+    const aboutRevId = aboutPage?.publishedRevisionId || aboutPage?.draftRevisionId;
+    const origAboutRev = aboutRevId ? await ContentRevision.findById(aboutRevId).lean() : null;
+    const origStats = (origAboutRev?.payload as any)?.stats;
+
+    // 1. Default route should return synced liveStats + stats
+    const liveRes = await fetch(`${baseUrl}/api/v1/route?path=/about`);
+    assert.equal(liveRes.status, 200);
+    const liveBody = await liveRes.json();
+    assert.equal(liveBody.data.pageKind, "about");
+    assert.ok(liveBody.data.payload.liveStats, "About payload must include liveStats");
+    assert.ok(liveBody.data.payload.liveStats.hospitalsCount >= 1, "Live hospitalsCount must be >= 1");
+    assert.ok(liveBody.data.payload.liveStats.doctorsCount >= 1, "Live doctorsCount must be >= 1");
+    assert.ok(liveBody.data.payload.liveStats.countriesCount >= 1, "Live countriesCount must be >= 1");
+    assert.equal(
+      liveBody.data.payload.stats.hospitals,
+      String(liveBody.data.payload.liveStats.hospitalsCount),
+      "When syncWithRealData is true, hospitals count matches live DB count"
+    );
+
+    // 2. Simulate Admin Panel custom override (syncWithRealData: false)
+    if (aboutRevId) {
+      await ContentRevision.findByIdAndUpdate(aboutRevId, {
+        $set: {
+          "payload.stats": {
+            ...(origStats || {}),
+            syncWithRealData: false,
+            hospitals: "275+",
+            doctors: "890+",
+            countries: "29+",
+            googleRating: "4.9",
+            trustScore: "4.7",
+          },
+        },
+      });
+
+      const customRes = await fetch(`${baseUrl}/api/v1/route?path=/about`);
+      assert.equal(customRes.status, 200);
+      const customBody = await customRes.json();
+      assert.equal(customBody.data.payload.stats.hospitals, "275+");
+      assert.equal(customBody.data.payload.stats.doctors, "890+");
+      assert.equal(customBody.data.payload.stats.countries, "29+");
+      assert.equal(customBody.data.payload.stats.googleRating, "4.9");
+      assert.equal(customBody.data.payload.stats.trustScore, "4.7");
+
+      const ssrRes = await fetch(`${baseUrl}/about`);
+      assert.equal(ssrRes.status, 200);
+      const ssrHtml = await ssrRes.text();
+      assert.ok(ssrHtml.includes("275+"), "SSR /about must render admin-updated hospitals stat");
+      assert.ok(ssrHtml.includes("890+"), "SSR /about must render admin-updated doctors stat");
+      assert.ok(ssrHtml.includes("4.7"), "SSR /about must render admin-updated trustScore");
+
+      // Restore original stats
+      await ContentRevision.findByIdAndUpdate(aboutRevId, {
+        $set: {
+          "payload.stats": origStats || { syncWithRealData: true },
+        },
+      });
+    }
+  });
 });

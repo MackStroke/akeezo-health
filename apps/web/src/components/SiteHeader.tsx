@@ -201,7 +201,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   return (
     <>
       {/* Main Sticky Navigation Header - Reference Two-Tier Structure */}
-      <header className="sticky top-0 z-[51] border-b shadow-xs transition-colors duration-300 bg-[#f9fbff] font-sans text-ink">
+      <header className="sticky top-0 z-[51] border-b shadow-xs transition-colors duration-300 bg-surface font-sans text-ink">
         {/* Tier 1: Upper Main Navigation Bar */}
         <div className="mx-auto flex min-w-0 max-w-7xl items-center gap-3 px-4 py-1.5 lg:min-h-[64px] lg:gap-6 lg:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-4 lg:gap-8">
@@ -378,7 +378,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                 className={`whitespace-nowrap text-[0.95em] transition-colors py-0.5 ${
                   isNavActive("/doctors")
                     ? "font-semibold text-action hover:text-action-hover"
-                    : "font-medium text-[#1d1d1d] hover:text-action"
+                    : "font-medium text-ink hover:text-action"
                 }`}
                 style={{
                   color: isNavActive("/doctors") ? "var(--nav-active, var(--action, #007A6C))" : undefined
@@ -391,7 +391,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                 className={`whitespace-nowrap text-[0.95em] transition-colors py-0.5 ${
                   isNavActive("/hospitals")
                     ? "font-semibold text-action hover:text-action-hover"
-                    : "font-medium text-[#1d1d1d] hover:text-action"
+                    : "font-medium text-ink hover:text-action"
                 }`}
                 style={{
                   color: isNavActive("/hospitals") ? "var(--nav-active, var(--action, #007A6C))" : undefined
@@ -404,7 +404,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                 className={`whitespace-nowrap text-[0.95em] transition-colors py-0.5 ${
                   isNavActive("/treatments")
                     ? "font-semibold text-action hover:text-action-hover"
-                    : "font-medium text-[#1d1d1d] hover:text-action"
+                    : "font-medium text-ink hover:text-action"
                 }`}
                 style={{
                   color: isNavActive("/treatments") ? "var(--nav-active, var(--action, #007A6C))" : undefined
@@ -417,7 +417,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                 className={`whitespace-nowrap text-[0.95em] transition-colors py-0.5 ${
                   isNavActive("/#destinations")
                     ? "font-semibold text-action hover:text-action-hover"
-                    : "font-medium text-[#1d1d1d] hover:text-action"
+                    : "font-medium text-ink hover:text-action"
                 }`}
                 style={{
                   color: isNavActive("/#destinations") ? "var(--nav-active, var(--action, #007A6C))" : undefined
@@ -430,7 +430,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                 className={`whitespace-nowrap text-[0.95em] transition-colors py-0.5 ${
                   isNavActive("/blog")
                     ? "font-semibold text-action hover:text-action-hover"
-                    : "font-medium text-[#1d1d1d] hover:text-action"
+                    : "font-medium text-ink hover:text-action"
                 }`}
                 style={{
                   color: isNavActive("/blog") ? "var(--nav-active, var(--action, #007A6C))" : undefined
@@ -443,7 +443,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                 className={`whitespace-nowrap text-[0.95em] transition-colors py-0.5 ${
                   isNavActive("/community")
                     ? "font-semibold text-action hover:text-action-hover"
-                    : "font-medium text-[#1d1d1d] hover:text-action"
+                    : "font-medium text-ink hover:text-action"
                 }`}
                 style={{
                   color: isNavActive("/community") ? "var(--nav-active, var(--action, #007A6C))" : undefined
@@ -456,7 +456,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                 className={`whitespace-nowrap text-[0.95em] transition-colors py-0.5 ${
                   isNavActive("/about")
                     ? "font-semibold text-action hover:text-action-hover"
-                    : "font-medium text-[#1d1d1d] hover:text-action"
+                    : "font-medium text-ink hover:text-action"
                 }`}
                 style={{
                   color: isNavActive("/about") ? "var(--nav-active, var(--action, #007A6C))" : undefined
@@ -819,7 +819,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                 </select>
               </div>
 
-              <div className="rounded-2xl border border-[#b2ebe4] bg-surface-teal p-4 mt-6">
+              <div className="rounded-2xl border border-border-teal bg-surface-teal p-4 mt-6">
                 <div className="flex items-center justify-between mb-1">
                   <div className="text-xs font-bold text-action uppercase tracking-wider">
                     Indicative Package Range in India
@@ -1115,7 +1115,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           >
             <div className="flex items-center justify-between border-b border-border pb-3.5">
               <div className="flex items-center gap-2.5">
-                <div className="inline-flex size-9 items-center justify-center rounded-full bg-surface-teal text-action border border-[#b2ebe4]">
+                <div className="inline-flex size-9 items-center justify-center rounded-full bg-surface-teal text-action border border-border-teal">
                   <User2 className="size-4" />
                 </div>
                 <div>
@@ -1150,7 +1150,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                 />
               </div>
 
-              <div className="rounded-xl border border-[#b2ebe4] bg-surface-teal/40 p-3.5 text-xs text-ink space-y-2">
+              <div className="rounded-xl border border-border-teal bg-surface-teal/40 p-3.5 text-xs text-ink space-y-2">
                 <div className="font-bold text-action flex items-center gap-1.5">
                   <span>🔒 Patient Health Privacy Protected</span>
                 </div>
@@ -1217,7 +1217,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           >
             <div className="flex items-center justify-between border-b border-border pb-3.5">
               <div className="flex items-center gap-2.5">
-                <div className="inline-flex size-9 items-center justify-center rounded-full bg-surface-orange text-action-accent border border-[#ffd8bf]">
+                <div className="inline-flex size-9 items-center justify-center rounded-full bg-surface-orange text-action-accent border border-border-orange">
                   <Building2 className="size-4" />
                 </div>
                 <div>

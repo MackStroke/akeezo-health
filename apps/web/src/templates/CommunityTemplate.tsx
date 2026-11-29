@@ -3,14 +3,14 @@ import type { PublicRouteResponseDTO, CommunityThread } from "@akeezo/contracts"
 import {
   Search,
   MessageSquare,
-  Sparkles,
   Stethoscope,
-  Shield,
+  FileCheck,
   HelpCircle,
   TrendingUp,
-  ArrowRight,
+  ChevronRight,
   Calendar,
   Building2,
+  BookOpen,
 } from "lucide-react";
 import { SiteHeader } from "../components/SiteHeader.js";
 import { SiteFooter } from "../components/SiteFooter.js";
@@ -63,7 +63,6 @@ export const CommunityTemplate: React.FC<CommunityTemplateProps> = ({ data }) =>
   const { siteSettings } = data;
   const payload = (data.payload as any) || {};
 
-  // All threads
   const initialThreads: CommunityThread[] = useMemo(() => {
     if (payload.threads && Array.isArray(payload.threads) && payload.threads.length > 0) {
       return payload.threads;
@@ -79,9 +78,35 @@ export const CommunityTemplate: React.FC<CommunityTemplateProps> = ({ data }) =>
   const [isAskModalOpen, setIsAskModalOpen] = useState(false);
   const [isStoryModalOpen, setIsStoryModalOpen] = useState(false);
 
-  // Filter threads
+  const publishedThreads = useMemo(
+    () => threads.filter((t) => t.status === "published"),
+    [threads]
+  );
+
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    counts.set("All Topics", publishedThreads.length);
+    for (const cat of CATEGORIES.slice(1)) {
+      counts.set(
+        cat,
+        publishedThreads.filter((t) => t.category === cat).length
+      );
+    }
+    return counts;
+  }, [publishedThreads]);
+
+  const liveCounts = useMemo(() => {
+    const doctorAnswers = publishedThreads.filter((t) => t.isDoctorAnswered).length;
+    const stories = publishedThreads.filter((t) => t.isStory).length;
+    return {
+      total: publishedThreads.length,
+      doctorAnswers,
+      stories,
+    };
+  }, [publishedThreads]);
+
   const filteredThreads = useMemo(() => {
-    let result = [...threads].filter((t) => t.status === "published");
+    let result = [...publishedThreads];
 
     if (selectedCategory !== "All Topics") {
       result = result.filter((t) => t.category === selectedCategory);
@@ -112,143 +137,152 @@ export const CommunityTemplate: React.FC<CommunityTemplateProps> = ({ data }) =>
     }
 
     return result;
-  }, [threads, selectedCategory, activeTab, searchQuery]);
+  }, [publishedThreads, selectedCategory, activeTab, searchQuery]);
 
   const handleThreadCreated = (newThread: CommunityThread) => {
     setThreads((prev) => [newThread, ...prev]);
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-gray-900 selection:bg-[#007A6C] selection:text-white flex flex-col">
+    <div className="min-h-screen bg-surface-muted font-sans text-ink selection:bg-surface-teal selection:text-action flex flex-col">
       <SiteHeader siteSettings={siteSettings} activePath="/community" />
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#005a4f] via-[#007A6C] to-[#006357] text-white pt-10 pb-16 sm:pb-20 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto text-center relative z-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-teal-100 text-xs font-semibold mb-4">
-            <Sparkles className="size-3.5 text-amber-300" />
-            <span>Ask CMA & Akeezo Global Healthcare Community</span>
-          </div>
+      {/* Editorial Forum Header Band */}
+      <section className="bg-surface border-b border-border">
+        <div className="max-w-[1324px] mx-auto px-4 md:px-10 py-8 sm:py-10">
+          {/* Breadcrumb */}
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-ink-muted mb-5">
+            <a href="/" className="hover:text-action transition-colors">
+              Home
+            </a>
+            <ChevronRight className="size-3.5 text-ink-muted/70 shrink-0" />
+            <span className="text-ink font-semibold">Ask Akeezo Community</span>
+          </nav>
 
-          <h1 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight leading-tight max-w-4xl mx-auto">
-            Medical Travel Q&amp;A &amp; Real Patient Stories
-          </h1>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+            {/* Title, clinical description & search */}
+            <div className="lg:col-span-8 space-y-4">
+              <div>
+                <h1 className="text-2xl sm:text-3xl md:text-[34px] font-bold tracking-tight text-ink leading-tight">
+                  Medical Travel Q&amp;A &amp; Real Patient Stories
+                </h1>
+                <p className="mt-2 text-sm sm:text-[15px] text-ink-muted max-w-2xl leading-relaxed">
+                  Verified clinical answers from accredited surgeons alongside patient-reported surgical costs, recovery timelines, and hospital experiences.
+                </p>
+              </div>
 
-          <p className="mt-3 sm:mt-4 text-xs sm:text-base text-teal-50/90 max-w-2xl mx-auto leading-relaxed">
-            Transparent surgical costs, hospital experiences, post-op recovery advice, and doctor-verified answers from 45+ countries.
-          </p>
+              {/* Search Bar */}
+              <div className="max-w-2xl">
+                <div className="flex items-center bg-surface-muted border border-border rounded-xl focus-within:bg-surface focus-within:border-action transition-colors p-1 pl-3.5">
+                  <Search className="size-4 text-ink-muted shrink-0 mr-2.5" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search procedures, hospitals, recovery timelines, or countries..."
+                    className="w-full text-xs sm:text-sm text-ink outline-none bg-transparent placeholder:text-ink-muted/70 py-1.5"
+                    aria-label="Search community discussions"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      className="px-2.5 text-xs text-ink-muted hover:text-ink font-semibold cursor-pointer shrink-0"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
 
-          {/* Search Bar */}
-          <div className="mt-6 sm:mt-8 max-w-2xl mx-auto">
-            <div className="relative flex items-center bg-white rounded-full shadow-xl p-1.5 pl-5 border border-white/30 text-gray-900">
-              <Search className="size-5 text-gray-400 shrink-0 mr-3" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search questions, patient experiences, hospitals, or procedures..."
-                className="w-full text-xs sm:text-sm font-medium outline-none bg-transparent placeholder:text-gray-400"
-              />
-              {searchQuery && (
+            {/* Live Forum Ledger & Actions */}
+            <div className="lg:col-span-4 space-y-3.5">
+              <div className="grid grid-cols-3 divide-x divide-border border border-border rounded-xl bg-surface-muted/60 text-xs">
+                <div className="p-3">
+                  <div className="text-base sm:text-lg font-bold text-ink tabular-nums">
+                    {liveCounts.total}
+                  </div>
+                  <div className="text-[11px] text-ink-muted">Discussions</div>
+                </div>
+                <div className="p-3">
+                  <div className="text-base sm:text-lg font-bold text-action tabular-nums">
+                    {liveCounts.doctorAnswers}
+                  </div>
+                  <div className="text-[11px] text-ink-muted">Doctor Answers</div>
+                </div>
+                <div className="p-3">
+                  <div className="text-base sm:text-lg font-bold text-ink tabular-nums">
+                    {liveCounts.stories}
+                  </div>
+                  <div className="text-[11px] text-ink-muted">Patient Stories</div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="px-2 text-xs text-gray-400 hover:text-gray-600 font-semibold cursor-pointer"
+                  onClick={() => setIsAskModalOpen(true)}
+                  className="flex-1 inline-flex items-center justify-center gap-2 bg-action hover:bg-action-hover text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-colors cursor-pointer"
                 >
-                  Clear
+                  <HelpCircle className="size-4 shrink-0" />
+                  <span>Ask a Question</span>
                 </button>
-              )}
-              <button
-                type="button"
-                className="bg-[#FF6D1B] hover:bg-[#e65c0d] text-white px-5 sm:px-6 py-2.5 rounded-full text-xs font-bold transition-all shadow-sm shrink-0 flex items-center gap-1.5 cursor-pointer"
-              >
-                <span>Search</span>
-              </button>
-            </div>
-          </div>
 
-          {/* Action Triggers */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => setIsAskModalOpen(true)}
-              className="inline-flex items-center gap-2 bg-[#FF6D1B] hover:bg-[#e65c0d] text-white font-bold text-xs sm:text-sm px-6 py-2.5 rounded-full shadow-md hover:shadow-lg transition-all cursor-pointer"
-            >
-              <HelpCircle className="size-4" />
-              <span>Ask a Question</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsStoryModalOpen(true)}
-              className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/30 text-white font-bold text-xs sm:text-sm px-6 py-2.5 rounded-full transition-all cursor-pointer"
-            >
-              <Sparkles className="size-4 text-amber-300" />
-              <span>Share Your Journey</span>
-            </button>
-          </div>
-
-          {/* Trust Stat Counters */}
-          <div className="mt-10 pt-6 border-t border-white/15 grid grid-cols-2 md:grid-cols-4 gap-4 text-center text-xs">
-            <div>
-              <div className="text-xl sm:text-2xl font-black text-white">1,400+</div>
-              <div className="text-teal-200 text-[11px] font-medium mt-0.5">Verified Patient Stories</div>
-            </div>
-            <div>
-              <div className="text-xl sm:text-2xl font-black text-white">320+</div>
-              <div className="text-teal-200 text-[11px] font-medium mt-0.5">Specialist Doctor Answers</div>
-            </div>
-            <div>
-              <div className="text-xl sm:text-2xl font-black text-white">45+</div>
-              <div className="text-teal-200 text-[11px] font-medium mt-0.5">Countries Represented</div>
-            </div>
-            <div>
-              <div className="text-xl sm:text-2xl font-black text-white">100%</div>
-              <div className="text-teal-200 text-[11px] font-medium mt-0.5">Medically Moderated</div>
+                <button
+                  type="button"
+                  onClick={() => setIsStoryModalOpen(true)}
+                  className="flex-1 inline-flex items-center justify-center gap-2 bg-surface hover:bg-surface-muted border border-border hover:border-action text-ink font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-colors cursor-pointer"
+                >
+                  <BookOpen className="size-4 shrink-0 text-brand-orange-alt" />
+                  <span>Share Your Journey</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex-1 w-full">
-        {/* Category Horizontal Filter Bar */}
-        <div className="mb-6 overflow-x-auto pb-2 scrollbar-none">
+      <main className="max-w-[1324px] mx-auto px-4 md:px-10 py-8 flex-1 w-full">
+        {/* Mobile/Tablet Category Strip */}
+        <div className="lg:hidden mb-5 overflow-x-auto pb-2 scrollbar-none">
           <div className="flex items-center gap-2 min-w-max">
             {CATEGORIES.map((cat) => {
               const isSelected = selectedCategory === cat;
+              const count = categoryCounts.get(cat) ?? 0;
               return (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     isSelected
-                      ? "bg-[#007A6C] text-white shadow-xs"
-                      : "bg-white hover:bg-gray-100 text-gray-700 border border-gray-200"
+                      ? "bg-action text-white"
+                      : "bg-surface hover:bg-surface-teal text-ink border border-border"
                   }`}
                 >
-                  {cat}
+                  {cat} <span className="opacity-75">({count})</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Layout Grid: Discussions List & Sidebar */}
+        {/* Layout Grid: Discussions List & Clinical Sidebar */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column: View Mode Tabs & Discussion Cards (8 cols) */}
-          <div className="lg:col-span-8 space-y-6">
+          <div className="lg:col-span-8 space-y-5">
             {/* View Mode Tabs Bar */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-1.5 shadow-2xs flex flex-wrap items-center justify-between gap-2">
+            <div className="bg-surface rounded-xl border border-border p-1.5 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1">
                 <button
                   type="button"
                   onClick={() => setActiveTab("trending")}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     activeTab === "trending"
-                      ? "bg-teal-50 text-[#007A6C] border border-teal-200/60"
-                      : "text-gray-600 hover:text-gray-900"
+                      ? "bg-surface-teal text-action border border-border-teal"
+                      : "text-ink-muted hover:text-ink"
                   }`}
                 >
                   <TrendingUp className="size-3.5" />
@@ -258,10 +292,10 @@ export const CommunityTemplate: React.FC<CommunityTemplateProps> = ({ data }) =>
                 <button
                   type="button"
                   onClick={() => setActiveTab("doctor_answered")}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     activeTab === "doctor_answered"
-                      ? "bg-teal-50 text-[#007A6C] border border-teal-200/60"
-                      : "text-gray-600 hover:text-gray-900"
+                      ? "bg-surface-teal text-action border border-border-teal"
+                      : "text-ink-muted hover:text-ink"
                   }`}
                 >
                   <Stethoscope className="size-3.5" />
@@ -271,23 +305,23 @@ export const CommunityTemplate: React.FC<CommunityTemplateProps> = ({ data }) =>
                 <button
                   type="button"
                   onClick={() => setActiveTab("stories")}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     activeTab === "stories"
-                      ? "bg-teal-50 text-[#007A6C] border border-teal-200/60"
-                      : "text-gray-600 hover:text-gray-900"
+                      ? "bg-surface-teal text-action border border-border-teal"
+                      : "text-ink-muted hover:text-ink"
                   }`}
                 >
-                  <Sparkles className="size-3.5 text-amber-500" />
+                  <BookOpen className="size-3.5 text-brand-orange-alt" />
                   <span>Patient Stories</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setActiveTab("recent")}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     activeTab === "recent"
-                      ? "bg-teal-50 text-[#007A6C] border border-teal-200/60"
-                      : "text-gray-600 hover:text-gray-900"
+                      ? "bg-surface-teal text-action border border-border-teal"
+                      : "text-ink-muted hover:text-ink"
                   }`}
                 >
                   <Calendar className="size-3.5" />
@@ -295,20 +329,22 @@ export const CommunityTemplate: React.FC<CommunityTemplateProps> = ({ data }) =>
                 </button>
               </div>
 
-              <span className="text-xs text-gray-500 font-medium px-2">
-                Showing <strong className="text-gray-900">{filteredThreads.length}</strong> discussions
+              <span className="text-xs text-ink-muted px-2.5 tabular-nums">
+                Showing <strong className="text-ink">{filteredThreads.length}</strong>{" "}
+                {filteredThreads.length === 1 ? "discussion" : "discussions"}
+                {selectedCategory !== "All Topics" ? ` in ${selectedCategory}` : ""}
               </span>
             </div>
 
             {/* Discussions Feed */}
             {filteredThreads.length === 0 ? (
-              <div className="bg-white rounded-3xl border border-gray-100 p-10 text-center space-y-4">
-                <div className="size-16 rounded-full bg-teal-50 text-[#007A6C] mx-auto flex items-center justify-center">
-                  <MessageSquare className="size-7" />
+              <div className="bg-surface rounded-xl border border-border p-10 text-center space-y-3">
+                <div className="size-12 rounded-xl bg-surface-teal text-action mx-auto flex items-center justify-center border border-border-teal">
+                  <MessageSquare className="size-6" />
                 </div>
-                <h3 className="text-base font-bold text-gray-900">No discussions match your filter</h3>
-                <p className="text-xs text-gray-500 max-w-sm mx-auto">
-                  Be the first to start a conversation about {selectedCategory} or clear your search terms.
+                <h3 className="text-base font-bold text-ink">No discussions match your filter</h3>
+                <p className="text-xs text-ink-muted max-w-sm mx-auto">
+                  Start the conversation in {selectedCategory} or reset your search filters to view all discussions.
                 </p>
                 <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
                   <button
@@ -318,14 +354,14 @@ export const CommunityTemplate: React.FC<CommunityTemplateProps> = ({ data }) =>
                       setSearchQuery("");
                       setActiveTab("trending");
                     }}
-                    className="px-4 py-2 rounded-full border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                    className="px-4 py-2 rounded-lg border border-border text-xs font-semibold text-ink hover:bg-surface-muted cursor-pointer"
                   >
                     Reset Filters
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsAskModalOpen(true)}
-                    className="px-5 py-2 rounded-full bg-[#007A6C] text-white text-xs font-bold shadow-xs hover:bg-[#006357] cursor-pointer"
+                    className="px-4 py-2 rounded-lg bg-action text-white text-xs font-semibold hover:bg-action-hover cursor-pointer"
                   >
                     Ask a Question
                   </button>
@@ -340,117 +376,114 @@ export const CommunityTemplate: React.FC<CommunityTemplateProps> = ({ data }) =>
             )}
           </div>
 
-          {/* Right Column: Sticky Sidebar Modules (4 cols) */}
-          <aside className="lg:col-span-4 space-y-6">
-            {/* Ask / Share CTA Card */}
-            <div className="bg-gradient-to-br from-teal-900 to-[#005a4f] text-white rounded-3xl p-6 shadow-md relative overflow-hidden">
-              <div className="relative z-10 space-y-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-teal-200">
-                  Participate in Community
-                </span>
-                <h3 className="text-lg font-bold leading-snug">
-                  Have a question about surgery, costs, or travel abroad?
-                </h3>
-                <p className="text-xs text-teal-100 leading-relaxed">
-                  Post your inquiry to receive authentic advice from verified medical travelers and specialist doctors.
-                </p>
-                <div className="pt-1 flex flex-col gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsAskModalOpen(true)}
-                    className="w-full inline-flex items-center justify-center gap-2 bg-[#FF6D1B] hover:bg-[#e65c0d] text-white font-bold text-xs py-2.5 rounded-full transition-all cursor-pointer shadow-xs"
-                  >
-                    <HelpCircle className="size-3.5" />
-                    <span>Ask Community Question</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsStoryModalOpen(true)}
-                    className="w-full inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold text-xs py-2.5 rounded-full transition-all cursor-pointer"
-                  >
-                    <Sparkles className="size-3.5 text-amber-300" />
-                    <span>Share Patient Story</span>
-                  </button>
-                </div>
-              </div>
+          {/* Right Column: Structured Forum Sidebar (4 cols) */}
+          <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-[124px] lg:self-start lg:max-h-[calc(100vh-8.5rem)] lg:overflow-y-auto lg:pr-1">
+            {/* Specialty Topics Index (Desktop) */}
+            <div className="hidden lg:block bg-surface rounded-xl border border-border p-5">
+              <h2 className="text-sm font-bold text-ink mb-3">
+                Browse by Specialty
+              </h2>
+              <nav aria-label="Community topic categories" className="space-y-1">
+                {CATEGORIES.map((cat) => {
+                  const isSelected = selectedCategory === cat;
+                  const count = categoryCounts.get(cat) ?? 0;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setSelectedCategory(cat)}
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs transition-colors cursor-pointer ${
+                        isSelected
+                          ? "bg-surface-teal text-action font-semibold border border-border-teal"
+                          : "text-ink-muted hover:text-ink hover:bg-surface-muted font-medium"
+                      }`}
+                    >
+                      <span className="truncate">{cat}</span>
+                      <span className="tabular-nums text-[11px] opacity-80">{count}</span>
+                    </button>
+                  );
+                })}
+              </nav>
             </div>
 
             {/* Featured Answering Doctors */}
-            <div className="bg-white rounded-3xl border border-gray-100 p-5 shadow-xs space-y-4">
+            <div className="bg-surface rounded-xl border border-border p-5 space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-800 flex items-center gap-1.5">
-                  <Stethoscope className="size-4 text-[#007A6C]" />
-                  <span>Featured Specialist Doctors</span>
-                </h3>
+                <h2 className="text-sm font-bold text-ink flex items-center gap-2">
+                  <Stethoscope className="size-4 text-action" />
+                  <span>Answering Specialists</span>
+                </h2>
+                <a
+                  href="/doctors"
+                  className="text-xs font-semibold text-action hover:underline inline-flex items-center gap-0.5"
+                >
+                  <span>Directory</span>
+                  <ChevronRight className="size-3.5" />
+                </a>
               </div>
 
-              <div className="divide-y divide-gray-100">
+              <div className="divide-y divide-border/80">
                 {FEATURED_DOCTORS.map((doc) => (
                   <div key={doc.slug} className="py-3 first:pt-0 last:pb-0 flex items-center gap-3">
                     <img
                       src={doc.image}
                       alt={doc.name}
-                      className="size-11 rounded-full object-cover border border-gray-200 shrink-0"
+                      className="size-11 rounded-full object-cover object-top border border-border shrink-0"
                       loading="lazy"
                     />
                     <div className="text-xs flex-1 min-w-0">
                       <a
                         href={`/doctors/${doc.slug}`}
-                        className="font-bold text-gray-900 hover:text-[#007A6C] block truncate"
+                        className="font-semibold text-ink hover:text-action block truncate"
                       >
                         {doc.name}
                       </a>
-                      <p className="text-[11px] text-gray-500 truncate">{doc.specialty}</p>
-                      <p className="text-[10px] text-gray-400 truncate">{doc.hospital}</p>
+                      <p className="text-[11px] text-ink-muted truncate">{doc.specialty}</p>
+                      <p className="text-[11px] text-ink-muted/80 truncate">{doc.hospital}</p>
                     </div>
                   </div>
                 ))}
               </div>
-
-              <a
-                href="/doctors"
-                className="inline-flex items-center gap-1 text-xs font-bold text-[#007A6C] hover:underline pt-1"
-              >
-                <span>View all verified doctors</span>
-                <ArrowRight className="size-3" />
-              </a>
             </div>
 
-            {/* Need Direct Hospital Quote Bridge */}
-            <div className="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/80 rounded-3xl p-5 space-y-3">
-              <div className="flex items-center gap-2 text-amber-800 font-bold text-xs uppercase tracking-wider">
-                <Building2 className="size-4 text-[#FF6D1B]" />
-                <span>Need Direct Hospital Pricing?</span>
+            {/* Hospital Pricing & Opinion Bridge */}
+            <div className="bg-surface rounded-xl border border-border p-5 space-y-3">
+              <div className="flex items-center gap-2 text-ink font-bold text-sm">
+                <Building2 className="size-4 text-brand-orange-alt" />
+                <span>Direct Hospital Estimates</span>
               </div>
-              <p className="text-xs text-gray-700 leading-relaxed">
-                Compare official accredited procedure rates for <strong>Yanhee Hospital</strong>, <strong>Memorial Şişli</strong>, and <strong>Medanta The Medicity</strong> with typical US &amp; UK savings.
+              <p className="text-xs text-ink-muted leading-relaxed">
+                Compare itemized package rates from{" "}
+                <strong className="text-ink">Yanhee Hospital</strong>,{" "}
+                <strong className="text-ink">Memorial Şişli</strong>, and{" "}
+                <strong className="text-ink">Medanta The Medicity</strong>.
               </p>
               <div className="pt-1 flex flex-col gap-2">
                 <a
                   href="/hospitals/yanhee-international-hospital#surgeries"
-                  className="inline-flex items-center justify-between p-2.5 rounded-xl bg-white border border-amber-200 text-xs font-semibold text-gray-800 hover:text-[#007A6C] hover:border-[#007A6C] transition-colors"
+                  className="inline-flex items-center justify-between px-3 py-2.5 rounded-lg bg-surface-muted border border-border text-xs font-semibold text-ink hover:border-action hover:text-action transition-colors"
                 >
                   <span>Yanhee Hospital Surgeries</span>
-                  <span className="text-[11px] font-bold text-[#007A6C]">Save up to 76%</span>
+                  <span className="text-[11px] font-bold text-action">Save up to 76%</span>
                 </a>
                 <a
                   href="/#opinion"
-                  className="inline-flex items-center justify-center gap-1.5 bg-[#FF6D1B] hover:bg-[#e65c0d] text-white font-bold text-xs py-2 rounded-full shadow-xs transition-all"
+                  className="inline-flex items-center justify-center gap-1.5 bg-brand-orange-alt hover:bg-brand-orange text-white font-semibold text-xs py-2.5 rounded-xl transition-colors"
                 >
                   <span>Get Free Hospital Second Opinion</span>
-                  <ArrowRight className="size-3" />
+                  <ChevronRight className="size-3.5" />
                 </a>
               </div>
             </div>
 
-            {/* Medical Disclaimer & Safety Rules */}
-            <div className="bg-white rounded-3xl border border-gray-100 p-5 shadow-xs text-xs space-y-2.5 text-gray-500">
-              <div className="flex items-center gap-1.5 font-bold text-gray-800">
-                <Shield className="size-4 text-emerald-600" />
-                <span>Community Safety &amp; DPDP Policy</span>
+            {/* Medical Disclaimer & DPDP Policy */}
+            <div className="bg-surface rounded-xl border border-border p-5 text-xs space-y-2 text-ink-muted">
+              <div className="flex items-center gap-2 font-semibold text-ink">
+                <FileCheck className="size-4 text-action" />
+                <span>Clinical Moderation &amp; DPDP Policy</span>
               </div>
               <p className="text-[11px] leading-relaxed">
-                The Akeezo Community is a peer support and educational forum. Content is not formal medical diagnosis. For acute emergencies, contact local healthcare services. Protected under India DPDP Act 2023.
+                Akeezo Community discussions provide peer experiences and educational information, not a formal diagnosis. Always consult an accredited specialist before scheduling surgery. Patient data handling follows the DPDP Act 2023.
               </p>
             </div>
           </aside>

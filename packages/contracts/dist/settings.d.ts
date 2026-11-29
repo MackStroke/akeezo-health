@@ -497,6 +497,108 @@ export declare const CarouselSlideSchema: z.ZodObject<{
 }>;
 export type CarouselSlide = z.infer<typeof CarouselSlideSchema>;
 export declare const DEFAULT_CAROUSEL_SLIDES: CarouselSlide[];
+export declare const CurrencyFormatEnum: z.ZodEnum<["symbol_first", "symbol_first_space", "symbol_last", "code_suffix", "symbol_and_code"]>;
+export type CurrencyFormat = z.infer<typeof CurrencyFormatEnum>;
+export declare const CurrencyOptionSchema: z.ZodObject<{
+    code: z.ZodString;
+    name: z.ZodString;
+    symbol: z.ZodString;
+    rateToUsd: z.ZodDefault<z.ZodNumber>;
+    countryCode: z.ZodOptional<z.ZodString>;
+    flagUrl: z.ZodOptional<z.ZodString>;
+    format: z.ZodDefault<z.ZodEnum<["symbol_first", "symbol_first_space", "symbol_last", "code_suffix", "symbol_and_code"]>>;
+    isActive: z.ZodDefault<z.ZodBoolean>;
+}, "strip", z.ZodTypeAny, {
+    symbol: string;
+    code: string;
+    name: string;
+    format: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code";
+    isActive: boolean;
+    rateToUsd: number;
+    countryCode?: string | undefined;
+    flagUrl?: string | undefined;
+}, {
+    symbol: string;
+    code: string;
+    name: string;
+    countryCode?: string | undefined;
+    format?: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code" | undefined;
+    isActive?: boolean | undefined;
+    rateToUsd?: number | undefined;
+    flagUrl?: string | undefined;
+}>;
+export type CurrencyOption = z.infer<typeof CurrencyOptionSchema>;
+export declare const DEFAULT_SUPPORTED_CURRENCIES: CurrencyOption[];
+export declare const DEFAULT_CURRENCY_RATES: Record<string, number>;
+export declare const CurrencySettingsSchema: z.ZodObject<{
+    defaultCurrency: z.ZodDefault<z.ZodString>;
+    defaultCurrencySymbol: z.ZodDefault<z.ZodString>;
+    defaultFormat: z.ZodDefault<z.ZodEnum<["symbol_first", "symbol_first_space", "symbol_last", "code_suffix", "symbol_and_code"]>>;
+    autoDetectLocationCurrency: z.ZodDefault<z.ZodBoolean>;
+    rates: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodNumber>>;
+    supportedCurrencies: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        code: z.ZodString;
+        name: z.ZodString;
+        symbol: z.ZodString;
+        rateToUsd: z.ZodDefault<z.ZodNumber>;
+        countryCode: z.ZodOptional<z.ZodString>;
+        flagUrl: z.ZodOptional<z.ZodString>;
+        format: z.ZodDefault<z.ZodEnum<["symbol_first", "symbol_first_space", "symbol_last", "code_suffix", "symbol_and_code"]>>;
+        isActive: z.ZodDefault<z.ZodBoolean>;
+    }, "strip", z.ZodTypeAny, {
+        symbol: string;
+        code: string;
+        name: string;
+        format: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code";
+        isActive: boolean;
+        rateToUsd: number;
+        countryCode?: string | undefined;
+        flagUrl?: string | undefined;
+    }, {
+        symbol: string;
+        code: string;
+        name: string;
+        countryCode?: string | undefined;
+        format?: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code" | undefined;
+        isActive?: boolean | undefined;
+        rateToUsd?: number | undefined;
+        flagUrl?: string | undefined;
+    }>, "many">>;
+}, "strip", z.ZodTypeAny, {
+    defaultCurrency: string;
+    defaultCurrencySymbol: string;
+    defaultFormat: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code";
+    autoDetectLocationCurrency: boolean;
+    rates: Record<string, number>;
+    supportedCurrencies: {
+        symbol: string;
+        code: string;
+        name: string;
+        format: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code";
+        isActive: boolean;
+        rateToUsd: number;
+        countryCode?: string | undefined;
+        flagUrl?: string | undefined;
+    }[];
+}, {
+    defaultCurrency?: string | undefined;
+    defaultCurrencySymbol?: string | undefined;
+    defaultFormat?: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code" | undefined;
+    autoDetectLocationCurrency?: boolean | undefined;
+    rates?: Record<string, number> | undefined;
+    supportedCurrencies?: {
+        symbol: string;
+        code: string;
+        name: string;
+        countryCode?: string | undefined;
+        format?: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code" | undefined;
+        isActive?: boolean | undefined;
+        rateToUsd?: number | undefined;
+        flagUrl?: string | undefined;
+    }[] | undefined;
+}>;
+export type CurrencySettings = z.infer<typeof CurrencySettingsSchema>;
+export declare const DEFAULT_CURRENCY_SETTINGS: CurrencySettings;
 export declare const SiteSettingsSchema: z.ZodObject<{
     brandName: z.ZodDefault<z.ZodString>;
     tagline: z.ZodDefault<z.ZodString>;
@@ -1070,6 +1172,73 @@ export declare const SiteSettingsSchema: z.ZodObject<{
         cityHighlights?: string | undefined;
         tagline?: string | undefined;
     }>, "many">>;
+    currencySettings: z.ZodDefault<z.ZodObject<{
+        defaultCurrency: z.ZodDefault<z.ZodString>;
+        defaultCurrencySymbol: z.ZodDefault<z.ZodString>;
+        defaultFormat: z.ZodDefault<z.ZodEnum<["symbol_first", "symbol_first_space", "symbol_last", "code_suffix", "symbol_and_code"]>>;
+        autoDetectLocationCurrency: z.ZodDefault<z.ZodBoolean>;
+        rates: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodNumber>>;
+        supportedCurrencies: z.ZodDefault<z.ZodArray<z.ZodObject<{
+            code: z.ZodString;
+            name: z.ZodString;
+            symbol: z.ZodString;
+            rateToUsd: z.ZodDefault<z.ZodNumber>;
+            countryCode: z.ZodOptional<z.ZodString>;
+            flagUrl: z.ZodOptional<z.ZodString>;
+            format: z.ZodDefault<z.ZodEnum<["symbol_first", "symbol_first_space", "symbol_last", "code_suffix", "symbol_and_code"]>>;
+            isActive: z.ZodDefault<z.ZodBoolean>;
+        }, "strip", z.ZodTypeAny, {
+            symbol: string;
+            code: string;
+            name: string;
+            format: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code";
+            isActive: boolean;
+            rateToUsd: number;
+            countryCode?: string | undefined;
+            flagUrl?: string | undefined;
+        }, {
+            symbol: string;
+            code: string;
+            name: string;
+            countryCode?: string | undefined;
+            format?: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code" | undefined;
+            isActive?: boolean | undefined;
+            rateToUsd?: number | undefined;
+            flagUrl?: string | undefined;
+        }>, "many">>;
+    }, "strip", z.ZodTypeAny, {
+        defaultCurrency: string;
+        defaultCurrencySymbol: string;
+        defaultFormat: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code";
+        autoDetectLocationCurrency: boolean;
+        rates: Record<string, number>;
+        supportedCurrencies: {
+            symbol: string;
+            code: string;
+            name: string;
+            format: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code";
+            isActive: boolean;
+            rateToUsd: number;
+            countryCode?: string | undefined;
+            flagUrl?: string | undefined;
+        }[];
+    }, {
+        defaultCurrency?: string | undefined;
+        defaultCurrencySymbol?: string | undefined;
+        defaultFormat?: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code" | undefined;
+        autoDetectLocationCurrency?: boolean | undefined;
+        rates?: Record<string, number> | undefined;
+        supportedCurrencies?: {
+            symbol: string;
+            code: string;
+            name: string;
+            countryCode?: string | undefined;
+            format?: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code" | undefined;
+            isActive?: boolean | undefined;
+            rateToUsd?: number | undefined;
+            flagUrl?: string | undefined;
+        }[] | undefined;
+    }>>;
 }, "strip", z.ZodTypeAny, {
     phone: string;
     tagline: string;
@@ -1157,6 +1326,23 @@ export declare const SiteSettingsSchema: z.ZodObject<{
         isActive: boolean;
         image?: string | undefined;
     }[];
+    currencySettings: {
+        defaultCurrency: string;
+        defaultCurrencySymbol: string;
+        defaultFormat: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code";
+        autoDetectLocationCurrency: boolean;
+        rates: Record<string, number>;
+        supportedCurrencies: {
+            symbol: string;
+            code: string;
+            name: string;
+            format: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code";
+            isActive: boolean;
+            rateToUsd: number;
+            countryCode?: string | undefined;
+            flagUrl?: string | undefined;
+        }[];
+    };
     primaryColor?: string | undefined;
     secondaryColor?: string | undefined;
     accentColor?: string | undefined;
@@ -1476,6 +1662,23 @@ export declare const SiteSettingsSchema: z.ZodObject<{
         cityHighlights?: string | undefined;
         tagline?: string | undefined;
     }[] | undefined;
+    currencySettings?: {
+        defaultCurrency?: string | undefined;
+        defaultCurrencySymbol?: string | undefined;
+        defaultFormat?: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code" | undefined;
+        autoDetectLocationCurrency?: boolean | undefined;
+        rates?: Record<string, number> | undefined;
+        supportedCurrencies?: {
+            symbol: string;
+            code: string;
+            name: string;
+            countryCode?: string | undefined;
+            format?: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code" | undefined;
+            isActive?: boolean | undefined;
+            rateToUsd?: number | undefined;
+            flagUrl?: string | undefined;
+        }[] | undefined;
+    } | undefined;
 }>;
 export type SiteSettings = z.infer<typeof SiteSettingsSchema>;
 export declare function sanitizeCssValue(val?: string): string;
@@ -1485,4 +1688,12 @@ export declare function generateWebsiteThemeCss(theme?: Partial<WebsiteTheme>): 
 export declare function generateAdminThemeCss(theme?: Partial<AdminTheme>): string;
 export declare function extractPrimaryFontName(fontFamily?: string): string | null;
 export declare function getGoogleFontUrl(fontFamily?: string): string | null;
+/**
+ * Format an amount in USD or target currency according to symbol, rate and display format
+ */
+export declare function formatCurrencyAmount(amount: number, currencyCode?: string, currencySymbol?: string, format?: CurrencyFormat, rateToUsd?: number): string;
+/**
+ * Parses a price string (e.g. "$2,500 - $6,500" or "$4,500") and converts each USD value to target currency
+ */
+export declare function convertAndFormatPriceRange(rawPrice: string, targetCurrency?: string, targetSymbol?: string, rateToUsd?: number, format?: CurrencyFormat): string;
 //# sourceMappingURL=settings.d.ts.map

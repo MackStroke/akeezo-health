@@ -602,6 +602,73 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
             cityHighlights?: string | undefined;
             tagline?: string | undefined;
         }>, "many">>;
+        currencySettings: z.ZodDefault<z.ZodObject<{
+            defaultCurrency: z.ZodDefault<z.ZodString>;
+            defaultCurrencySymbol: z.ZodDefault<z.ZodString>;
+            defaultFormat: z.ZodDefault<z.ZodEnum<["symbol_first", "symbol_first_space", "symbol_last", "code_suffix", "symbol_and_code"]>>;
+            autoDetectLocationCurrency: z.ZodDefault<z.ZodBoolean>;
+            rates: z.ZodDefault<z.ZodRecord<z.ZodString, z.ZodNumber>>;
+            supportedCurrencies: z.ZodDefault<z.ZodArray<z.ZodObject<{
+                code: z.ZodString;
+                name: z.ZodString;
+                symbol: z.ZodString;
+                rateToUsd: z.ZodDefault<z.ZodNumber>;
+                countryCode: z.ZodOptional<z.ZodString>;
+                flagUrl: z.ZodOptional<z.ZodString>;
+                format: z.ZodDefault<z.ZodEnum<["symbol_first", "symbol_first_space", "symbol_last", "code_suffix", "symbol_and_code"]>>;
+                isActive: z.ZodDefault<z.ZodBoolean>;
+            }, "strip", z.ZodTypeAny, {
+                symbol: string;
+                code: string;
+                name: string;
+                format: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code";
+                isActive: boolean;
+                rateToUsd: number;
+                countryCode?: string | undefined;
+                flagUrl?: string | undefined;
+            }, {
+                symbol: string;
+                code: string;
+                name: string;
+                countryCode?: string | undefined;
+                format?: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code" | undefined;
+                isActive?: boolean | undefined;
+                rateToUsd?: number | undefined;
+                flagUrl?: string | undefined;
+            }>, "many">>;
+        }, "strip", z.ZodTypeAny, {
+            defaultCurrency: string;
+            defaultCurrencySymbol: string;
+            defaultFormat: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code";
+            autoDetectLocationCurrency: boolean;
+            rates: Record<string, number>;
+            supportedCurrencies: {
+                symbol: string;
+                code: string;
+                name: string;
+                format: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code";
+                isActive: boolean;
+                rateToUsd: number;
+                countryCode?: string | undefined;
+                flagUrl?: string | undefined;
+            }[];
+        }, {
+            defaultCurrency?: string | undefined;
+            defaultCurrencySymbol?: string | undefined;
+            defaultFormat?: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code" | undefined;
+            autoDetectLocationCurrency?: boolean | undefined;
+            rates?: Record<string, number> | undefined;
+            supportedCurrencies?: {
+                symbol: string;
+                code: string;
+                name: string;
+                countryCode?: string | undefined;
+                format?: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code" | undefined;
+                isActive?: boolean | undefined;
+                rateToUsd?: number | undefined;
+                flagUrl?: string | undefined;
+            }[] | undefined;
+        }>>;
     }, "strip", z.ZodTypeAny, {
         phone: string;
         tagline: string;
@@ -689,6 +756,23 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
             isActive: boolean;
             image?: string | undefined;
         }[];
+        currencySettings: {
+            defaultCurrency: string;
+            defaultCurrencySymbol: string;
+            defaultFormat: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code";
+            autoDetectLocationCurrency: boolean;
+            rates: Record<string, number>;
+            supportedCurrencies: {
+                symbol: string;
+                code: string;
+                name: string;
+                format: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code";
+                isActive: boolean;
+                rateToUsd: number;
+                countryCode?: string | undefined;
+                flagUrl?: string | undefined;
+            }[];
+        };
         primaryColor?: string | undefined;
         secondaryColor?: string | undefined;
         accentColor?: string | undefined;
@@ -1008,6 +1092,23 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
             cityHighlights?: string | undefined;
             tagline?: string | undefined;
         }[] | undefined;
+        currencySettings?: {
+            defaultCurrency?: string | undefined;
+            defaultCurrencySymbol?: string | undefined;
+            defaultFormat?: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code" | undefined;
+            autoDetectLocationCurrency?: boolean | undefined;
+            rates?: Record<string, number> | undefined;
+            supportedCurrencies?: {
+                symbol: string;
+                code: string;
+                name: string;
+                countryCode?: string | undefined;
+                format?: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code" | undefined;
+                isActive?: boolean | undefined;
+                rateToUsd?: number | undefined;
+                flagUrl?: string | undefined;
+            }[] | undefined;
+        } | undefined;
     }>;
     statusCode: z.ZodDefault<z.ZodNumber>;
 }, "strip", z.ZodTypeAny, {
@@ -1111,6 +1212,23 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
             isActive: boolean;
             image?: string | undefined;
         }[];
+        currencySettings: {
+            defaultCurrency: string;
+            defaultCurrencySymbol: string;
+            defaultFormat: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code";
+            autoDetectLocationCurrency: boolean;
+            rates: Record<string, number>;
+            supportedCurrencies: {
+                symbol: string;
+                code: string;
+                name: string;
+                format: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code";
+                isActive: boolean;
+                rateToUsd: number;
+                countryCode?: string | undefined;
+                flagUrl?: string | undefined;
+            }[];
+        };
         primaryColor?: string | undefined;
         secondaryColor?: string | undefined;
         accentColor?: string | undefined;
@@ -1444,6 +1562,23 @@ export declare const PublicRouteResponseSchema: z.ZodObject<{
             cityHighlights?: string | undefined;
             tagline?: string | undefined;
         }[] | undefined;
+        currencySettings?: {
+            defaultCurrency?: string | undefined;
+            defaultCurrencySymbol?: string | undefined;
+            defaultFormat?: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code" | undefined;
+            autoDetectLocationCurrency?: boolean | undefined;
+            rates?: Record<string, number> | undefined;
+            supportedCurrencies?: {
+                symbol: string;
+                code: string;
+                name: string;
+                countryCode?: string | undefined;
+                format?: "symbol_first" | "symbol_first_space" | "symbol_last" | "code_suffix" | "symbol_and_code" | undefined;
+                isActive?: boolean | undefined;
+                rateToUsd?: number | undefined;
+                flagUrl?: string | undefined;
+            }[] | undefined;
+        } | undefined;
     };
     locale?: string | undefined;
     statusCode?: number | undefined;

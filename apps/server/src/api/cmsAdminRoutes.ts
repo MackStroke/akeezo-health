@@ -23,6 +23,7 @@ import {
   CommunityThreadModel,
 } from "../db/models/index.js";
 import { CURATED_COMMUNITY_THREADS } from "@akeezo/contracts";
+import { resolveAboutStats } from "../utils/aboutStats.js";
 import {
   hashPassword,
   verifyPassword,
@@ -50,6 +51,9 @@ import {
   calculateSeoContentScore,
   DEFAULT_CAROUSEL_SLIDES,
   type CarouselSlide,
+  DEFAULT_CURRENCY_SETTINGS,
+  DEFAULT_CURRENCY_RATES,
+  type CurrencySettings,
 } from "@akeezo/contracts";
 import {
   optimizeMediaBuffer,
@@ -868,8 +872,12 @@ cmsAdminRouter.get("/site-settings", async (_req: Request, res: Response) => {
           footerGroups: [],
         },
         carouselSlides: DEFAULT_CAROUSEL_SLIDES,
+        currencySettings: DEFAULT_CURRENCY_SETTINGS,
       };
     } else {
+      if (!settings.currencySettings) {
+        settings.currencySettings = { ...DEFAULT_CURRENCY_SETTINGS };
+      }
       if (!settings.carouselSlides || settings.carouselSlides.length === 0) {
         settings.carouselSlides = DEFAULT_CAROUSEL_SLIDES;
       }
@@ -916,6 +924,7 @@ cmsAdminRouter.get("/site-settings", async (_req: Request, res: Response) => {
         adminTheme: DEFAULT_ADMIN_THEME,
         integrations: DEFAULT_PLATFORM_INTEGRATIONS,
         carouselSlides: DEFAULT_CAROUSEL_SLIDES,
+        currencySettings: DEFAULT_CURRENCY_SETTINGS,
       },
     });
   }
@@ -1016,6 +1025,20 @@ cmsAdminRouter.put(["/site-settings", "/settings/:section"], async (req: Request
     if (req.body.defaultLanguage !== undefined) updatePayload.defaultLanguage = req.body.defaultLanguage;
     if (req.body.defaultTimezone !== undefined) updatePayload.defaultTimezone = req.body.defaultTimezone;
     if (req.body.carouselSlides !== undefined) updatePayload.carouselSlides = req.body.carouselSlides;
+    if (req.body.currencySettings !== undefined) {
+      updatePayload.currencySettings = {
+        ...DEFAULT_CURRENCY_SETTINGS,
+        ...(existingObj?.currencySettings || {}),
+        ...req.body.currencySettings
+      };
+      if (req.body.currencySettings.rates) {
+        updatePayload.currencySettings.rates = {
+          ...DEFAULT_CURRENCY_RATES,
+          ...(existingObj?.currencySettings?.rates || {}),
+          ...req.body.currencySettings.rates
+        };
+      }
+    }
 
     if (req.body.integrations !== undefined) {
       updatePayload.integrations = processIntegrationsPayload(req.body.integrations, existingObj?.integrations);
@@ -1554,11 +1577,21 @@ cmsAdminRouter.get("/pages/:slug", async (req: Request, res: Response) => {
       .limit(10)
       .lean();
 
+    let resolvedPayload = (revision?.payload as Record<string, any>) || {};
+    if (slug === "about" || slug === "about-us") {
+      const { stats, liveStats } = await resolveAboutStats(resolvedPayload.stats);
+      resolvedPayload = {
+        ...resolvedPayload,
+        stats,
+        liveStats,
+      };
+    }
+
     res.json({
       data: {
         page,
         revision,
-        payload: revision?.payload || {},
+        payload: resolvedPayload,
         seo: revision?.seo || {
           title: "AKEEZO Healthcare Platform",
           description: "World-Class Medical Care in India",
@@ -1605,13 +1638,16 @@ cmsAdminRouter.put("/pages/:slug", async (req: Request, res: Response) => {
     const nextRevisionNumber = (lastRev?.revisionNumber || 0) + 1;
     const canonicalPath = slug === "home" ? "/" : `/${slug}`;
 
+    const sanitizedPayload = { ...(payload || {}) };
+    delete (sanitizedPayload as any).liveStats;
+
     // Create immutable ContentRevision
     const revision = await ContentRevision.create({
       entityType: "page",
       entityId: page._id,
       locale: "en",
       revisionNumber: nextRevisionNumber,
-      payload: payload || {},
+      payload: sanitizedPayload,
       seo: {
         title: seo?.title || `${slug.toUpperCase()} | AKEEZO Healthcare Platform`,
         description: seo?.description || "Heal In India, Heal By Akeezo",
@@ -1699,10 +1735,23 @@ cmsAdminRouter.put("/pages/:slug", async (req: Request, res: Response) => {
       req
     );
 
+    let responseRevision: any = revision.toObject ? revision.toObject() : revision;
+    if (slug === "about" || slug === "about-us") {
+      const { stats, liveStats } = await resolveAboutStats(responseRevision?.payload?.stats);
+      responseRevision = {
+        ...responseRevision,
+        payload: {
+          ...(responseRevision.payload || {}),
+          stats,
+          liveStats,
+        },
+      };
+    }
+
     res.json({
       data: {
         page,
-        revision,
+        revision: responseRevision,
         published: publishImmediately,
         message: publishImmediately
           ? `Page '${slug}' updated and published successfully to live website.`

@@ -19,6 +19,7 @@ import { DestinationsTemplate } from "./templates/DestinationsTemplate.js";
 import { DestinationDetailTemplate } from "./templates/DestinationDetailTemplate.js";
 import { FloatingActionButtons } from "./components/FloatingActionButtons.js";
 import { LocationLanguagePrompt } from "./components/LocationLanguagePrompt.js";
+import { CurrencyProvider } from "./context/CurrencyContext.js";
 import { getDefaultRouteData } from "./defaultData.js";
 
 export interface AppProps {
@@ -159,9 +160,11 @@ export function App({ data }: AppProps) {
 
   return (
     <ErrorBoundary data={currentData}>
-      {renderContent()}
-      <LocationLanguagePrompt />
-      <FloatingActionButtons siteSettings={currentData.siteSettings} />
+      <CurrencyProvider currencySettings={currentData.siteSettings?.currencySettings}>
+        {renderContent()}
+        <LocationLanguagePrompt />
+        <FloatingActionButtons siteSettings={currentData.siteSettings} />
+      </CurrencyProvider>
     </ErrorBoundary>
   );
 }

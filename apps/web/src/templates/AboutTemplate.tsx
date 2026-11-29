@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from "react";
+import React, { useState, useRef, useMemo, useEffect } from "react";
 import type { PublicRouteResponseDTO } from "@akeezo/contracts";
 import {
   ChevronRight,
@@ -48,6 +48,16 @@ export function AboutTemplate({ data }: AboutTemplateProps) {
   const headline = rawPayload.headline || "Hey! We're AKEEZO";
   const subheadline = rawPayload.subheadline || "We're a team of patient advocates, healthcare researchers, and travel experts — obsessed with one thing: making world-class medical care reachable for anyone, anywhere. Read on to learn our story, what we stand for, and the people building this.";
 
+  const aboutStats = {
+    hospitals: rawPayload.stats?.hospitals || rawPayload.stats?.partnerHospitals || ABOUT_STATS.hospitals,
+    doctors: rawPayload.stats?.doctors || ABOUT_STATS.doctors,
+    countries: rawPayload.stats?.countries || rawPayload.stats?.countriesServed || ABOUT_STATS.countries,
+    googleRating: rawPayload.stats?.googleRating || ABOUT_STATS.googleRating,
+    googleReviewUrl: rawPayload.stats?.googleReviewUrl || "https://g.page/r/CdcHj8nzvnyEEBM/review",
+    trustScore: rawPayload.stats?.trustScore || ABOUT_STATS.trustScore,
+    trustpilotUrl: rawPayload.stats?.trustpilotUrl || "https://www.trustpilot.com/evaluate/akeezo.com",
+  };
+
   // Team slider state
   const teamSliderRef = useRef<HTMLDivElement>(null);
 
@@ -90,9 +100,32 @@ export function AboutTemplate({ data }: AboutTemplateProps) {
     setIsModalOpen(false);
   };
 
+  const [activeTeamIndex, setActiveTeamIndex] = useState(0);
+
+  const scrollToTeamMember = (index: number) => {
+    if (!teamSliderRef.current) return;
+    const cardWidth = 260 + 20;
+    teamSliderRef.current.scrollTo({ left: index * cardWidth, behavior: "smooth" });
+    setActiveTeamIndex(index);
+  };
+
+  useEffect(() => {
+    const slider = teamSliderRef.current;
+    if (!slider) return;
+    const handleScroll = () => {
+      const scrollLeft = slider.scrollLeft;
+      const cardWidth = 260 + 20;
+      const newIndex = Math.round(scrollLeft / cardWidth);
+      setActiveTeamIndex(Math.min(teamList.length - 1, Math.max(0, newIndex)));
+    };
+    slider.addEventListener("scroll", handleScroll, { passive: true });
+    return () => slider.removeEventListener("scroll", handleScroll);
+  }, [teamList.length]);
+
   const scrollTeamSlider = (direction: "left" | "right") => {
     if (!teamSliderRef.current) return;
-    const scrollAmount = direction === "left" ? -300 : 300;
+    const cardWidth = 260 + 20;
+    const scrollAmount = direction === "left" ? -cardWidth * 2 : cardWidth * 2;
     teamSliderRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
   };
 
@@ -103,7 +136,7 @@ export function AboutTemplate({ data }: AboutTemplateProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FDFCFB] flex flex-col font-sans text-gray-900 selection:bg-brand-orange/20 selection:text-brand-orange-hover">
+    <div className="min-h-screen bg-background flex flex-col font-sans text-gray-900 selection:bg-brand-orange/20 selection:text-brand-orange-hover">
       {/* JSON-LD Structured Data */}
       <script
         type="application/ld+json"
@@ -274,7 +307,7 @@ export function AboutTemplate({ data }: AboutTemplateProps) {
                     <div className="flex items-center gap-2">
                       <Building2 className="w-5 h-5 text-brand-orange" />
                       <span className="font-extrabold leading-none text-[26px] md:text-[34px] text-gray-900">
-                        {ABOUT_STATS.hospitals}
+                        {aboutStats.hospitals}
                       </span>
                     </div>
                     <span className="mt-1 text-[13px] md:text-[15px] font-medium text-gray-500">
@@ -286,7 +319,7 @@ export function AboutTemplate({ data }: AboutTemplateProps) {
                     <div className="flex items-center gap-2">
                       <Users className="w-5 h-5 text-brand-orange" />
                       <span className="font-extrabold leading-none text-[26px] md:text-[34px] text-gray-900">
-                        {ABOUT_STATS.doctors}
+                        {aboutStats.doctors}
                       </span>
                     </div>
                     <span className="mt-1 text-[13px] md:text-[15px] font-medium text-gray-500">
@@ -298,7 +331,7 @@ export function AboutTemplate({ data }: AboutTemplateProps) {
                     <div className="flex items-center gap-2">
                       <Globe className="w-5 h-5 text-brand-orange" />
                       <span className="font-extrabold leading-none text-[26px] md:text-[34px] text-gray-900">
-                        {ABOUT_STATS.countries}
+                        {aboutStats.countries}
                       </span>
                     </div>
                     <span className="mt-1 text-[13px] md:text-[15px] font-medium text-gray-500">
@@ -310,7 +343,7 @@ export function AboutTemplate({ data }: AboutTemplateProps) {
                 <div className="flex items-center divide-x divide-gray-200 md:border-s md:border-gray-200 md:ps-8">
                   {/* Google Reviews */}
                   <a
-                    href="https://g.page/r/CdcHj8nzvnyEEBM/review"
+                    href={aboutStats.googleReviewUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="See reviews on Google"
@@ -319,7 +352,7 @@ export function AboutTemplate({ data }: AboutTemplateProps) {
                     <div className="flex flex-col leading-tight">
                       <span className="text-[10px] md:text-[11px] text-gray-500 font-medium">Rated</span>
                       <span className="text-[17px] md:text-[19px] font-bold text-gray-900 leading-none">
-                        {ABOUT_STATS.googleRating}
+                        {aboutStats.googleRating}
                       </span>
                       <span className="text-[10px] md:text-[11px] text-gray-500 font-medium">out of 5</span>
                     </div>
@@ -339,7 +372,7 @@ export function AboutTemplate({ data }: AboutTemplateProps) {
 
                   {/* Trustpilot */}
                   <a
-                    href="https://www.trustpilot.com/evaluate/curemeabroad.com"
+                    href={aboutStats.trustpilotUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="See reviews on Trustpilot"
@@ -368,7 +401,7 @@ export function AboutTemplate({ data }: AboutTemplateProps) {
                       ))}
                     </div>
                     <span className="text-[10px] md:text-[12px] text-gray-500 font-medium">
-                      TrustScore {ABOUT_STATS.trustScore}
+                      TrustScore {aboutStats.trustScore}
                     </span>
                   </a>
                 </div>
@@ -428,7 +461,7 @@ export function AboutTemplate({ data }: AboutTemplateProps) {
                       <img
                         alt={member.name}
                         loading="lazy"
-                        className="h-full w-full object-contain object-bottom group-hover:scale-105 transition-transform duration-500 ease-out"
+                        className="h-full w-full object-cover object-top group-hover:scale-105 transition-transform duration-500 ease-out"
                         src={member.image}
                         onError={(e) => {
                           e.currentTarget.src = member.imageFallback;
@@ -465,6 +498,23 @@ export function AboutTemplate({ data }: AboutTemplateProps) {
                       {member.role}
                     </p>
                   </div>
+                ))}
+              </div>
+
+              {/* Dot-style Slider Animation Indicators */}
+              <div className="flex items-center justify-center gap-2 mt-5">
+                {teamList.map((_: any, idx: number) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => scrollToTeamMember(idx)}
+                    aria-label={`Go to team member slide ${idx + 1}`}
+                    className={`rounded-full transition-all duration-300 cursor-pointer ${
+                      activeTeamIndex === idx
+                        ? "w-2.5 h-2.5 bg-brand-orange scale-125 ring-2 ring-brand-orange/30 shadow-xs"
+                        : "w-2 h-2 bg-gray-300 hover:bg-gray-400"
+                    }`}
+                  />
                 ))}
               </div>
             </section>
@@ -688,7 +738,7 @@ export function AboutTemplate({ data }: AboutTemplateProps) {
                 {/* Center Column */}
                 <div className="flex flex-col gap-4 lg:w-[35%]">
                   {/* Highlight Testimonial Box */}
-                  <div className="rounded-2xl bg-gradient-to-br from-brand-orange to-[#EA580C] p-6 text-center text-white shadow-md">
+                  <div className="rounded-2xl bg-gradient-to-br from-brand-orange to-brand-orange-alt p-6 text-center text-white shadow-md">
                     <div className="flex items-end justify-center mb-3">
                       <img
                         alt="Senior patient"
@@ -731,7 +781,7 @@ export function AboutTemplate({ data }: AboutTemplateProps) {
                   </div>
 
                   {/* Security & Compliance Card */}
-                  <div className="rounded-2xl bg-[#0F172A] p-6 text-white shadow-md border border-gray-800">
+                  <div className="rounded-2xl bg-navy p-6 text-white shadow-md border border-gray-800">
                     <div className="flex items-center gap-2.5">
                       <div className="p-2 rounded-lg bg-white/10 text-brand-orange">
                         <Lock className="h-5 w-5" />
@@ -745,7 +795,7 @@ export function AboutTemplate({ data }: AboutTemplateProps) {
                           <img
                             key={i}
                             alt=""
-                            className="h-8 w-8 rounded-full object-cover ring-2 ring-[#0F172A]"
+                            className="h-8 w-8 rounded-full object-cover ring-2 ring-navy"
                             src={`/uploads/about/${imgName}.webp`}
                             onError={(e) => {
                               e.currentTarget.src = `https://curemeabroad.com/v2/about-us/${imgName}.webp`;

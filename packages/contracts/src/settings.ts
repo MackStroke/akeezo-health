@@ -658,6 +658,82 @@ export const DEFAULT_CAROUSEL_SLIDES: CarouselSlide[] = [
   }
 ];
 
+export const CurrencyFormatEnum = z.enum([
+  "symbol_first",
+  "symbol_first_space",
+  "symbol_last",
+  "code_suffix",
+  "symbol_and_code"
+]);
+export type CurrencyFormat = z.infer<typeof CurrencyFormatEnum>;
+
+export const CurrencyOptionSchema = z.object({
+  code: z.string(),
+  name: z.string(),
+  symbol: z.string(),
+  rateToUsd: z.number().default(1),
+  countryCode: z.string().optional(),
+  flagUrl: z.string().optional(),
+  format: CurrencyFormatEnum.default("symbol_first"),
+  isActive: z.boolean().default(true)
+});
+export type CurrencyOption = z.infer<typeof CurrencyOptionSchema>;
+
+export const DEFAULT_SUPPORTED_CURRENCIES: CurrencyOption[] = [
+  { code: "USD", name: "US Dollar", symbol: "$", rateToUsd: 1, countryCode: "US", flagUrl: "https://flagcdn.com/w40/us.png", format: "symbol_first", isActive: true },
+  { code: "INR", name: "Indian Rupee", symbol: "₹", rateToUsd: 83.5, countryCode: "IN", flagUrl: "https://flagcdn.com/w40/in.png", format: "symbol_first", isActive: true },
+  { code: "EUR", name: "Euro", symbol: "€", rateToUsd: 0.92, countryCode: "EU", flagUrl: "https://flagcdn.com/w40/eu.png", format: "symbol_first", isActive: true },
+  { code: "GBP", name: "British Pound", symbol: "£", rateToUsd: 0.79, countryCode: "GB", flagUrl: "https://flagcdn.com/w40/gb.png", format: "symbol_first", isActive: true },
+  { code: "AED", name: "UAE Dirham", symbol: "د.إ", rateToUsd: 3.67, countryCode: "AE", flagUrl: "https://flagcdn.com/w40/ae.png", format: "symbol_first", isActive: true },
+  { code: "SAR", name: "Saudi Riyal", symbol: "﷼", rateToUsd: 3.75, countryCode: "SA", flagUrl: "https://flagcdn.com/w40/sa.png", format: "symbol_first", isActive: true },
+  { code: "BDT", name: "Bangladeshi Taka", symbol: "৳", rateToUsd: 118, countryCode: "BD", flagUrl: "https://flagcdn.com/w40/bd.png", format: "symbol_first", isActive: true },
+  { code: "NGN", name: "Nigerian Naira", symbol: "₦", rateToUsd: 1450, countryCode: "NG", flagUrl: "https://flagcdn.com/w40/ng.png", format: "symbol_first", isActive: true },
+  { code: "KES", name: "Kenyan Shilling", symbol: "KSh", rateToUsd: 130, countryCode: "KE", flagUrl: "https://flagcdn.com/w40/ke.png", format: "symbol_first", isActive: true },
+  { code: "OMR", name: "Omani Rial", symbol: "ر.ع.", rateToUsd: 0.385, countryCode: "OM", flagUrl: "https://flagcdn.com/w40/om.png", format: "symbol_first", isActive: true },
+  { code: "AUD", name: "Australian Dollar", symbol: "A$", rateToUsd: 1.52, countryCode: "AU", flagUrl: "https://flagcdn.com/w40/au.png", format: "symbol_first", isActive: true },
+  { code: "CAD", name: "Canadian Dollar", symbol: "C$", rateToUsd: 1.38, countryCode: "CA", flagUrl: "https://flagcdn.com/w40/ca.png", format: "symbol_first", isActive: true },
+  { code: "TRY", name: "Turkish Lira", symbol: "₺", rateToUsd: 32.5, countryCode: "TR", flagUrl: "https://flagcdn.com/w40/tr.png", format: "symbol_first", isActive: true },
+  { code: "THB", name: "Thai Baht", symbol: "฿", rateToUsd: 36.8, countryCode: "TH", flagUrl: "https://flagcdn.com/w40/th.png", format: "symbol_first", isActive: true },
+  { code: "RUB", name: "Russian Ruble", symbol: "₽", rateToUsd: 92.0, countryCode: "RU", flagUrl: "https://flagcdn.com/w40/ru.png", format: "symbol_last", isActive: true }
+];
+
+export const DEFAULT_CURRENCY_RATES: Record<string, number> = {
+  USD: 1,
+  INR: 83.5,
+  EUR: 0.92,
+  GBP: 0.79,
+  AED: 3.67,
+  SAR: 3.75,
+  BDT: 118,
+  NGN: 1450,
+  KES: 130,
+  OMR: 0.385,
+  AUD: 1.52,
+  CAD: 1.38,
+  TRY: 32.5,
+  THB: 36.8,
+  RUB: 92.0
+};
+
+export const CurrencySettingsSchema = z.object({
+  defaultCurrency: z.string().default("USD"),
+  defaultCurrencySymbol: z.string().default("$"),
+  defaultFormat: CurrencyFormatEnum.default("symbol_first"),
+  autoDetectLocationCurrency: z.boolean().default(true),
+  rates: z.record(z.number()).default(DEFAULT_CURRENCY_RATES),
+  supportedCurrencies: z.array(CurrencyOptionSchema).default(DEFAULT_SUPPORTED_CURRENCIES)
+});
+export type CurrencySettings = z.infer<typeof CurrencySettingsSchema>;
+
+export const DEFAULT_CURRENCY_SETTINGS: CurrencySettings = {
+  defaultCurrency: "USD",
+  defaultCurrencySymbol: "$",
+  defaultFormat: "symbol_first",
+  autoDetectLocationCurrency: true,
+  rates: DEFAULT_CURRENCY_RATES,
+  supportedCurrencies: DEFAULT_SUPPORTED_CURRENCIES
+};
+
 export const SiteSettingsSchema = z.object({
   brandName: z.string().default("AKEEZO"),
   tagline: z.string().default("Heal In India, Heal By Akeezo"),
@@ -771,7 +847,8 @@ export const SiteSettingsSchema = z.object({
         active: z.boolean().optional(),
       })
     )
-    .optional()
+    .optional(),
+  currencySettings: CurrencySettingsSchema.default(DEFAULT_CURRENCY_SETTINGS)
 });
 
 export type SiteSettings = z.infer<typeof SiteSettingsSchema>;
@@ -915,6 +992,72 @@ export function getGoogleFontUrl(fontFamily?: string): string | null {
   const encoded = fontName.replace(/\s+/g, "+");
   return `https://fonts.googleapis.com/css2?family=${encoded}:wght@300;400;500;600;700;800;900&display=swap`;
 }
+
+/**
+ * Format an amount in USD or target currency according to symbol, rate and display format
+ */
+export function formatCurrencyAmount(
+  amount: number,
+  currencyCode = "USD",
+  currencySymbol = "$",
+  format: CurrencyFormat = "symbol_first",
+  rateToUsd = 1
+): string {
+  if (isNaN(amount)) return "";
+  const converted = rateToUsd !== 1 ? Math.round(amount * rateToUsd) : Math.round(amount);
+  const formattedNumber = converted.toLocaleString();
+
+  switch (format) {
+    case "symbol_first_space":
+      return `${currencySymbol} ${formattedNumber}`;
+    case "symbol_last":
+      return `${formattedNumber} ${currencySymbol}`;
+    case "code_suffix":
+      return `${formattedNumber} ${currencyCode}`;
+    case "symbol_and_code":
+      return `${currencySymbol}${formattedNumber} ${currencyCode}`;
+    case "symbol_first":
+    default:
+      return `${currencySymbol}${formattedNumber}`;
+  }
+}
+
+/**
+ * Parses a price string (e.g. "$2,500 - $6,500" or "$4,500") and converts each USD value to target currency
+ */
+export function convertAndFormatPriceRange(
+  rawPrice: string,
+  targetCurrency = "USD",
+  targetSymbol = "$",
+  rateToUsd = 1,
+  format: CurrencyFormat = "symbol_first"
+): string {
+  if (!rawPrice || typeof rawPrice !== "string") return "";
+
+  // Check if the rawPrice is a range like "$2,500 - $6,500" or "$2,500 – $6,500"
+  const rangeMatch = rawPrice.match(/\$?\s*([\d,]+)\s*(?:[-–—]|to)\s*\$?\s*([\d,]+)/i);
+  if (rangeMatch && rangeMatch[1] && rangeMatch[2]) {
+    const minVal = parseFloat(rangeMatch[1].replace(/,/g, ""));
+    const maxVal = parseFloat(rangeMatch[2].replace(/,/g, ""));
+    if (!isNaN(minVal) && !isNaN(maxVal)) {
+      const formattedMin = formatCurrencyAmount(minVal, targetCurrency, targetSymbol, format, rateToUsd);
+      const formattedMax = formatCurrencyAmount(maxVal, targetCurrency, targetSymbol, format, rateToUsd);
+      return `${formattedMin} – ${formattedMax}`;
+    }
+  }
+
+  // Single value case: e.g. "$2,500"
+  const singleMatch = rawPrice.match(/\$?\s*([\d,]+)/);
+  if (singleMatch && singleMatch[1]) {
+    const val = parseFloat(singleMatch[1].replace(/,/g, ""));
+    if (!isNaN(val)) {
+      return formatCurrencyAmount(val, targetCurrency, targetSymbol, format, rateToUsd);
+    }
+  }
+
+  return rawPrice;
+}
+
 
 
 

@@ -132,7 +132,7 @@ export const CalculatorTemplate: React.FC<CalculatorTemplateProps> = ({ data }) 
 
           <div className="space-y-0">
             {/* Hero Section */}
-            <section className="relative overflow-hidden bg-gradient-to-br from-[#F0F7FF] via-white to-[#F0FDFA] rounded-3xl md:rounded-[32px]">
+            <section className="relative overflow-hidden bg-gradient-to-br from-surface-muted via-surface to-surface-teal/40 rounded-3xl md:rounded-[32px]">
               <div className="px-4 md:px-8 py-10 md:py-16">
                 <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
                   <div>

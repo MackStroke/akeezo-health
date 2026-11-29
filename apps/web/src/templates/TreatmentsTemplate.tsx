@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import type { PublicRouteResponseDTO } from "@akeezo/contracts";
 import {
   Search,
@@ -119,6 +119,17 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
   const carouselRef = useRef<HTMLDivElement>(null);
   const [activeDot, setActiveDot] = useState(0);
 
+  const scrollToTreatment = (index: number) => {
+    if (carouselRef.current) {
+      const cardWidth = 228;
+      carouselRef.current.scrollTo({
+        left: index * cardWidth,
+        behavior: "smooth"
+      });
+      setActiveDot(index);
+    }
+  };
+
   const scrollCarousel = (direction: "left" | "right") => {
     if (carouselRef.current) {
       const scrollAmount = 228 * 2; // card width (212px) + gap (16px)
@@ -126,9 +137,21 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
         left: direction === "left" ? -scrollAmount : scrollAmount,
         behavior: "smooth"
       });
-      setActiveDot((prev) => (direction === "left" ? Math.max(0, prev - 1) : Math.min(1, prev + 1)));
     }
   };
+
+  useEffect(() => {
+    const carousel = carouselRef.current;
+    if (!carousel) return;
+    const handleScroll = () => {
+      const scrollLeft = carousel.scrollLeft;
+      const cardWidth = 228;
+      const newIndex = Math.round(scrollLeft / cardWidth);
+      setActiveDot(Math.min(dynamicTopTreatments.length - 1, Math.max(0, newIndex)));
+    };
+    carousel.addEventListener("scroll", handleScroll, { passive: true });
+    return () => carousel.removeEventListener("scroll", handleScroll);
+  }, [dynamicTopTreatments.length]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -184,7 +207,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
         key={treatment.id}
         className="relative group cursor-pointer md:shadow-[0_0px_13px_rgba(0,0,0,0.06)] md:border-0 shadow-md md:ml-0 ml-0.5 rounded-2xl md:mr-0 md:my-1 md:mb-1.5 mb-2 transition-all duration-200"
       >
-        <div className="rounded-2xl z-[10] group hover:bg-[#E6F8F6] transition-colors duration-200 bg-white shrink-0 md:h-[253px] h-[269px] flex flex-col md:space-y-[6px] space-y-[10px] md:p-3 p-[11px] md:pb-2 border border-gray-100">
+        <div className="rounded-2xl z-[10] group hover:bg-surface-teal transition-colors duration-200 bg-white shrink-0 md:h-[253px] h-[269px] flex flex-col md:space-y-[6px] space-y-[10px] md:p-3 p-[11px] md:pb-2 border border-gray-100">
           <div className="rounded-lg overflow-hidden w-full h-[131px] shrink-0 mb-1 bg-gray-50">
             <img
               draggable={false}
@@ -210,14 +233,14 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
           </div>
           <div>
             <a
-              className="group/btn inline-flex items-center gap-1 whitespace-nowrap transition-all duration-150 text-[12px] md:text-xs md:font-medium text-black hover:text-[#007A6C]"
+              className="group/btn inline-flex items-center gap-1 whitespace-nowrap transition-all duration-150 text-[12px] md:text-xs md:font-medium text-black hover:text-action"
               aria-label={`Learn more about ${treatment.title}, Learn More`}
               href={treatment.href}
             >
               <span>Learn More</span>
               <svg
                 aria-hidden="true"
-                className="fill-current transition-all duration-150 w-2 h-2 text-gray-700 group-hover/btn:text-[#007A6C] group-hover/btn:translate-x-0.5"
+                className="fill-current transition-all duration-150 w-2 h-2 text-gray-700 group-hover/btn:text-action group-hover/btn:translate-x-0.5"
                 width="10"
                 height="18"
                 viewBox="0 0 10 18"
@@ -237,7 +260,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
   };
 
   return (
-    <div className="min-h-screen bg-[#FDFDFC] font-sans text-[#262626] antialiased overflow-x-clip">
+    <div className="min-h-screen bg-background font-sans text-ink antialiased overflow-x-clip">
       {/* SECTION 0: STRUCTURED DATA */}
       <script
         type="application/ld+json"
@@ -309,9 +332,9 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
           <div className="min-h-screen space-y-6 md:space-y-10 py-6 md:py-10 max-w-[1324px] mx-auto px-4 md:px-10">
             {/* Breadcrumb Navigation */}
             <div className="flex items-center gap-2 text-xs md:text-sm text-gray-500 font-medium">
-              <a href="/" className="hover:text-[#007A6C] transition-colors">Home</a>
+              <a href="/" className="hover:text-action transition-colors">Home</a>
               <span>/</span>
-              <a href="/treatments" className="hover:text-[#007A6C] transition-colors">Treatments</a>
+              <a href="/treatments" className="hover:text-action transition-colors">Treatments</a>
               <span>/</span>
               <span className="text-gray-900 font-semibold">{selectedDetailTreatment.title}</span>
             </div>
@@ -320,7 +343,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
             <div>
               <a
                 href="/treatments"
-                className="inline-flex items-center gap-2 text-xs font-semibold text-gray-600 hover:text-[#007A6C] transition-colors cursor-pointer py-1"
+                className="inline-flex items-center gap-2 text-xs font-semibold text-gray-600 hover:text-action transition-colors cursor-pointer py-1"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Back to All Treatments</span>
@@ -328,11 +351,11 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
             </div>
 
             {/* Treatment Hero Banner */}
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#061E1B] via-[#0A2E2A] to-[#007A6C] text-white p-6 md:p-12 shadow-xl">
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy via-navy/95 to-action text-white p-6 md:p-12 shadow-xl">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative z-10">
                 <div className="space-y-4 max-w-2xl">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white/90 text-xs font-semibold border border-white/20">
-                    <Sparkles className="w-3.5 h-3.5 text-[#00C7BE]" />
+                    <Sparkles className="w-3.5 h-3.5 text-brand-teal" />
                     <span>{selectedDetailTreatment.category}</span>
                   </div>
                   <h1 className="text-3xl md:text-5xl font-bold tracking-tight">
@@ -349,7 +372,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                         setConsultProcedure(selectedDetailTreatment.title);
                         setIsConsultModalOpen(true);
                       }}
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#00C7BE] text-[#061E1B] font-bold text-sm hover:bg-[#00b0a8] transition-all shadow-md cursor-pointer"
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brand-teal text-navy font-bold text-sm hover:bg-brand-teal/90 transition-all shadow-md cursor-pointer"
                     >
                       <span>Get Free Treatment Plan</span>
                       <ArrowRight className="w-4 h-4" />
@@ -380,8 +403,8 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
               {/* Three Value Pillars */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8 pt-8 border-t border-white/15 text-xs md:text-sm">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-[#00C7BE]/20 flex items-center justify-center shrink-0">
-                    <Award className="w-4 h-4 text-[#00C7BE]" />
+                  <div className="w-8 h-8 rounded-full bg-brand-teal/20 flex items-center justify-center shrink-0">
+                    <Award className="w-4 h-4 text-brand-teal" />
                   </div>
                   <div>
                     <strong className="block font-semibold">JCI & NABH Accredited</strong>
@@ -389,8 +412,8 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-[#00C7BE]/20 flex items-center justify-center shrink-0">
-                    <DollarSign className="w-4 h-4 text-[#00C7BE]" />
+                  <div className="w-8 h-8 rounded-full bg-brand-teal/20 flex items-center justify-center shrink-0">
+                    <DollarSign className="w-4 h-4 text-brand-teal" />
                   </div>
                   <div>
                     <strong className="block font-semibold">Direct Hospital Rates</strong>
@@ -398,8 +421,8 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-[#00C7BE]/20 flex items-center justify-center shrink-0">
-                    <Shield className="w-4 h-4 text-[#00C7BE]" />
+                  <div className="w-8 h-8 rounded-full bg-brand-teal/20 flex items-center justify-center shrink-0">
+                    <Shield className="w-4 h-4 text-brand-teal" />
                   </div>
                   <div>
                     <strong className="block font-semibold">100% Free Discovery</strong>
@@ -414,7 +437,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
               <div className="lg:col-span-2 space-y-8">
                 {/* Clinical Description Section */}
                 <div className="bg-white rounded-3xl p-6 md:p-8 border border-gray-100 shadow-xs space-y-4">
-                  <div className="flex items-center gap-2.5 text-[#007A6C]">
+                  <div className="flex items-center gap-2.5 text-action">
                     <Activity className="w-5 h-5" />
                     <h2 className="text-xl md:text-2xl font-bold text-gray-900">
                       About {selectedDetailTreatment.title}
@@ -429,16 +452,16 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                 {selectedDetailTreatment.procedures && selectedDetailTreatment.procedures.length > 0 && (
                   <div className="bg-white rounded-3xl p-6 md:p-8 border border-gray-100 shadow-xs space-y-4">
                     <h2 className="text-xl md:text-2xl font-bold text-gray-900 flex items-center gap-2">
-                      <HeartPulse className="w-5 h-5 text-[#007A6C]" />
+                      <HeartPulse className="w-5 h-5 text-action" />
                       <span>Key Procedures & Treatments Covered</span>
                     </h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                       {selectedDetailTreatment.procedures.map((proc: string, idx: number) => (
                         <div
                           key={idx}
-                          className="flex items-start gap-3 p-3.5 rounded-2xl bg-gray-50 border border-gray-100/80 hover:bg-[#E6F8F6] transition-colors"
+                          className="flex items-start gap-3 p-3.5 rounded-2xl bg-gray-50 border border-gray-100/80 hover:bg-surface-teal transition-colors"
                         >
-                          <CheckCircle2 className="w-4 h-4 text-[#007A6C] shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-action shrink-0 mt-0.5" />
                           <span className="text-xs md:text-sm font-semibold text-gray-800">{proc}</span>
                         </div>
                       ))}
@@ -449,7 +472,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                 {/* Pricing Comparison Table */}
                 <div id="pricing-comparison" className="bg-white rounded-3xl p-6 md:p-8 border border-gray-100 shadow-xs space-y-4">
                   <h2 className="text-xl md:text-2xl font-bold text-gray-900 flex items-center gap-2">
-                    <DollarSign className="w-5 h-5 text-[#007A6C]" />
+                    <DollarSign className="w-5 h-5 text-action" />
                     <span>Estimated Cost Comparison</span>
                   </h2>
                   <p className="text-xs md:text-sm text-gray-500">
@@ -460,7 +483,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                       <thead>
                         <tr className="border-b border-gray-200 text-gray-500 font-semibold bg-gray-50/50">
                           <th className="py-3 px-4">Cost Factor</th>
-                          <th className="py-3 px-4 text-[#007A6C]">International Hospital (Abroad)</th>
+                          <th className="py-3 px-4 text-action">International Hospital (Abroad)</th>
                           <th className="py-3 px-4 text-gray-600">Western Market (US / UK)</th>
                           <th className="py-3 px-4 text-emerald-600">Typical Patient Savings</th>
                         </tr>
@@ -468,7 +491,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                       <tbody className="divide-y divide-gray-100">
                         <tr>
                           <td className="py-3.5 px-4 font-semibold text-gray-800">Average Treatment Package</td>
-                          <td className="py-3.5 px-4 font-bold text-[#007A6C]">
+                          <td className="py-3.5 px-4 font-bold text-action">
                             {selectedDetailTreatment.avgCostAbroad || "$2,500 - $6,500"}
                           </td>
                           <td className="py-3.5 px-4 text-gray-500 line-through">
@@ -480,7 +503,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                           <td className="py-3.5 px-4 font-semibold text-gray-800">Estimated In-Country Recovery</td>
                           <td className="py-3.5 px-4 text-gray-700" colSpan={3}>
                             <div className="inline-flex items-center gap-1.5 font-medium text-gray-900">
-                              <Clock className="w-4 h-4 text-[#007A6C]" />
+                              <Clock className="w-4 h-4 text-action" />
                               <span>{selectedDetailTreatment.recoveryTime || "7 - 14 days"}</span>
                             </div>
                           </td>
@@ -499,8 +522,8 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
 
               {/* Sidebar: Free Consultation / Quote Request */}
               <div className="space-y-6">
-                <div className="bg-gradient-to-br from-[#F5FBF9] to-white rounded-3xl p-6 md:p-8 border border-[#B2EBE4] shadow-md sticky top-6">
-                  <div className="flex items-center gap-2 mb-2 text-[#007A6C]">
+                <div className="bg-gradient-to-br from-surface-teal/30 to-white rounded-3xl p-6 md:p-8 border border-border-teal shadow-md sticky top-6">
+                  <div className="flex items-center gap-2 mb-2 text-action">
                     <Sparkles className="w-5 h-5" />
                     <span className="text-xs font-bold uppercase tracking-wider">Free Medical Inquiry</span>
                   </div>
@@ -537,7 +560,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                           value={consultName}
                           onChange={(e) => setConsultName(e.target.value)}
                           placeholder="e.g. John Doe"
-                          className="w-full rounded-xl border border-gray-200 bg-white p-3 text-xs text-gray-900 placeholder:text-gray-400 focus:border-[#007A6C] focus:outline-none"
+                          className="w-full rounded-xl border border-gray-200 bg-white p-3 text-xs text-gray-900 placeholder:text-gray-400 focus:border-action focus:outline-none"
                         />
                       </div>
                       <div>
@@ -550,7 +573,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                           value={consultContact}
                           onChange={(e) => setConsultContact(e.target.value)}
                           placeholder="+91 98765 43210 or name@domain.com"
-                          className="w-full rounded-xl border border-gray-200 bg-white p-3 text-xs text-gray-900 placeholder:text-gray-400 focus:border-[#007A6C] focus:outline-none"
+                          className="w-full rounded-xl border border-gray-200 bg-white p-3 text-xs text-gray-900 placeholder:text-gray-400 focus:border-action focus:outline-none"
                         />
                       </div>
                       <div>
@@ -562,18 +585,18 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                           value={consultNotes}
                           onChange={(e) => setConsultNotes(e.target.value)}
                           placeholder="Briefly describe your symptoms or specific procedure requirements..."
-                          className="w-full rounded-xl border border-gray-200 bg-white p-3 text-xs text-gray-900 placeholder:text-gray-400 focus:border-[#007A6C] focus:outline-none"
+                          className="w-full rounded-xl border border-gray-200 bg-white p-3 text-xs text-gray-900 placeholder:text-gray-400 focus:border-action focus:outline-none"
                         />
                       </div>
 
-                      <div className="p-3 bg-teal-50/70 rounded-xl border border-teal-100/60 flex items-center gap-2.5 text-[11px] text-[#007A6C]">
+                      <div className="p-3 bg-surface-teal/70 rounded-xl border border-border-teal/60 flex items-center gap-2.5 text-[11px] text-action">
                         <Shield className="w-4 h-4 shrink-0" />
                         <span>100% Free · Zero Middleman Fees · Strict DPDP Privacy</span>
                       </div>
 
                       <button
                         type="submit"
-                        className="w-full py-3.5 rounded-full bg-[#007A6C] hover:bg-[#005f54] text-white text-xs font-bold transition-all shadow-md cursor-pointer"
+                        className="w-full py-3.5 rounded-full bg-action hover:bg-action-hover text-white text-xs font-bold transition-all shadow-md cursor-pointer"
                       >
                         Submit Consultation Request
                       </button>
@@ -654,7 +677,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                               <button
                                 type="submit"
                                 aria-label="Search for treatments"
-                                className="bg-[#007A6C] flex items-center justify-center text-white rounded-full hover:bg-[#005f54] transition-colors font-medium text-base leading-none shrink-0 px-7 py-4 cursor-pointer"
+                                className="bg-action flex items-center justify-center text-white rounded-full hover:bg-action-hover transition-colors font-medium text-base leading-none shrink-0 px-7 py-4 cursor-pointer"
                               >
                                 Search
                               </button>
@@ -678,7 +701,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                               type="button"
                               aria-label="Search"
                               onClick={handleSearchSubmit}
-                              className="bg-[#007A6C] p-4 flex items-center text-white rounded-full hover:bg-[#005f54] transition-colors cursor-pointer shrink-0"
+                              className="bg-action p-4 flex items-center text-white rounded-full hover:bg-action-hover transition-colors cursor-pointer shrink-0"
                             >
                               <svg
                                 width="19"
@@ -737,7 +760,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                         <button
                           type="button"
                           onClick={() => scrollCarousel("left")}
-                          className="absolute w-[30px] h-[30px] md:flex items-center justify-center group hidden z-[9] rounded-full p-1 bg-gray-200 border border-gray-300 hover:bg-[#007A6C] hover:border-[#007A6C] shadow-sm hover:shadow-md transition-all duration-200 left-[10px] md:left-[9px] cursor-pointer"
+                          className="absolute w-[30px] h-[30px] md:flex items-center justify-center group hidden z-[9] rounded-full p-1 bg-gray-200 border border-gray-300 hover:bg-action hover:border-action shadow-sm hover:shadow-md transition-all duration-200 left-[10px] md:left-[9px] cursor-pointer"
                           aria-label="Previous slide"
                         >
                           <ChevronLeft className="h-4 w-4 text-gray-700 group-hover:text-white transition-colors" />
@@ -747,7 +770,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                         <button
                           type="button"
                           onClick={() => scrollCarousel("right")}
-                          className="absolute w-[30px] h-[30px] md:flex items-center justify-center group hidden z-[9] rounded-full p-1 bg-gray-200 border border-gray-300 hover:bg-[#007A6C] hover:border-[#007A6C] shadow-sm hover:shadow-md transition-all duration-200 right-[10px] md:right-[9px] cursor-pointer"
+                          className="absolute w-[30px] h-[30px] md:flex items-center justify-center group hidden z-[9] rounded-full p-1 bg-gray-200 border border-gray-300 hover:bg-action hover:border-action shadow-sm hover:shadow-md transition-all duration-200 right-[10px] md:right-[9px] cursor-pointer"
                           aria-label="Next slide"
                         >
                           <ChevronRight className="h-4 w-4 text-gray-700 group-hover:text-white transition-colors" />
@@ -766,7 +789,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                               style={{ width: "212px", marginRight: "16px" }}
                             >
                               <div className="relative group cursor-pointer md:shadow-[0_0px_13px_rgba(0,0,0,0.06)] md:border-0 shadow-md md:ml-0 ml-0.5 rounded-2xl md:mr-0 md:my-1 md:mb-1.5 mb-2 transition-all duration-200">
-                                <div className="rounded-2xl z-[10] group hover:bg-[#E6F8F6] transition-colors duration-200 bg-white shrink-0 md:h-[253px] h-[269px] flex flex-col md:space-y-[6px] space-y-[10px] md:p-3 p-[11px] md:pb-2 border border-gray-100">
+                                <div className="rounded-2xl z-[10] group hover:bg-surface-teal transition-colors duration-200 bg-white shrink-0 md:h-[253px] h-[269px] flex flex-col md:space-y-[6px] space-y-[10px] md:p-3 p-[11px] md:pb-2 border border-gray-100">
                                   <div className="rounded-lg overflow-hidden w-full h-[131px] shrink-0 mb-1 bg-gray-50">
                                     <img
                                       draggable={false}
@@ -792,14 +815,14 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                                   </div>
                                   <div>
                                     <a
-                                      className="group/btn inline-flex items-center gap-1 whitespace-nowrap transition-all duration-150 text-[12px] md:text-xs md:font-medium text-black hover:text-[#007A6C]"
+                                      className="group/btn inline-flex items-center gap-1 whitespace-nowrap transition-all duration-150 text-[12px] md:text-xs md:font-medium text-black hover:text-action"
                                       aria-label={`Learn more about ${treatment.title}, Learn More`}
                                       href={treatment.href}
                                     >
                                       <span>Learn More</span>
                                       <svg
                                         aria-hidden="true"
-                                        className="fill-current transition-all duration-150 w-2 h-2 text-gray-700 group-hover/btn:text-[#007A6C] group-hover/btn:translate-x-0.5"
+                                        className="fill-current transition-all duration-150 w-2 h-2 text-gray-700 group-hover/btn:text-action group-hover/btn:translate-x-0.5"
                                         width="10"
                                         height="18"
                                         viewBox="0 0 10 18"
@@ -820,28 +843,21 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                         </div>
                       </div>
 
-                      {/* Pagination Indicator Dots */}
-                      <div className="mx-auto md:mt-0 -mt-2">
-                        <div className="flex justify-center gap-1">
-                          <span
-                            onClick={() => {
-                              if (carouselRef.current) carouselRef.current.scrollTo({ left: 0, behavior: "smooth" });
-                              setActiveDot(0);
-                            }}
-                            className={`w-[6px] h-[6px] rounded-full transition-all duration-200 cursor-pointer ${
-                              activeDot === 0 ? "bg-[#007A6C]" : "bg-gray-300"
+                      {/* Dot-style Slider Animation Indicators */}
+                      <div className="flex items-center justify-center gap-2 mt-4">
+                        {dynamicTopTreatments.map((t: any, idx: number) => (
+                          <button
+                            key={t.id || idx}
+                            type="button"
+                            onClick={() => scrollToTreatment(idx)}
+                            aria-label={`Go to treatment slide ${idx + 1}`}
+                            className={`rounded-full transition-all duration-300 cursor-pointer ${
+                              activeDot === idx
+                                ? "w-2.5 h-2.5 bg-action scale-125 ring-2 ring-action/30 shadow-xs"
+                                : "w-2 h-2 bg-gray-300 hover:bg-gray-400"
                             }`}
                           />
-                          <span
-                            onClick={() => {
-                              if (carouselRef.current) carouselRef.current.scrollTo({ left: 600, behavior: "smooth" });
-                              setActiveDot(1);
-                            }}
-                            className={`w-[6px] h-[6px] rounded-full transition-all duration-200 cursor-pointer ${
-                              activeDot === 1 ? "bg-[#007A6C]" : "bg-gray-300"
-                            }`}
-                          />
-                        </div>
+                        ))}
                       </div>
                     </div>
                   </div>
@@ -851,19 +867,19 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                     SECTION 3: PROMOTIONAL FREE CONSULTATION BANNER
                     ------------------------------------------------------------- */}
                 <div className="px-4 md:px-10 space-y-12 md:space-y-16">
-                  <div className="group flex flex-col lg:flex-row lg:items-stretch gap-6 lg:gap-8 relative overflow-hidden bg-[#fafafa] p-6 md:p-12 rounded-3xl border border-gray-100">
+                  <div className="group flex flex-col lg:flex-row lg:items-stretch gap-6 lg:gap-8 relative overflow-hidden bg-surface-muted p-6 md:p-12 rounded-3xl border border-gray-100">
                     <div className="order-1 flex flex-col items-center text-center lg:w-[42%] lg:items-start lg:justify-between lg:text-left">
                       <div className="flex flex-col items-center lg:items-start">
                         <h2 className="text-[28px] lg:text-[clamp(22px,4vw,44px)] leading-tight font-semibold text-gray-900">
                           {freeConsultationTitle}
                         </h2>
-                        <p className="mt-3 text-[14px] lg:text-[clamp(14px,2.5vw,17px)] text-[#4b5563] lg:max-w-[92%]">
+                        <p className="mt-3 text-[14px] lg:text-[clamp(14px,2.5vw,17px)] text-ink-muted lg:max-w-[92%]">
                           {freeConsultationSubtitle}
                         </p>
                         <button
                           type="button"
                           onClick={() => setIsConsultModalOpen(true)}
-                          className="group/btn items-center justify-center gap-2 whitespace-nowrap rounded-full font-normal transition-colors duration-200 bg-[#007A6C] text-white hover:bg-[#005f54] h-11 px-5 text-sm mt-6 hidden lg:flex cursor-pointer shadow-sm"
+                          className="group/btn items-center justify-center gap-2 whitespace-nowrap rounded-full font-normal transition-colors duration-200 bg-action text-white hover:bg-action-hover h-11 px-5 text-sm mt-6 hidden lg:flex cursor-pointer shadow-sm"
                         >
                           <span>Get In Touch</span>
                           <ArrowRight className="size-4 shrink-0 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
@@ -910,7 +926,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                       <button
                         type="button"
                         onClick={() => setIsConsultModalOpen(true)}
-                        className="group/btn inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-normal transition-colors duration-200 bg-[#007A6C] text-white hover:bg-[#005f54] h-11 px-5 text-sm cursor-pointer shadow-sm"
+                        className="group/btn inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-normal transition-colors duration-200 bg-action text-white hover:bg-action-hover h-11 px-5 text-sm cursor-pointer shadow-sm"
                       >
                         <span>Get In Touch</span>
                         <ArrowRight className="size-4 shrink-0 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
@@ -1044,7 +1060,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                           <button
                             type="button"
                             onClick={() => setSearchQuery("")}
-                            className="rounded-full bg-[#007A6C] text-white px-5 py-2 text-xs font-semibold hover:bg-[#005f54] transition-colors cursor-pointer"
+                            className="rounded-full bg-action text-white px-5 py-2 text-xs font-semibold hover:bg-action-hover transition-colors cursor-pointer"
                           >
                             Clear Search
                           </button>
@@ -1075,7 +1091,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
           >
             <div className="flex items-center justify-between pb-4 border-b border-gray-100">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full bg-[#E6F8F6] flex items-center justify-center text-[#007A6C]">
+                <div className="w-9 h-9 rounded-full bg-surface-teal flex items-center justify-center text-action">
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div>
@@ -1107,7 +1123,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                     setIsConsultModalOpen(false);
                     setConsultSuccess(false);
                   }}
-                  className="rounded-full bg-[#007A6C] text-white px-7 py-3 text-sm font-semibold hover:bg-[#005f54] transition-colors cursor-pointer shadow-md"
+                  className="rounded-full bg-action text-white px-7 py-3 text-sm font-semibold hover:bg-action-hover transition-colors cursor-pointer shadow-md"
                 >
                   Done
                 </button>
@@ -1127,7 +1143,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                   <select
                     value={consultProcedure}
                     onChange={(e) => setConsultProcedure(e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 p-3 text-sm font-medium text-gray-900 focus:border-[#007A6C] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 p-3 text-sm font-medium text-gray-900 focus:border-action focus:bg-white focus:outline-none"
                   >
                     {ALL_TREATMENTS.map((t) => (
                       <option key={t.id} value={t.title}>
@@ -1147,7 +1163,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                     placeholder="e.g. John Doe"
                     value={consultName}
                     onChange={(e) => setConsultName(e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 p-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#007A6C] focus:outline-none"
+                    className="w-full rounded-xl border border-gray-200 p-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-action focus:outline-none"
                   />
                 </div>
 
@@ -1161,12 +1177,12 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                     placeholder="+91 98765 43210 or patient@email.com"
                     value={consultContact}
                     onChange={(e) => setConsultContact(e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 p-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#007A6C] focus:outline-none"
+                    className="w-full rounded-xl border border-gray-200 p-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-action focus:outline-none"
                   />
                 </div>
 
-                <div className="p-3 bg-teal-50/60 rounded-xl border border-teal-100 flex items-center gap-2.5 text-xs text-[#007A6C]">
-                  <Shield className="w-4 h-4 text-[#007A6C] shrink-0" />
+                <div className="p-3 bg-surface-teal/60 rounded-xl border border-border-teal flex items-center gap-2.5 text-xs text-action">
+                  <Shield className="w-4 h-4 text-action shrink-0" />
                   <span>100% Free Service · No Commissions · HIPAA & DPDP Protected</span>
                 </div>
 
@@ -1180,7 +1196,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                   </button>
                   <button
                     type="submit"
-                    className="rounded-full bg-[#007A6C] hover:bg-[#005f54] px-6 py-2.5 text-xs font-semibold text-white shadow-md transition-all cursor-pointer"
+                    className="rounded-full bg-action hover:bg-action-hover px-6 py-2.5 text-xs font-semibold text-white shadow-md transition-all cursor-pointer"
                   >
                     Submit Consultation Request
                   </button>

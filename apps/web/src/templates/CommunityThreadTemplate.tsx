@@ -5,16 +5,14 @@ import {
   ThumbsUp,
   MessageSquare,
   Eye,
-  CheckCircle2,
+  BadgeCheck,
   Share2,
   Stethoscope,
-  Sparkles,
+  FileText,
   Building2,
-  ArrowRight,
-  Star,
   Send,
-  Shield,
-  Check,
+  FileCheck,
+  ClipboardCheck,
   ArrowLeft,
 } from "lucide-react";
 import { SiteHeader } from "../components/SiteHeader.js";
@@ -37,16 +35,16 @@ export const CommunityThreadTemplate: React.FC<CommunityThreadTemplateProps> = (
 
   if (!thread) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col justify-between font-sans">
+      <div className="min-h-screen bg-surface-muted flex flex-col justify-between font-sans text-ink">
         <SiteHeader siteSettings={siteSettings} activePath="/community" />
         <div className="max-w-xl mx-auto py-20 px-4 text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Discussion Not Found</h1>
-          <p className="text-sm text-gray-600 mb-6">
+          <h1 className="text-2xl font-bold text-ink mb-2">Discussion Not Found</h1>
+          <p className="text-sm text-ink-muted mb-6">
             The requested community discussion thread may have been moved or is undergoing moderation.
           </p>
           <a
             href="/community"
-            className="inline-flex items-center gap-2 bg-[#007A6C] text-white px-6 py-2.5 rounded-full text-xs font-bold"
+            className="inline-flex items-center gap-2 bg-action hover:bg-action-hover text-white px-5 py-2.5 rounded-xl text-xs font-semibold transition-colors"
           >
             <ArrowLeft className="size-4" />
             <span>Return to Community</span>
@@ -62,7 +60,6 @@ export const CommunityThreadTemplate: React.FC<CommunityThreadTemplateProps> = (
   const [replies, setReplies] = useState<CommunityReply[]>(thread.replies || []);
   const [copied, setCopied] = useState(false);
 
-  // New reply form state
   const [replyText, setReplyText] = useState("");
   const [authorName, setAuthorName] = useState("");
   const [isDoctor, setIsDoctor] = useState(false);
@@ -104,19 +101,17 @@ export const CommunityThreadTemplate: React.FC<CommunityThreadTemplateProps> = (
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          threadId: thread.id,
-          authorName: authorName.trim() || (isDoctor ? "Specialist Physician" : "International Patient"),
-          authorRole: isDoctor ? "doctor" : "patient",
+          content: replyText.trim(),
+          authorName: authorName.trim() || (isDoctor ? "Specialist Doctor" : "Community Member"),
+          role: isDoctor ? "doctor" : "patient",
           specialty: isDoctor ? specialty.trim() : undefined,
           hospitalName: isDoctor ? hospitalName.trim() : undefined,
-          content: replyText.trim(),
-          isVerifiedDoctorResponse: isDoctor,
         }),
       });
 
       const json = await res.json();
       if (!res.ok) {
-        throw new Error(json.error || "Failed to post reply");
+        throw new Error(json.error || "Failed to post reply.");
       }
 
       setReplies((prev) => [...prev, json.data]);
@@ -124,13 +119,12 @@ export const CommunityThreadTemplate: React.FC<CommunityThreadTemplateProps> = (
       setReplySuccess(true);
       setTimeout(() => setReplySuccess(false), 4000);
     } catch (err: any) {
-      setReplyError(err.message || "Failed to post reply. Please try again.");
+      setReplyError(err.message || "Error submitting reply.");
     } finally {
       setSubmittingReply(false);
     }
   };
 
-  // Structured schema graph
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "QAPage",
@@ -140,26 +134,31 @@ export const CommunityThreadTemplate: React.FC<CommunityThreadTemplateProps> = (
       text: thread.content,
       answerCount: replies.length,
       upvoteCount: upvotes,
-      dateCreated: thread.createdAt,
+      datePublished: thread.createdAt,
       author: {
         "@type": "Person",
         name: thread.author.isAnonymous ? "Anonymous Patient" : thread.author.name,
       },
-      suggestedAnswer: replies.map((r) => ({
-        "@type": "Answer",
-        text: r.content,
-        dateCreated: r.createdAt,
-        upvoteCount: r.upvotes,
-        author: {
-          "@type": "Person",
-          name: r.author.name,
+      ...(replies.length > 0 && {
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: replies[0].content,
+          datePublished: replies[0].createdAt,
+          upvoteCount: replies[0].upvotes || 1,
+          author: {
+            "@type": "Person",
+            name: replies[0].author.name,
+          },
         },
-      })),
+      }),
     },
   };
 
+  const doctorReplies = replies.filter((r) => r.isVerifiedDoctorResponse);
+  const peerReplies = replies.filter((r) => !r.isVerifiedDoctorResponse);
+
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-gray-900 selection:bg-[#007A6C] selection:text-white flex flex-col">
+    <div className="min-h-screen bg-surface-muted font-sans text-ink selection:bg-surface-teal selection:text-action flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -167,40 +166,40 @@ export const CommunityThreadTemplate: React.FC<CommunityThreadTemplateProps> = (
       <SiteHeader siteSettings={siteSettings} activePath="/community" />
 
       {/* Breadcrumb Navigation */}
-      <div className="bg-white border-b border-gray-100 py-3 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto flex items-center gap-1.5 text-xs text-gray-500 overflow-x-auto">
-          <a href="/" className="hover:text-[#007A6C]">Home</a>
-          <ChevronRight className="size-3 text-gray-400 shrink-0" />
-          <a href="/community" className="hover:text-[#007A6C]">Community</a>
-          <ChevronRight className="size-3 text-gray-400 shrink-0" />
-          <span className="text-gray-400">{thread.category}</span>
-          <ChevronRight className="size-3 text-gray-400 shrink-0" />
-          <span className="text-gray-900 font-semibold truncate max-w-xs">{thread.title}</span>
+      <div className="bg-surface border-b border-border py-3 px-4 md:px-10">
+        <div className="max-w-[1324px] mx-auto flex items-center gap-1.5 text-xs text-ink-muted overflow-x-auto">
+          <a href="/" className="hover:text-action">Home</a>
+          <ChevronRight className="size-3 shrink-0" />
+          <a href="/community" className="hover:text-action">Community</a>
+          <ChevronRight className="size-3 shrink-0" />
+          <span>{thread.category}</span>
+          <ChevronRight className="size-3 shrink-0" />
+          <span className="text-ink font-semibold truncate max-w-xs">{thread.title}</span>
         </div>
       </div>
 
       {/* Main Container */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <main className="max-w-[1324px] mx-auto px-4 md:px-10 py-8 flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Thread & Answers (8 cols) */}
         <div className="lg:col-span-8 space-y-6">
           {/* Main Discussion Post */}
-          <article className="bg-white rounded-3xl border border-gray-100 p-6 sm:p-8 shadow-xs">
+          <article className="bg-surface rounded-xl border border-border p-6 sm:p-8">
             {/* Category & Status */}
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-teal-50 text-[#007A6C] border border-teal-100/60">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-border/70">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-surface-teal text-action border border-border-teal">
                   {thread.category}
                 </span>
                 {thread.isStory && (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-                    <Sparkles className="size-3 text-amber-500" />
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-md bg-surface-orange text-brand-orange-hover border border-border-orange">
+                    <FileText className="size-3.5" />
                     Patient Story
                   </span>
                 )}
               </div>
-              <span className="text-xs text-gray-400">
+              <time dateTime={thread.createdAt} className="text-xs text-ink-muted">
                 {formatUtcDate(thread.createdAt)}
-              </span>
+              </time>
             </div>
 
             {/* Author Section */}
@@ -208,63 +207,61 @@ export const CommunityThreadTemplate: React.FC<CommunityThreadTemplateProps> = (
               <img
                 src={thread.author.avatar || "/uploads/about/testi-review.webp"}
                 alt={thread.author.name}
-                className="size-11 rounded-full object-cover border border-gray-200"
+                className="size-11 rounded-full object-cover border border-border"
               />
               <div>
-                <div className="font-bold text-sm text-gray-900 flex items-center gap-1.5">
+                <div className="font-bold text-sm text-ink flex items-center gap-1.5">
                   <span>{thread.author.isAnonymous ? "Anonymous Patient" : thread.author.name}</span>
                   {thread.author.isVerifiedPatient && (
                     <span title="Verified Patient">
-                      <CheckCircle2 className="size-3.5 text-[#007A6C]" />
+                      <BadgeCheck className="size-4 text-action" />
                     </span>
                   )}
                 </div>
-                <div className="text-xs text-gray-500">
-                  Origin: <strong>{thread.author.country}</strong> {thread.author.countryCode && `(${thread.author.countryCode})`}
+                <div className="text-xs text-ink-muted">
+                  From <strong className="text-ink">{thread.author.country}</strong>{" "}
+                  {thread.author.countryCode && `(${thread.author.countryCode})`}
                 </div>
               </div>
             </div>
 
             {/* Title */}
-            <h1 className="text-xl sm:text-2xl font-black text-gray-900 leading-snug mb-4">
+            <h1 className="text-xl sm:text-2xl font-bold text-ink leading-snug mb-4">
               {thread.title}
             </h1>
 
-            {/* Story Details Card (if story) */}
+            {/* Story Details Strip */}
             {thread.isStory && thread.storyDetails && (
-              <div className="mb-6 p-4 bg-gray-50 border border-gray-200/80 rounded-2xl grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                <div>
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">Hospital</span>
-                  <span className="font-bold text-gray-900">{thread.storyDetails.hospitalName}</span>
+              <dl className="mb-6 grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border border border-border rounded-lg bg-surface-muted/60 text-xs">
+                <div className="p-3.5">
+                  <dt className="text-[11px] font-medium text-ink-muted">Hospital</dt>
+                  <dd className="font-semibold text-ink mt-0.5">{thread.storyDetails.hospitalName}</dd>
                 </div>
-                <div>
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">Total Cost</span>
-                  <span className="font-black text-[#007A6C] text-sm">{thread.storyDetails.costUsd}</span>
+                <div className="p-3.5">
+                  <dt className="text-[11px] font-medium text-ink-muted">Total Cost</dt>
+                  <dd className="font-bold text-action text-sm tabular-nums mt-0.5">{thread.storyDetails.costUsd}</dd>
                 </div>
-                <div>
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">Recovery Time</span>
-                  <span className="font-bold text-gray-900">{thread.storyDetails.recoveryDays} Days</span>
+                <div className="p-3.5">
+                  <dt className="text-[11px] font-medium text-ink-muted">Recovery Time</dt>
+                  <dd className="font-semibold text-ink tabular-nums mt-0.5">{thread.storyDetails.recoveryDays} Days</dd>
                 </div>
-                <div>
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">Rating</span>
-                  <span className="font-bold text-amber-600 flex items-center gap-1">
-                    <Star className="size-3.5 fill-amber-400 text-amber-400" />
-                    {thread.storyDetails.rating}.0 / 5
-                  </span>
+                <div className="p-3.5">
+                  <dt className="text-[11px] font-medium text-ink-muted">Patient Rating</dt>
+                  <dd className="font-bold text-ink tabular-nums mt-0.5">{thread.storyDetails.rating}.0 / 5</dd>
                 </div>
-              </div>
+              </dl>
             )}
 
             {/* Full Content */}
-            <div className="text-sm text-gray-700 leading-relaxed whitespace-pre-line space-y-3 mb-6">
+            <div className="text-sm text-ink leading-relaxed whitespace-pre-line space-y-3 mb-6">
               {thread.content}
             </div>
 
             {/* Tags */}
             {thread.tags && thread.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2 mb-6 pt-2 border-t border-gray-100">
+              <div className="flex flex-wrap gap-2 mb-6 pt-3 border-t border-border/70">
                 {thread.tags.map((tag, idx) => (
-                  <span key={idx} className="text-xs font-semibold text-gray-500 bg-gray-50 px-2.5 py-1 rounded-md">
+                  <span key={idx} className="text-xs font-medium text-ink-muted bg-surface-muted px-2.5 py-1 rounded-md border border-border/70">
                     #{tag}
                   </span>
                 ))}
@@ -272,22 +269,22 @@ export const CommunityThreadTemplate: React.FC<CommunityThreadTemplateProps> = (
             )}
 
             {/* Post Engagement Bar */}
-            <div className="flex items-center justify-between pt-4 border-t border-gray-100 text-xs">
+            <div className="flex items-center justify-between pt-4 border-t border-border/70 text-xs">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={handleUpvote}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-bold transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-semibold transition-colors cursor-pointer ${
                     hasUpvoted
-                      ? "bg-[#007A6C] text-white shadow-xs"
-                      : "bg-gray-100 hover:bg-gray-200 text-gray-800"
+                      ? "bg-action text-white"
+                      : "bg-surface-muted hover:bg-surface-teal text-ink border border-border"
                   }`}
                 >
                   <ThumbsUp className={`size-3.5 ${hasUpvoted ? "fill-white" : ""}`} />
-                  <span>Helpful ({upvotes})</span>
+                  <span className="tabular-nums">Helpful ({upvotes})</span>
                 </button>
 
-                <span className="text-gray-400 flex items-center gap-1">
+                <span className="text-ink-muted flex items-center gap-1 tabular-nums">
                   <Eye className="size-3.5" />
                   <span>{thread.viewsCount} views</span>
                 </span>
@@ -296,128 +293,124 @@ export const CommunityThreadTemplate: React.FC<CommunityThreadTemplateProps> = (
               <button
                 type="button"
                 onClick={handleShare}
-                className="inline-flex items-center gap-1.5 text-gray-600 hover:text-[#007A6C] px-3 py-1.5 rounded-full hover:bg-gray-50 font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-ink-muted hover:text-action px-3 py-1.5 rounded-lg hover:bg-surface-muted font-semibold cursor-pointer"
               >
-                {copied ? <Check className="size-3.5 text-emerald-600" /> : <Share2 className="size-3.5" />}
+                {copied ? <ClipboardCheck className="size-3.5 text-action" /> : <Share2 className="size-3.5" />}
                 <span>{copied ? "Link Copied" : "Share"}</span>
               </button>
             </div>
           </article>
 
           {/* Doctor Verified Answers Section */}
-          {replies.some((r) => r.isVerifiedDoctorResponse) && (
+          {doctorReplies.length > 0 && (
             <div className="space-y-4">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-emerald-900 flex items-center gap-2">
-                <Stethoscope className="size-4 text-emerald-600" />
+              <h2 className="text-sm font-bold text-ink flex items-center gap-2">
+                <Stethoscope className="size-4 text-action" />
                 <span>Verified Doctor &amp; Clinical Specialist Answers</span>
               </h2>
 
-              {replies
-                .filter((r) => r.isVerifiedDoctorResponse)
-                .map((reply) => (
-                  <div
-                    key={reply.id}
-                    className="bg-gradient-to-r from-emerald-50/90 to-teal-50/60 border border-emerald-200 rounded-3xl p-6 shadow-xs space-y-3"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <img
-                          src={reply.author.avatar || "/uploads/doctors/doctor-2220.jpg"}
-                          alt={reply.author.name}
-                          className="size-11 rounded-full object-cover border-2 border-emerald-500 shrink-0"
-                        />
-                        <div>
-                          <div className="font-bold text-sm text-emerald-950 flex items-center gap-1.5">
-                            <span>{reply.author.name}</span>
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white uppercase">
-                              Verified Doctor
-                            </span>
-                          </div>
-                          <p className="text-xs text-emerald-800">{reply.author.specialty || "Specialist Surgeon"}</p>
-                          <p className="text-[11px] text-emerald-700 font-medium">{reply.author.hospitalName}</p>
+              {doctorReplies.map((reply) => (
+                <div
+                  key={reply.id}
+                  className="bg-surface border border-border-teal rounded-xl p-6 space-y-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border/70">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={reply.author.avatar || "/uploads/doctors/doctor-2220.jpg"}
+                        alt={reply.author.name}
+                        className="size-11 rounded-full object-cover object-top border border-border-teal shrink-0"
+                      />
+                      <div>
+                        <div className="font-bold text-sm text-ink flex flex-wrap items-center gap-2">
+                          <span>{reply.author.name}</span>
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-surface-teal text-action border border-border-teal">
+                            Verified Doctor
+                          </span>
                         </div>
+                        <p className="text-xs text-ink-muted">{reply.author.specialty || "Specialist Surgeon"}</p>
+                        <p className="text-[11px] text-ink-muted font-medium">{reply.author.hospitalName}</p>
                       </div>
-                      <span className="text-[11px] text-emerald-700 font-medium">
-                        {formatUtcDate(reply.createdAt)}
-                      </span>
                     </div>
-
-                    <div className="text-sm text-gray-800 leading-relaxed whitespace-pre-line pl-2 border-l-2 border-emerald-400">
-                      {reply.content}
-                    </div>
-
-                    <div className="pt-2 flex items-center justify-between text-xs">
-                      <span className="text-[11px] text-emerald-800 italic">
-                        Accredited Clinical Opinion for International Medical Travelers
-                      </span>
-                      {reply.author.doctorId && (
-                        <a
-                          href={`/doctors/${reply.author.doctorId}`}
-                          className="inline-flex items-center gap-1 font-bold text-[#007A6C] hover:underline"
-                        >
-                          <span>Doctor Profile</span>
-                          <ArrowRight className="size-3" />
-                        </a>
-                      )}
-                    </div>
+                    <time dateTime={reply.createdAt} className="text-xs text-ink-muted">
+                      {formatUtcDate(reply.createdAt)}
+                    </time>
                   </div>
-                ))}
+
+                  <div className="text-sm text-ink leading-relaxed whitespace-pre-line">
+                    {reply.content}
+                  </div>
+
+                  <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs border-t border-border/60">
+                    <span className="text-[11px] text-ink-muted">
+                      Accredited clinical perspective for international patients
+                    </span>
+                    {reply.author.doctorId && (
+                      <a
+                        href={`/doctors/${reply.author.doctorId}`}
+                        className="inline-flex items-center gap-1 font-semibold text-action hover:underline"
+                      >
+                        <span>Doctor Profile</span>
+                        <ChevronRight className="size-3.5" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
 
           {/* Peer Community Replies */}
           <div id="replies" className="space-y-4">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-gray-800 flex items-center gap-2">
-              <MessageSquare className="size-4 text-[#007A6C]" />
-              <span>Community Replies ({replies.filter((r) => !r.isVerifiedDoctorResponse).length})</span>
+            <h2 className="text-sm font-bold text-ink flex items-center gap-2">
+              <MessageSquare className="size-4 text-action" />
+              <span>Community Replies ({peerReplies.length})</span>
             </h2>
 
-            {replies.filter((r) => !r.isVerifiedDoctorResponse).length === 0 ? (
-              <div className="bg-white rounded-2xl border border-gray-100 p-6 text-center text-xs text-gray-500">
+            {peerReplies.length === 0 ? (
+              <div className="bg-surface rounded-xl border border-border p-6 text-center text-xs text-ink-muted">
                 No peer replies yet. Share your experience or advice below.
               </div>
             ) : (
               <div className="space-y-3">
-                {replies
-                  .filter((r) => !r.isVerifiedDoctorResponse)
-                  .map((reply) => (
-                    <div key={reply.id} className="bg-white rounded-2xl border border-gray-100 p-5 shadow-2xs space-y-2">
-                      <div className="flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-2">
-                          <img
-                            src={reply.author.avatar || "/uploads/about/testi-review.webp"}
-                            alt={reply.author.name}
-                            className="size-7 rounded-full object-cover border border-gray-200"
-                          />
-                          <span className="font-bold text-gray-900">{reply.author.name}</span>
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 capitalize">
-                            {reply.author.role}
-                          </span>
-                        </div>
-                        <span className="text-[11px] text-gray-400">
-                          {formatUtcDate(reply.createdAt)}
+                {peerReplies.map((reply) => (
+                  <div key={reply.id} className="bg-surface rounded-xl border border-border p-5 space-y-2.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-2">
+                        <img
+                          src={reply.author.avatar || "/uploads/about/testi-review.webp"}
+                          alt={reply.author.name}
+                          className="size-7 rounded-full object-cover border border-border"
+                        />
+                        <span className="font-semibold text-ink">{reply.author.name}</span>
+                        <span className="text-[11px] px-2 py-0.5 rounded-md bg-surface-muted text-ink-muted border border-border capitalize">
+                          {reply.author.role}
                         </span>
                       </div>
-                      <p className="text-xs text-gray-700 leading-relaxed whitespace-pre-line pl-9">
-                        {reply.content}
-                      </p>
+                      <time dateTime={reply.createdAt} className="text-[11px] text-ink-muted">
+                        {formatUtcDate(reply.createdAt)}
+                      </time>
                     </div>
-                  ))}
+                    <p className="text-xs sm:text-sm text-ink-muted leading-relaxed whitespace-pre-line pl-9">
+                      {reply.content}
+                    </p>
+                  </div>
+                ))}
               </div>
             )}
           </div>
 
           {/* Add Reply Form */}
-          <div className="bg-white rounded-3xl border border-gray-100 p-6 shadow-xs space-y-4">
-            <h3 className="text-sm font-bold text-gray-900">Add Your Answer or Experience</h3>
+          <div className="bg-surface rounded-xl border border-border p-6 space-y-4">
+            <h3 className="text-sm font-bold text-ink">Add Your Answer or Experience</h3>
 
             {replySuccess && (
-              <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl font-semibold">
-                Your response has been added to the discussion!
+              <div className="p-3 bg-surface-teal border border-border-teal text-action text-xs rounded-lg font-semibold">
+                Your response has been added to the discussion.
               </div>
             )}
             {replyError && (
-              <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl font-semibold">
+              <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-lg font-semibold">
                 {replyError}
               </div>
             )}
@@ -428,19 +421,19 @@ export const CommunityThreadTemplate: React.FC<CommunityThreadTemplateProps> = (
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
                 placeholder="Share your advice, recovery experience, or clinical insight..."
-                className="w-full text-xs p-3.5 bg-gray-50 border border-gray-200 rounded-2xl outline-none focus:bg-white focus:border-[#007A6C] transition-colors resize-none"
+                className="w-full text-xs sm:text-sm p-3.5 bg-surface-muted border border-border rounded-xl outline-none focus:bg-surface focus:border-action transition-colors resize-none"
                 required
               />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-700 mb-1">Your Name</label>
+                  <label className="block text-xs font-semibold text-ink mb-1">Your Name</label>
                   <input
                     type="text"
                     value={authorName}
                     onChange={(e) => setAuthorName(e.target.value)}
                     placeholder="e.g. Michael T."
-                    className="w-full text-xs px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:bg-white focus:border-[#007A6C]"
+                    className="w-full text-xs px-3 py-2 bg-surface-muted border border-border rounded-lg outline-none focus:bg-surface focus:border-action"
                   />
                 </div>
 
@@ -450,9 +443,9 @@ export const CommunityThreadTemplate: React.FC<CommunityThreadTemplateProps> = (
                       type="checkbox"
                       checked={isDoctor}
                       onChange={(e) => setIsDoctor(e.target.checked)}
-                      className="size-4 rounded text-[#007A6C] focus:ring-[#007A6C] cursor-pointer"
+                      className="size-4 rounded text-action focus:ring-action cursor-pointer"
                     />
-                    <span className="font-bold text-gray-800">I am a Medical Doctor / Specialist</span>
+                    <span className="font-semibold text-ink">I am a Medical Doctor / Specialist</span>
                   </label>
                 </div>
               </div>
@@ -460,37 +453,37 @@ export const CommunityThreadTemplate: React.FC<CommunityThreadTemplateProps> = (
               {isDoctor && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1">Medical Specialty</label>
+                    <label className="block text-xs font-semibold text-ink mb-1">Medical Specialty</label>
                     <input
                       type="text"
                       value={specialty}
                       onChange={(e) => setSpecialty(e.target.value)}
                       placeholder="e.g. Plastic Surgeon"
-                      className="w-full text-xs px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:bg-white focus:border-[#007A6C]"
+                      className="w-full text-xs px-3 py-2 bg-surface-muted border border-border rounded-lg outline-none focus:bg-surface focus:border-action"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-gray-700 mb-1">Hospital / Clinic</label>
+                    <label className="block text-xs font-semibold text-ink mb-1">Hospital / Clinic</label>
                     <input
                       type="text"
                       value={hospitalName}
                       onChange={(e) => setHospitalName(e.target.value)}
                       placeholder="e.g. Yanhee Hospital"
-                      className="w-full text-xs px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:bg-white focus:border-[#007A6C]"
+                      className="w-full text-xs px-3 py-2 bg-surface-muted border border-border rounded-lg outline-none focus:bg-surface focus:border-action"
                     />
                   </div>
                 </div>
               )}
 
-              <div className="pt-2 flex items-center justify-between">
-                <span className="text-[11px] text-gray-400">
+              <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-[11px] text-ink-muted">
                   Protected under DPDP Act 2023. Keep medical advice educational.
                 </span>
 
                 <button
                   type="submit"
                   disabled={submittingReply}
-                  className="inline-flex items-center gap-2 bg-[#007A6C] hover:bg-[#006357] text-white font-bold text-xs px-6 py-2.5 rounded-full shadow-xs transition-all cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-2 bg-action hover:bg-action-hover text-white font-semibold text-xs px-5 py-2.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <Send className="size-3.5" />
                   <span>{submittingReply ? "Posting..." : "Post Reply"}</span>
@@ -501,38 +494,37 @@ export const CommunityThreadTemplate: React.FC<CommunityThreadTemplateProps> = (
         </div>
 
         {/* Right Sidebar (4 cols) */}
-        <aside className="lg:col-span-4 space-y-6">
-          {/* Back to Community Link */}
+        <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-[124px] lg:self-start lg:max-h-[calc(100vh-8.5rem)] lg:overflow-y-auto lg:pr-1">
           <a
             href="/community"
-            className="inline-flex items-center gap-2 text-xs font-bold text-[#007A6C] hover:underline"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-action hover:underline"
           >
             <ArrowLeft className="size-3.5" />
             <span>Back to All Community Discussions</span>
           </a>
 
           {/* Need Direct Hospital Quote */}
-          <div className="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/80 rounded-3xl p-5 space-y-3">
-            <div className="flex items-center gap-2 text-amber-800 font-bold text-xs uppercase tracking-wider">
-              <Building2 className="size-4 text-[#FF6D1B]" />
+          <div className="bg-surface rounded-xl border border-border p-5 space-y-3">
+            <div className="flex items-center gap-2 text-ink font-bold text-sm">
+              <Building2 className="size-4 text-brand-orange-alt" />
               <span>Direct Hospital Estimates</span>
             </div>
-            <p className="text-xs text-gray-700 leading-relaxed">
+            <p className="text-xs text-ink-muted leading-relaxed">
               Seeking an official surgical estimate or pre-travel medical opinion? Akeezo coordinates direct hospital rates with accredited centers in Bangkok, Istanbul, and Delhi.
             </p>
             <a
               href="/#opinion"
-              className="w-full inline-flex items-center justify-center gap-1.5 bg-[#FF6D1B] hover:bg-[#e65c0d] text-white font-bold text-xs py-2.5 rounded-full shadow-xs transition-all"
+              className="w-full inline-flex items-center justify-center gap-1.5 bg-brand-orange-alt hover:bg-brand-orange text-white font-semibold text-xs py-2.5 rounded-xl transition-colors"
             >
               <span>Get Free Second Opinion</span>
-              <ArrowRight className="size-3" />
+              <ChevronRight className="size-3.5" />
             </a>
           </div>
 
           {/* Safety Disclaimer */}
-          <div className="bg-white rounded-3xl border border-gray-100 p-5 shadow-xs text-xs space-y-2 text-gray-500">
-            <div className="flex items-center gap-1.5 font-bold text-gray-800">
-              <Shield className="size-4 text-emerald-600" />
+          <div className="bg-surface rounded-xl border border-border p-5 text-xs space-y-2 text-ink-muted">
+            <div className="flex items-center gap-2 font-semibold text-ink">
+              <FileCheck className="size-4 text-action" />
               <span>Medical Forum Guidelines</span>
             </div>
             <p className="text-[11px] leading-relaxed">

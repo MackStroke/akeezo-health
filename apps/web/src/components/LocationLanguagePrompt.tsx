@@ -124,10 +124,10 @@ export function LocationLanguagePrompt(): React.ReactElement | null {
       <div
         role="status"
         aria-live="polite"
-        className="fixed bottom-24 right-4 sm:right-6 z-[9990] max-w-sm rounded-2xl bg-[#061E1B] text-white p-4 shadow-2xl border border-[#00C7BE]/30 backdrop-blur-md animate-in fade-in slide-in-from-bottom-4 duration-300 font-sans"
+        className="fixed bottom-24 right-4 sm:right-6 z-[9990] max-w-sm rounded-2xl bg-navy text-white p-4 shadow-2xl border border-brand-teal/30 backdrop-blur-md animate-in fade-in slide-in-from-bottom-4 duration-300 font-sans"
       >
         <div className="flex items-start gap-3">
-          <div className="size-8 rounded-full bg-[#00C7BE]/20 flex items-center justify-center shrink-0 text-[#00C7BE]">
+          <div className="size-8 rounded-full bg-brand-teal/20 flex items-center justify-center shrink-0 text-brand-teal">
             <Globe className="size-4" />
           </div>
           <div className="flex-1 min-w-0">
@@ -138,7 +138,7 @@ export function LocationLanguagePrompt(): React.ReactElement | null {
               <button
                 type="button"
                 onClick={handleUndoAuto}
-                className="text-xs font-bold text-[#00C7BE] hover:underline cursor-pointer"
+                className="text-xs font-bold text-brand-teal hover:underline cursor-pointer"
               >
                 Switch back to English
               </button>

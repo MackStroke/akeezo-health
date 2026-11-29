@@ -13,9 +13,9 @@ const buttonVariants = cva(
         action:
           "bg-action text-white hover:bg-action-hover active:translate-y-px shadow-sm",
         orange:
-          "bg-action-accent text-white hover:bg-[#943a00] active:translate-y-px shadow-sm",
+          "bg-action-accent text-white hover:bg-action-accent/90 active:translate-y-px shadow-sm",
         secondary:
-          "bg-surface-teal text-action hover:bg-[#d4f2ee] active:translate-y-px",
+          "bg-surface-teal text-action hover:bg-surface-teal/80 active:translate-y-px",
         outline:
           "border border-border bg-white text-ink hover:bg-surface-muted hover:text-action active:translate-y-px",
         ghost:

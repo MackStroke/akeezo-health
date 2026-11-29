@@ -492,17 +492,19 @@ export const HomeTemplate: React.FC<HomeTemplateProps> = ({ data }) => {
               </div>
             </div>
 
-            {/* Pagination Dots */}
+            {/* Pagination Dots (Animated Dot Style) */}
             {maxIndex > 0 && (
-              <div className="flex items-center justify-center gap-1.5 mt-4">
+              <div className="flex items-center justify-center gap-2 mt-5">
                 {Array.from({ length: maxIndex + 1 }).map((_, idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => setCarouselIndex(idx)}
                     aria-label={`Go to slide ${idx + 1}`}
-                    className={`h-2 rounded-full transition-all cursor-pointer ${
-                      carouselIndex === idx ? "w-6 bg-brand-orange" : "w-2 bg-slate-300 hover:bg-slate-400"
+                    className={`rounded-full transition-all duration-300 cursor-pointer ${
+                      carouselIndex === idx
+                        ? "w-2.5 h-2.5 bg-brand-orange scale-125 ring-2 ring-brand-orange/30 shadow-xs"
+                        : "w-2 h-2 bg-slate-300 hover:bg-slate-400"
                     }`}
                   />
                 ))}
@@ -748,7 +750,7 @@ export const HomeTemplate: React.FC<HomeTemplateProps> = ({ data }) => {
 
       <section id="visa" className="py-10" aria-label="Treatment Planning Coordination">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-8">
-          <div className="relative overflow-hidden rounded-[30px] bg-gradient-to-r from-navy via-action to-[#009180] p-8 sm:p-14 text-white shadow-xl">
+          <div className="relative overflow-hidden rounded-[30px] bg-gradient-to-r from-navy via-action to-brand-teal p-8 sm:p-14 text-white shadow-xl">
             {/* Subtle decorative glow circle in corner */}
             <div className="absolute -right-20 -top-20 size-80 rounded-full bg-brand-teal/20 blur-3xl pointer-events-none" aria-hidden="true" />
             <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">

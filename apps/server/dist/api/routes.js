@@ -4,6 +4,7 @@ import { RouteEntry, ContentRevision, Page, SiteSettings, ChangelogModel, BlogPo
 import { getDoctorDetail, getHospitalDetail, CURATED_COMMUNITY_THREADS, getCommunityThreadBySlug, ALL_DESTINATIONS, getDestinationDetail } from "@akeezo/contracts";
 import { toSafeSiteSettings } from "../ssr/renderer.js";
 import { SEED_TREATMENTS } from "../seeds/pageCmsSeedData.js";
+import { resolveAboutStats } from "../utils/aboutStats.js";
 import { caseManagementRouter } from "./caseManagementRoutes.js";
 import { authRouter } from "./authRoutes.js";
 import { cmsAdminRouter } from "./cmsAdminRoutes.js";
@@ -27,6 +28,32 @@ apiRouter.get("/health", (_req, res) => {
         }
     });
 });
+const COUNTRY_TO_CURRENCY = {
+    US: { currency: "USD", symbol: "$" },
+    IN: { currency: "INR", symbol: "₹" },
+    GB: { currency: "GBP", symbol: "£" },
+    AE: { currency: "AED", symbol: "د.إ" },
+    SA: { currency: "SAR", symbol: "﷼" },
+    BD: { currency: "BDT", symbol: "৳" },
+    NG: { currency: "NGN", symbol: "₦" },
+    KE: { currency: "KES", symbol: "KSh" },
+    EU: { currency: "EUR", symbol: "€" },
+    FR: { currency: "EUR", symbol: "€" },
+    DE: { currency: "EUR", symbol: "€" },
+    ES: { currency: "EUR", symbol: "€" },
+    OM: { currency: "OMR", symbol: "ر.ع." },
+    AU: { currency: "AUD", symbol: "A$" },
+    CA: { currency: "CAD", symbol: "C$" },
+    TR: { currency: "TRY", symbol: "₺" },
+    TH: { currency: "THB", symbol: "฿" },
+    RU: { currency: "RUB", symbol: "₽" },
+    QA: { currency: "QAR", symbol: "ر.ق" },
+    KW: { currency: "KWD", symbol: "د.ك" },
+    BH: { currency: "BHD", symbol: ".د.ب" },
+    EG: { currency: "EGP", symbol: "£" },
+    IQ: { currency: "IQD", symbol: "ع.د" },
+    MX: { currency: "MXN", symbol: "$" },
+};
 // Location and Geo IP resolution endpoint
 apiRouter.get("/geo", (req, res) => {
     const countryHeader = req.headers["x-vercel-ip-country"] ||
@@ -34,12 +61,16 @@ apiRouter.get("/geo", (req, res) => {
         req.headers["x-country-code"] ||
         req.headers["x-real-ip-country"] ||
         "";
+    const code = countryHeader ? countryHeader.toUpperCase() : null;
+    const currencyInfo = code && COUNTRY_TO_CURRENCY[code] ? COUNTRY_TO_CURRENCY[code] : null;
     const acceptLang = req.headers["accept-language"] || "";
     const clientIp = req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
         req.socket.remoteAddress ||
         "";
     res.status(200).json({
-        countryCode: countryHeader ? countryHeader.toUpperCase() : null,
+        countryCode: code,
+        currencyCode: currencyInfo?.currency || null,
+        currencySymbol: currencyInfo?.symbol || null,
         acceptLanguage: acceptLang,
         clientIp
     });
@@ -837,6 +868,12 @@ apiRouter.get("/route", async (req, res) => {
                     }
                     catch { }
                 }
+                const { stats: resolvedStats, liveStats } = await resolveAboutStats(aboutPayload.stats);
+                aboutPayload = {
+                    ...aboutPayload,
+                    stats: resolvedStats,
+                    liveStats,
+                };
                 const aboutDto = {
                     pageKind: "about",
                     path: normalizedPath,
@@ -1168,12 +1205,21 @@ apiRouter.get("/route", async (req, res) => {
             robots: "index,follow",
             schemaKind: "MedicalWebPage"
         };
+        let finalPayload = revision?.payload || {};
+        if (routeEntry.pageKind === "about" || normalizedPath === "/about" || normalizedPath === "/about-us") {
+            const { stats, liveStats } = await resolveAboutStats(finalPayload.stats);
+            finalPayload = {
+                ...finalPayload,
+                stats,
+                liveStats,
+            };
+        }
         const dto = {
             pageKind: routeEntry.pageKind,
             path: routeEntry.path,
             locale: routeEntry.locale || "en",
             seo,
-            payload: revision?.payload || {},
+            payload: finalPayload,
             revisionId: revision?._id?.toString(),
             siteSettings,
             statusCode: routeEntry.statusCode || 200

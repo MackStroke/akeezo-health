@@ -36,17 +36,31 @@ export const LegalLayout: React.FC<LegalLayoutProps> = ({
   children
 }) => {
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", backgroundColor: "#f8fafc" }}>
+    <div className="w-full flex flex-col flex-1 bg-[#f8fafc]" style={{ display: "flex", flexDirection: "column", flex: 1, backgroundColor: "#f8fafc" }}>
       {/* Hero Header */}
       <section
+        className="w-full bg-navy text-white border-b border-white/10"
         style={{
           backgroundColor: "var(--navy)",
           color: "#ffffff",
-          padding: "48px 0 56px 0",
           borderBottom: "1px solid rgba(255, 255, 255, 0.1)"
         }}
       >
-        <div className="container" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+        <div
+          className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12 lg:py-14 flex flex-col gap-3"
+          style={{
+            maxWidth: "1280px",
+            marginLeft: "auto",
+            marginRight: "auto",
+            paddingLeft: "clamp(16px, 4vw, 32px)",
+            paddingRight: "clamp(16px, 4vw, 32px)",
+            paddingTop: "40px",
+            paddingBottom: "48px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "12px"
+          }}
+        >
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             <span
               style={{
@@ -77,7 +91,19 @@ export const LegalLayout: React.FC<LegalLayoutProps> = ({
       </section>
 
       {/* Main Body */}
-      <div className="container" style={{ padding: "40px var(--page-gutter) 80px", flex: 1 }}>
+      <div
+        className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:py-12 flex-1 w-full"
+        style={{
+          maxWidth: "1280px",
+          marginLeft: "auto",
+          marginRight: "auto",
+          paddingLeft: "clamp(16px, 4vw, 32px)",
+          paddingRight: "clamp(16px, 4vw, 32px)",
+          paddingTop: "40px",
+          paddingBottom: "80px",
+          flex: 1
+        }}
+      >
         <div className="flex flex-col lg:grid lg:grid-cols-12 gap-8 items-start w-full">
           {/* Left Sticky Sidebar */}
           <aside className="w-full lg:col-span-4 flex flex-col gap-6 lg:sticky lg:top-[90px]">

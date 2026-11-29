@@ -8,6 +8,7 @@ import { RouteEntry, ContentRevision, Page, SiteSettings, ChangelogModel, BlogPo
 import { SiteSettingsSchema, DEFAULT_CAROUSEL_SLIDES, generateWebsiteThemeCss, getGoogleFontUrl, getDoctorDetail, getHospitalDetail, CURATED_COMMUNITY_THREADS, getCommunityThreadBySlug, ALL_DESTINATIONS, getDestinationDetail } from "@akeezo/contracts";
 import { env } from "../config/env.js";
 import { SEED_TREATMENTS } from "../seeds/pageCmsSeedData.js";
+import { resolveAboutStats } from "../utils/aboutStats.js";
 function getSafePaths() {
     try {
         if (typeof import.meta !== "undefined" && import.meta?.url && import.meta.url.startsWith("file:")) {
@@ -139,7 +140,8 @@ export function toSafeSiteSettings(doc) {
         directoryDoctors: doc?.directoryDoctors || undefined,
         directoryHospitals: doc?.directoryHospitals || undefined,
         directoryTreatments: doc?.directoryTreatments || undefined,
-        directoryDestinations: doc?.directoryDestinations || undefined
+        directoryDestinations: doc?.directoryDestinations || undefined,
+        currencySettings: doc?.currencySettings || undefined
     });
 }
 export function renderFallback500Html(siteSettings) {
@@ -440,12 +442,21 @@ export async function handleSsr(req, res, next) {
                 robots: "index,follow",
                 schemaKind: "MedicalWebPage"
             };
+            let resolvedRoutePayload = revision?.payload || {};
+            if (routeEntry.pageKind === "about" || normalizedPath === "/about" || normalizedPath === "/about-us") {
+                const { stats, liveStats } = await resolveAboutStats(resolvedRoutePayload.stats);
+                resolvedRoutePayload = {
+                    ...resolvedRoutePayload,
+                    stats,
+                    liveStats,
+                };
+            }
             dto = {
                 pageKind: routeEntry.pageKind,
                 path: routeEntry.path,
                 locale: routeEntry.locale || "en",
                 seo,
-                payload: revision?.payload || {},
+                payload: resolvedRoutePayload,
                 revisionId: revision?._id?.toString(),
                 siteSettings,
                 statusCode: routeEntry.statusCode || 200
@@ -927,6 +938,7 @@ export async function handleSsr(req, res, next) {
         else if (normalizedPath === "/about" || normalizedPath === "/about-us") {
             statusCode = 200;
             const revData = await getFallbackPageRevision("about");
+            const { stats: resolvedStats, liveStats } = await resolveAboutStats(revData?.payload?.stats);
             dto = {
                 pageKind: "about",
                 path: normalizedPath,
@@ -941,7 +953,9 @@ export async function handleSsr(req, res, next) {
                 payload: {
                     ...(revData?.payload || {}),
                     headline: revData?.payload?.headline || "Hey! We're AKEEZO",
-                    subheadline: revData?.payload?.subheadline || "We're a team of patient advocates, healthcare researchers, and travel experts — obsessed with one thing: making world-class medical care reachable for anyone, anywhere."
+                    subheadline: revData?.payload?.subheadline || "We're a team of patient advocates, healthcare researchers, and travel experts — obsessed with one thing: making world-class medical care reachable for anyone, anywhere.",
+                    stats: resolvedStats,
+                    liveStats,
                 },
                 siteSettings,
                 statusCode: 200

@@ -131,7 +131,7 @@ export function ContactTemplate({ data }: ContactTemplateProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FDFCFB] flex flex-col font-sans text-gray-900 selection:bg-brand-orange/20 selection:text-brand-orange-hover">
+    <div className="min-h-screen bg-background flex flex-col font-sans text-ink selection:bg-brand-orange/20 selection:text-brand-orange-hover">
       {/* JSON-LD Schema for ContactPage */}
       <script
         type="application/ld+json"

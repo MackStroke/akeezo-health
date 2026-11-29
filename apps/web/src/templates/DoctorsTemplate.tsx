@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import type { PublicRouteResponseDTO } from "@akeezo/contracts";
 import {
   Search,
@@ -18,6 +18,7 @@ import {
 import { SiteHeader } from "../components/SiteHeader.js";
 import { SiteFooter } from "../components/SiteFooter.js";
 import { DiscardConfirmDialog } from "../components/DiscardConfirmDialog.js";
+import { scrollToSectionWithHeaderOffset } from "../components/StickySectionSubnav.js";
 import {
   ALL_DOCTORS,
   TOP_DOCTORS,
@@ -30,6 +31,46 @@ import {
 export interface DoctorsTemplateProps {
   data: PublicRouteResponseDTO;
 }
+
+/** Theme-controlled Akeezo verification badge displayed on doctor cards using the site favicon mark. */
+const DoctorTopBadge: React.FC<{ specialty: string; compact?: boolean }> = ({
+  specialty,
+  compact = false,
+}) => {
+  const shortSpecialty = specialty.split("/")[0].trim();
+  return (
+    <div
+      className={`inline-flex items-center gap-1.5 rounded-full bg-surface/95 backdrop-blur-xs border border-border-teal shadow-sm ${
+        compact ? "pl-1 pr-2 py-0.5" : "pl-1 pr-2.5 py-1"
+      }`}
+    >
+      <span
+        className={`rounded-full bg-action p-0.5 flex items-center justify-center shrink-0 overflow-hidden ${
+          compact ? "w-5 h-5" : "w-6 h-6"
+        }`}
+      >
+        <img
+          src="/logo/favicon.svg"
+          alt="Akeezo"
+          draggable={false}
+          className="w-full h-full rounded-full object-contain"
+        />
+      </span>
+      <div className="leading-[1.1] text-left min-w-0">
+        <div className={`font-bold text-action ${compact ? "text-[8px]" : "text-[9px]"}`}>
+          Top Doctor
+        </div>
+        <div
+          className={`font-semibold text-ink truncate ${
+            compact ? "text-[8px] max-w-[76px]" : "text-[9px] max-w-[88px]"
+          }`}
+        >
+          {shortSpecialty}
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
   const rawPayload = (data.payload as any) || {};
@@ -76,6 +117,26 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
   // Top Doctors Slider state
   const [_topDoctorIndex, setTopDoctorIndex] = useState(0);
   const topSliderRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const slider = topSliderRef.current;
+    if (!slider) return;
+    const handleScroll = () => {
+      const scrollLeft = slider.scrollLeft;
+      const cardWidth = 280 + 20;
+      const newIndex = Math.round(scrollLeft / cardWidth);
+      setTopDoctorIndex(Math.min(TOP_DOCTORS.length - 1, Math.max(0, newIndex)));
+    };
+    slider.addEventListener("scroll", handleScroll, { passive: true });
+    return () => slider.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const scrollToDoctor = (index: number) => {
+    if (!topSliderRef.current) return;
+    const cardWidth = 280 + 20;
+    topSliderRef.current.scrollTo({ left: index * cardWidth, behavior: "smooth" });
+    setTopDoctorIndex(index);
+  };
 
   // Wishlist state
   const [wishlist, setWishlist] = useState<Record<string, boolean>>({});
@@ -182,14 +243,11 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
   };
 
   const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
+    scrollToSectionWithHeaderOffset(id, 110);
   };
 
   return (
-    <div className="min-h-screen bg-[#FDFCFB] flex flex-col font-sans text-gray-900 selection:bg-brand-orange/20 selection:text-brand-orange-hover">
+    <div className="min-h-screen bg-background flex flex-col font-sans text-gray-900 selection:bg-brand-orange/20 selection:text-brand-orange-hover">
       {/* JSON-LD Structured Data */}
       <script
         type="application/ld+json"
@@ -379,17 +437,19 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
           </section>
 
           {/* SECTION 2: STICKY TAB NAVIGATION & FILTER PILLS */}
-          <div className="sticky top-16 z-20 bg-[#FDFCFB]/95 backdrop-blur-md pt-3 pb-2 border-b border-gray-200">
+          <div className="sticky top-[51px] lg:top-[122px] z-30 bg-surface/95 backdrop-blur-md pt-3 pb-2 border-b border-border">
             {/* Tabs */}
             <div className="flex items-center justify-between overflow-x-auto scrollbar-hide pb-2">
-              <div className="flex gap-4 md:gap-8 shrink-0">
+              <nav aria-label="Doctors directory sections" className="flex gap-4 md:gap-8 shrink-0">
                 <button
+                  type="button"
                   data-tab-id="top-doctors"
+                  aria-current={activeTab === "top-doctors" ? "location" : undefined}
                   onClick={() => {
                     setActiveTab("top-doctors");
                     scrollToSection("top-doctors");
                   }}
-                  className={`whitespace-nowrap relative text-sm md:text-base font-semibold pb-2 border-b-2 transition-colors cursor-pointer ${
+                  className={`whitespace-nowrap relative text-sm md:text-base font-semibold pb-2 border-b-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action rounded-sm ${
                     activeTab === "top-doctors"
                       ? "text-brand-orange border-brand-orange font-bold"
                       : "text-gray-500 hover:text-black border-transparent"
@@ -398,12 +458,14 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                   Top Doctors
                 </button>
                 <button
+                  type="button"
                   data-tab-id="recently-viewed"
+                  aria-current={activeTab === "recently-viewed" ? "location" : undefined}
                   onClick={() => {
                     setActiveTab("recently-viewed");
                     scrollToSection("recently-viewed");
                   }}
-                  className={`whitespace-nowrap relative text-sm md:text-base font-semibold pb-2 border-b-2 transition-colors cursor-pointer ${
+                  className={`whitespace-nowrap relative text-sm md:text-base font-semibold pb-2 border-b-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action rounded-sm ${
                     activeTab === "recently-viewed"
                       ? "text-brand-orange border-brand-orange font-bold"
                       : "text-gray-500 hover:text-black border-transparent"
@@ -412,12 +474,14 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                   Recently Viewed
                 </button>
                 <button
+                  type="button"
                   data-tab-id="all-doctors"
+                  aria-current={activeTab === "all-doctors" ? "location" : undefined}
                   onClick={() => {
                     setActiveTab("all-doctors");
                     scrollToSection("all-doctors");
                   }}
-                  className={`whitespace-nowrap relative text-sm md:text-base font-semibold pb-2 border-b-2 transition-colors cursor-pointer ${
+                  className={`whitespace-nowrap relative text-sm md:text-base font-semibold pb-2 border-b-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action rounded-sm ${
                     activeTab === "all-doctors"
                       ? "text-brand-orange border-brand-orange font-bold"
                       : "text-gray-500 hover:text-black border-transparent"
@@ -426,12 +490,14 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                   Top Doctors Globally
                 </button>
                 <button
+                  type="button"
                   data-tab-id="compare"
+                  aria-current={activeTab === "compare" ? "location" : undefined}
                   onClick={() => {
                     setActiveTab("compare");
                     handleOpenModal();
                   }}
-                  className={`whitespace-nowrap relative text-sm md:text-base font-semibold pb-2 border-b-2 transition-colors cursor-pointer ${
+                  className={`whitespace-nowrap relative text-sm md:text-base font-semibold pb-2 border-b-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action rounded-sm ${
                     activeTab === "compare"
                       ? "text-brand-orange border-brand-orange font-bold"
                       : "text-gray-500 hover:text-black border-transparent"
@@ -439,7 +505,7 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                 >
                   Compare Doctors
                 </button>
-              </div>
+              </nav>
             </div>
 
             {/* Filter Pills */}
@@ -605,24 +671,9 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                   key={doc.id}
                   className="w-[260px] md:w-[280px] shrink-0 group flex flex-col bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden relative"
                 >
-                  {/* Hexagon Badge Overlay */}
+                  {/* Akeezo Theme Top Doctor Badge Overlay */}
                   <div className="absolute z-10 right-3.5 top-3.5 drop-shadow-md">
-                    <div className="relative w-12 h-12 flex items-center justify-center">
-                      <img
-                        alt="Hexagon Badge"
-                        draggable={false}
-                        className="absolute inset-0 w-full h-full object-contain"
-                        src="/uploads/doctors/hexa-badge.png"
-                        onError={(e) => {
-                          e.currentTarget.src = "https://curemeabroad.com/v2/hexa-badge.png";
-                        }}
-                      />
-                      <div className="relative z-10 text-[6px] font-bold text-center uppercase tracking-tight text-brand-orange leading-[1.1] px-1">
-                        <div>Top</div>
-                        <div className="line-clamp-1">{doc.specialty.split("/")[0]}</div>
-                        <div>Doctor</div>
-                      </div>
-                    </div>
+                    <DoctorTopBadge specialty={doc.specialty} />
                   </div>
 
                   {/* Wishlist Button */}
@@ -644,7 +695,7 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                       alt={doc.name}
                       src={doc.image}
                       draggable={false}
-                      className="w-full h-full object-contain object-bottom group-hover:scale-105 transition-transform duration-500 ease-out"
+                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500 ease-out"
                       onError={(e) => {
                         e.currentTarget.src = doc.imageFallback;
                       }}
@@ -697,11 +748,28 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                 </div>
               ))}
             </div>
+
+            {/* Dot-style Slider Animation Indicators */}
+            <div className="flex items-center justify-center gap-2 mt-5">
+              {TOP_DOCTORS.map((doc, idx) => (
+                <button
+                  key={doc.id || idx}
+                  type="button"
+                  onClick={() => scrollToDoctor(idx)}
+                  aria-label={`Go to doctor slide ${idx + 1}`}
+                  className={`rounded-full transition-all duration-300 cursor-pointer ${
+                    _topDoctorIndex === idx
+                      ? "w-2.5 h-2.5 bg-brand-orange scale-125 ring-2 ring-brand-orange/30 shadow-xs"
+                      : "w-2 h-2 bg-gray-300 hover:bg-gray-400"
+                  }`}
+                />
+              ))}
+            </div>
           </section>
 
           {/* SECTION 4: PROMOTIONAL SPLIT BANNER (AKEEZO IS FREE) */}
           <section className="my-12 md:my-16">
-            <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#1E293B] via-[#0F172A] to-[#1E1B4B] text-white p-6 md:p-12 shadow-xl border border-gray-800">
+            <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-navy via-navy/95 to-slate-900 text-white p-6 md:p-12 shadow-xl border border-gray-800">
               <div className="grid md:grid-cols-2 gap-8 items-center relative z-10">
                 <div>
                   <div className="inline-flex items-center gap-2 bg-brand-orange/20 text-brand-orange border border-brand-orange/30 text-xs font-bold px-3 py-1 rounded-full mb-4">
@@ -794,7 +862,7 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                     <img
                       alt={doc.name}
                       src={doc.image}
-                      className="w-16 h-16 rounded-xl object-contain bg-gray-50 border border-gray-100 shrink-0"
+                      className="w-16 h-16 rounded-xl object-cover bg-gray-50 border border-gray-100 shrink-0"
                       onError={(e) => {
                         e.currentTarget.src = doc.imageFallback;
                       }}
@@ -875,24 +943,9 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                     key={doc.id}
                     className="group bg-white rounded-2xl border border-gray-200 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between overflow-hidden relative"
                   >
-                    {/* Hexagon Badge */}
+                    {/* Akeezo Theme Top Doctor Badge */}
                     <div className="absolute z-10 right-3 top-3 drop-shadow-md">
-                      <div className="relative w-11 h-11 flex items-center justify-center">
-                        <img
-                          alt="Hexagon Badge"
-                          draggable={false}
-                          className="absolute inset-0 w-full h-full object-contain"
-                          src="/uploads/doctors/hexa-badge.png"
-                          onError={(e) => {
-                            e.currentTarget.src = "https://curemeabroad.com/v2/hexa-badge.png";
-                          }}
-                        />
-                        <div className="relative z-10 text-[5px] font-bold text-center uppercase tracking-tight text-brand-orange leading-[1.1] px-0.5">
-                          <div>Top</div>
-                          <div className="line-clamp-1">{doc.specialty.split("/")[0]}</div>
-                          <div>Doctor</div>
-                        </div>
-                      </div>
+                      <DoctorTopBadge specialty={doc.specialty} compact />
                     </div>
 
                     {/* Wishlist Button */}
@@ -914,7 +967,7 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                         alt={doc.name}
                         src={doc.image}
                         draggable={false}
-                        className="w-full h-full object-contain object-bottom group-hover:scale-105 transition-transform duration-500 ease-out"
+                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500 ease-out"
                         onError={(e) => {
                           e.currentTarget.src = doc.imageFallback;
                         }}

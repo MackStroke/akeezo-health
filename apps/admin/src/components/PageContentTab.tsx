@@ -247,6 +247,9 @@ export const PageContentTab: React.FC = () => {
       if (json.data?.page) {
         setPageMeta(json.data.page);
       }
+      if (json.data?.revision?.payload) {
+        setPayload(json.data.revision.payload);
+      }
     } catch (err: any) {
       setSaveErrorMsg(err.message || "Save failed.");
     } finally {
@@ -553,24 +556,253 @@ export const PageContentTab: React.FC = () => {
                 )}
 
                 {selectedSlug === "about" && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Our Mission</label>
-                      <textarea
-                        rows={2}
-                        value={payload.mission || ""}
-                        onChange={(e) => setPayload({ ...payload, mission: e.target.value })}
-                        className="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl focus:border-[#007A6C] focus:outline-none"
-                      />
+                  <div className="space-y-4 pt-3 border-t border-slate-100">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">Our Mission</label>
+                        <textarea
+                          rows={2}
+                          value={payload.mission || ""}
+                          onChange={(e) => setPayload({ ...payload, mission: e.target.value })}
+                          className="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl focus:border-[#007A6C] focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">Our Vision</label>
+                        <textarea
+                          rows={2}
+                          value={payload.vision || ""}
+                          onChange={(e) => setPayload({ ...payload, vision: e.target.value })}
+                          className="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl focus:border-[#007A6C] focus:outline-none"
+                        />
+                      </div>
                     </div>
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Our Vision</label>
-                      <textarea
-                        rows={2}
-                        value={payload.vision || ""}
-                        onChange={(e) => setPayload({ ...payload, vision: e.target.value })}
-                        className="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl focus:border-[#007A6C] focus:outline-none"
-                      />
+
+                    {/* Section 2: By The Numbers & Customer Ratings */}
+                    <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                            By the Numbers &amp; Customer Ratings (Section 2)
+                          </h4>
+                          <p className="text-[11px] text-slate-500">
+                            Sync live counts from MongoDB directories or enter custom override values.
+                          </p>
+                        </div>
+
+                        <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-full border border-slate-200">
+                          <input
+                            type="checkbox"
+                            checked={payload.stats?.syncWithRealData !== false}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              const live = payload.liveStats;
+                              setPayload({
+                                ...payload,
+                                stats: {
+                                  ...(payload.stats || {}),
+                                  syncWithRealData: checked,
+                                  ...(checked && live
+                                    ? {
+                                        hospitals: String(live.hospitalsCount),
+                                        doctors: String(live.doctorsCount),
+                                        countries: String(live.countriesCount),
+                                      }
+                                    : {}),
+                                },
+                              });
+                            }}
+                            className="rounded text-[#007A6C] focus:ring-[#007A6C] cursor-pointer"
+                          />
+                          <span>Auto-sync counts from live DB</span>
+                        </label>
+                      </div>
+
+                      {payload.liveStats && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-teal-800 bg-teal-50/80 border border-teal-200 rounded-xl px-3 py-2">
+                          <span>
+                            Live Database Snapshot:{" "}
+                            <strong>{payload.liveStats.hospitalsCount} Hospitals</strong> ·{" "}
+                            <strong>{payload.liveStats.doctorsCount} Doctors</strong> ·{" "}
+                            <strong>{payload.liveStats.countriesCount} Countries</strong> · Avg Rating{" "}
+                            <strong>{payload.liveStats.googleRating}</strong>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPayload({
+                                ...payload,
+                                stats: {
+                                  ...(payload.stats || {}),
+                                  syncWithRealData: true,
+                                  hospitals: String(payload.liveStats.hospitalsCount),
+                                  doctors: String(payload.liveStats.doctorsCount),
+                                  countries: String(payload.liveStats.countriesCount),
+                                  googleRating: payload.liveStats.googleRating,
+                                  trustScore: payload.liveStats.trustScore,
+                                },
+                              })
+                            }
+                            className="font-bold text-[#007A6C] hover:underline cursor-pointer"
+                          >
+                            Reset All to Live Data
+                          </button>
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                            Hospitals Count
+                          </label>
+                          <input
+                            type="text"
+                            value={payload.stats?.hospitals ?? ""}
+                            onChange={(e) =>
+                              setPayload({
+                                ...payload,
+                                stats: {
+                                  ...(payload.stats || {}),
+                                  syncWithRealData: false,
+                                  hospitals: e.target.value,
+                                },
+                              })
+                            }
+                            placeholder="e.g. 10 or 150+"
+                            className="w-full text-xs px-3 py-2 bg-white border border-slate-300 rounded-xl focus:border-[#007A6C] focus:outline-none"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                            Doctors Count
+                          </label>
+                          <input
+                            type="text"
+                            value={payload.stats?.doctors ?? ""}
+                            onChange={(e) =>
+                              setPayload({
+                                ...payload,
+                                stats: {
+                                  ...(payload.stats || {}),
+                                  syncWithRealData: false,
+                                  doctors: e.target.value,
+                                },
+                              })
+                            }
+                            placeholder="e.g. 15 or 500+"
+                            className="w-full text-xs px-3 py-2 bg-white border border-slate-300 rounded-xl focus:border-[#007A6C] focus:outline-none"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                            Countries Count
+                          </label>
+                          <input
+                            type="text"
+                            value={payload.stats?.countries ?? ""}
+                            onChange={(e) =>
+                              setPayload({
+                                ...payload,
+                                stats: {
+                                  ...(payload.stats || {}),
+                                  syncWithRealData: false,
+                                  countries: e.target.value,
+                                },
+                              })
+                            }
+                            placeholder="e.g. 6 or 38+"
+                            className="w-full text-xs px-3 py-2 bg-white border border-slate-300 rounded-xl focus:border-[#007A6C] focus:outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                            Google Rating (out of 5)
+                          </label>
+                          <input
+                            type="text"
+                            value={payload.stats?.googleRating ?? "4.8"}
+                            onChange={(e) =>
+                              setPayload({
+                                ...payload,
+                                stats: {
+                                  ...(payload.stats || {}),
+                                  googleRating: e.target.value,
+                                },
+                              })
+                            }
+                            placeholder="e.g. 4.8"
+                            className="w-full text-xs px-3 py-2 bg-white border border-slate-300 rounded-xl focus:border-[#007A6C] focus:outline-none"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                            Google Review Link URL
+                          </label>
+                          <input
+                            type="url"
+                            value={payload.stats?.googleReviewUrl ?? ""}
+                            onChange={(e) =>
+                              setPayload({
+                                ...payload,
+                                stats: {
+                                  ...(payload.stats || {}),
+                                  googleReviewUrl: e.target.value,
+                                },
+                              })
+                            }
+                            placeholder="https://g.page/..."
+                            className="w-full text-xs px-3 py-2 bg-white border border-slate-300 rounded-xl focus:border-[#007A6C] focus:outline-none"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                            Trustpilot TrustScore
+                          </label>
+                          <input
+                            type="text"
+                            value={payload.stats?.trustScore ?? "4.2"}
+                            onChange={(e) =>
+                              setPayload({
+                                ...payload,
+                                stats: {
+                                  ...(payload.stats || {}),
+                                  trustScore: e.target.value,
+                                },
+                              })
+                            }
+                            placeholder="e.g. 4.2"
+                            className="w-full text-xs px-3 py-2 bg-white border border-slate-300 rounded-xl focus:border-[#007A6C] focus:outline-none"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                            Trustpilot Link URL
+                          </label>
+                          <input
+                            type="url"
+                            value={payload.stats?.trustpilotUrl ?? ""}
+                            onChange={(e) =>
+                              setPayload({
+                                ...payload,
+                                stats: {
+                                  ...(payload.stats || {}),
+                                  trustpilotUrl: e.target.value,
+                                },
+                              })
+                            }
+                            placeholder="https://www.trustpilot.com/..."
+                            className="w-full text-xs px-3 py-2 bg-white border border-slate-300 rounded-xl focus:border-[#007A6C] focus:outline-none"
+                          />
+                        </div>
+                      </div>
                     </div>
                   </div>
                 )}

@@ -10,12 +10,22 @@ const LEGAL_DOCS = [
     { path: "/blog", title: "Medical Blog & Guides", subtitle: "Clinical Insights & Hospital Comparisons" }
 ];
 export const LegalLayout = ({ title, subtitle, category, lastUpdated = "September 13, 2026", activePath, toc = [], children }) => {
-    return (_jsxs("div", { style: { minHeight: "100vh", display: "flex", flexDirection: "column", backgroundColor: "#f8fafc" }, children: [_jsx("section", { style: {
+    return (_jsxs("div", { className: "w-full flex flex-col flex-1 bg-[#f8fafc]", style: { display: "flex", flexDirection: "column", flex: 1, backgroundColor: "#f8fafc" }, children: [_jsx("section", { className: "w-full bg-navy text-white border-b border-white/10", style: {
                     backgroundColor: "var(--navy)",
                     color: "#ffffff",
-                    padding: "48px 0 56px 0",
                     borderBottom: "1px solid rgba(255, 255, 255, 0.1)"
-                }, children: _jsxs("div", { className: "container", style: { display: "flex", flexDirection: "column", gap: "12px" }, children: [_jsxs("div", { style: { display: "flex", alignItems: "center", gap: "12px" }, children: [_jsx("span", { style: {
+                }, children: _jsxs("div", { className: "container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12 lg:py-14 flex flex-col gap-3", style: {
+                        maxWidth: "1280px",
+                        marginLeft: "auto",
+                        marginRight: "auto",
+                        paddingLeft: "clamp(16px, 4vw, 32px)",
+                        paddingRight: "clamp(16px, 4vw, 32px)",
+                        paddingTop: "40px",
+                        paddingBottom: "48px",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "12px"
+                    }, children: [_jsxs("div", { style: { display: "flex", alignItems: "center", gap: "12px" }, children: [_jsx("span", { style: {
                                         backgroundColor: "rgba(0, 199, 190, 0.2)",
                                         color: "#00c7be",
                                         border: "1px solid rgba(0, 199, 190, 0.3)",
@@ -23,7 +33,16 @@ export const LegalLayout = ({ title, subtitle, category, lastUpdated = "Septembe
                                         fontWeight: 700,
                                         padding: "4px 10px",
                                         borderRadius: "var(--radius-pill)"
-                                    }, children: category }), _jsxs("span", { style: { fontSize: "0.8125rem", color: "rgba(255, 255, 255, 0.7)" }, children: ["Last Updated: ", _jsx("strong", { children: lastUpdated })] })] }), _jsx("h1", { style: { fontSize: "2.25rem", fontWeight: 900, color: "#ffffff", lineHeight: 1.2 }, children: title }), _jsx("p", { style: { fontSize: "1rem", color: "rgba(255, 255, 255, 0.8)", maxWidth: "800px", lineHeight: 1.6 }, children: subtitle })] }) }), _jsx("div", { className: "container", style: { padding: "40px var(--page-gutter) 80px", flex: 1 }, children: _jsxs("div", { className: "flex flex-col lg:grid lg:grid-cols-12 gap-8 items-start w-full", children: [_jsxs("aside", { className: "w-full lg:col-span-4 flex flex-col gap-6 lg:sticky lg:top-[90px]", children: [_jsxs("div", { style: {
+                                    }, children: category }), _jsxs("span", { style: { fontSize: "0.8125rem", color: "rgba(255, 255, 255, 0.7)" }, children: ["Last Updated: ", _jsx("strong", { children: lastUpdated })] })] }), _jsx("h1", { style: { fontSize: "2.25rem", fontWeight: 900, color: "#ffffff", lineHeight: 1.2 }, children: title }), _jsx("p", { style: { fontSize: "1rem", color: "rgba(255, 255, 255, 0.8)", maxWidth: "800px", lineHeight: 1.6 }, children: subtitle })] }) }), _jsx("div", { className: "container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:py-12 flex-1 w-full", style: {
+                    maxWidth: "1280px",
+                    marginLeft: "auto",
+                    marginRight: "auto",
+                    paddingLeft: "clamp(16px, 4vw, 32px)",
+                    paddingRight: "clamp(16px, 4vw, 32px)",
+                    paddingTop: "40px",
+                    paddingBottom: "80px",
+                    flex: 1
+                }, children: _jsxs("div", { className: "flex flex-col lg:grid lg:grid-cols-12 gap-8 items-start w-full", children: [_jsxs("aside", { className: "w-full lg:col-span-4 flex flex-col gap-6 lg:sticky lg:top-[90px]", children: [_jsxs("div", { style: {
                                         backgroundColor: "#ffffff",
                                         border: "1px solid var(--border)",
                                         borderRadius: "var(--radius-card)",

@@ -173,17 +173,34 @@ export const AboutTeamMemberSchema = z.object({
     image: z.string().default("/uploads/about/team-0.webp"),
     active: z.boolean().default(true),
 });
+export const AboutStatsSchema = z.object({
+    syncWithRealData: z.boolean().default(true),
+    hospitals: z.string().default("10"),
+    doctors: z.string().default("15"),
+    countries: z.string().default("6"),
+    googleRating: z.string().default("4.8"),
+    googleReviewUrl: z.string().default("https://g.page/r/CdcHj8nzvnyEEBM/review"),
+    trustScore: z.string().default("4.2"),
+    trustpilotUrl: z.string().default("https://www.trustpilot.com/evaluate/akeezo.com"),
+    patientsCoordinated: z.string().default("12,000+"),
+    partnerHospitals: z.string().default("100+"),
+    satisfactionRate: z.string().default("98.4%"),
+    countriesServed: z.string().default("45+"),
+});
 export const AboutPagePayloadSchema = z.object({
     headline: z.string().default("Hey! We're AKEEZO"),
     subheadline: z.string().default("We're a team of patient advocates, healthcare researchers, and travel experts — obsessed with one thing: making world-class medical care reachable for anyone, anywhere."),
     mission: z.string().default("Eliminate global health disparities by connecting patients directly with accredited world-class medical centers."),
     vision: z.string().default("A world where borders do not restrict access to lifesaving, compassionate medical care."),
-    stats: z.object({
-        patientsCoordinated: z.string().default("12,000+"),
-        partnerHospitals: z.string().default("100+"),
-        satisfactionRate: z.string().default("98.4%"),
-        countriesServed: z.string().default("45+"),
-    }).default({
+    stats: AboutStatsSchema.default({
+        syncWithRealData: true,
+        hospitals: "10",
+        doctors: "15",
+        countries: "6",
+        googleRating: "4.8",
+        googleReviewUrl: "https://g.page/r/CdcHj8nzvnyEEBM/review",
+        trustScore: "4.2",
+        trustpilotUrl: "https://www.trustpilot.com/evaluate/akeezo.com",
         patientsCoordinated: "12,000+",
         partnerHospitals: "100+",
         satisfactionRate: "98.4%",

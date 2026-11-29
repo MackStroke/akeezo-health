@@ -4,6 +4,7 @@ import {
   DEFAULT_WEBSITE_THEME,
   DEFAULT_ADMIN_THEME,
   DEFAULT_CAROUSEL_SLIDES,
+  DEFAULT_CURRENCY_SETTINGS,
   getDoctorDetail,
   getHospitalDetail,
   CURATED_COMMUNITY_THREADS,
@@ -62,7 +63,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     email: "dpo@akeezo.com",
     address: "AKEEZO Healthcare Platform Private Limited, New Delhi, India 110001"
   },
-  carouselSlides: DEFAULT_CAROUSEL_SLIDES
+  carouselSlides: DEFAULT_CAROUSEL_SLIDES,
+  currencySettings: DEFAULT_CURRENCY_SETTINGS
 };
 
 export function getDefaultRouteData(path = "/"): PublicRouteResponseDTO {

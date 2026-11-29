@@ -906,22 +906,87 @@ export declare const AboutTeamMemberSchema: z.ZodObject<{
     credentials?: string | undefined;
 }>;
 export type AboutTeamMember = z.infer<typeof AboutTeamMemberSchema>;
+export declare const AboutStatsSchema: z.ZodObject<{
+    syncWithRealData: z.ZodDefault<z.ZodBoolean>;
+    hospitals: z.ZodDefault<z.ZodString>;
+    doctors: z.ZodDefault<z.ZodString>;
+    countries: z.ZodDefault<z.ZodString>;
+    googleRating: z.ZodDefault<z.ZodString>;
+    googleReviewUrl: z.ZodDefault<z.ZodString>;
+    trustScore: z.ZodDefault<z.ZodString>;
+    trustpilotUrl: z.ZodDefault<z.ZodString>;
+    patientsCoordinated: z.ZodDefault<z.ZodString>;
+    partnerHospitals: z.ZodDefault<z.ZodString>;
+    satisfactionRate: z.ZodDefault<z.ZodString>;
+    countriesServed: z.ZodDefault<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    hospitals: string;
+    doctors: string;
+    syncWithRealData: boolean;
+    countries: string;
+    googleRating: string;
+    googleReviewUrl: string;
+    trustScore: string;
+    trustpilotUrl: string;
+    patientsCoordinated: string;
+    partnerHospitals: string;
+    satisfactionRate: string;
+    countriesServed: string;
+}, {
+    hospitals?: string | undefined;
+    doctors?: string | undefined;
+    syncWithRealData?: boolean | undefined;
+    countries?: string | undefined;
+    googleRating?: string | undefined;
+    googleReviewUrl?: string | undefined;
+    trustScore?: string | undefined;
+    trustpilotUrl?: string | undefined;
+    patientsCoordinated?: string | undefined;
+    partnerHospitals?: string | undefined;
+    satisfactionRate?: string | undefined;
+    countriesServed?: string | undefined;
+}>;
+export type AboutStats = z.infer<typeof AboutStatsSchema>;
 export declare const AboutPagePayloadSchema: z.ZodObject<{
     headline: z.ZodDefault<z.ZodString>;
     subheadline: z.ZodDefault<z.ZodString>;
     mission: z.ZodDefault<z.ZodString>;
     vision: z.ZodDefault<z.ZodString>;
     stats: z.ZodDefault<z.ZodObject<{
+        syncWithRealData: z.ZodDefault<z.ZodBoolean>;
+        hospitals: z.ZodDefault<z.ZodString>;
+        doctors: z.ZodDefault<z.ZodString>;
+        countries: z.ZodDefault<z.ZodString>;
+        googleRating: z.ZodDefault<z.ZodString>;
+        googleReviewUrl: z.ZodDefault<z.ZodString>;
+        trustScore: z.ZodDefault<z.ZodString>;
+        trustpilotUrl: z.ZodDefault<z.ZodString>;
         patientsCoordinated: z.ZodDefault<z.ZodString>;
         partnerHospitals: z.ZodDefault<z.ZodString>;
         satisfactionRate: z.ZodDefault<z.ZodString>;
         countriesServed: z.ZodDefault<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
+        hospitals: string;
+        doctors: string;
+        syncWithRealData: boolean;
+        countries: string;
+        googleRating: string;
+        googleReviewUrl: string;
+        trustScore: string;
+        trustpilotUrl: string;
         patientsCoordinated: string;
         partnerHospitals: string;
         satisfactionRate: string;
         countriesServed: string;
     }, {
+        hospitals?: string | undefined;
+        doctors?: string | undefined;
+        syncWithRealData?: boolean | undefined;
+        countries?: string | undefined;
+        googleRating?: string | undefined;
+        googleReviewUrl?: string | undefined;
+        trustScore?: string | undefined;
+        trustpilotUrl?: string | undefined;
         patientsCoordinated?: string | undefined;
         partnerHospitals?: string | undefined;
         satisfactionRate?: string | undefined;
@@ -958,6 +1023,14 @@ export declare const AboutPagePayloadSchema: z.ZodObject<{
     mission: string;
     vision: string;
     stats: {
+        hospitals: string;
+        doctors: string;
+        syncWithRealData: boolean;
+        countries: string;
+        googleRating: string;
+        googleReviewUrl: string;
+        trustScore: string;
+        trustpilotUrl: string;
         patientsCoordinated: string;
         partnerHospitals: string;
         satisfactionRate: string;
@@ -978,6 +1051,14 @@ export declare const AboutPagePayloadSchema: z.ZodObject<{
     mission?: string | undefined;
     vision?: string | undefined;
     stats?: {
+        hospitals?: string | undefined;
+        doctors?: string | undefined;
+        syncWithRealData?: boolean | undefined;
+        countries?: string | undefined;
+        googleRating?: string | undefined;
+        googleReviewUrl?: string | undefined;
+        trustScore?: string | undefined;
+        trustpilotUrl?: string | undefined;
         patientsCoordinated?: string | undefined;
         partnerHospitals?: string | undefined;
         satisfactionRate?: string | undefined;

@@ -77,7 +77,7 @@ export function BlogTemplate({ data }: BlogTemplateProps) {
   const latestPosts = LATEST_BLOG_POSTS;
 
   return (
-    <div className="min-h-screen bg-[#fcfdfd] flex flex-col font-sans text-gray-900">
+    <div className="min-h-screen bg-background flex flex-col font-sans text-ink">
       {/* JSON-LD Structured Data */}
       <script
         type="application/ld+json"
@@ -116,7 +116,7 @@ export function BlogTemplate({ data }: BlogTemplateProps) {
           <div className="max-w-[1324px] md:px-10 mx-auto px-4">
             {/* Page Headline & Subtitle */}
             <div className="mb-6 border-b border-gray-100 pb-5">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-[#00C7BE]/30 text-[#007A6C] text-xs font-bold uppercase tracking-wider mb-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-teal border border-brand-teal/30 text-action text-xs font-bold uppercase tracking-wider mb-2">
                 Clinical Editorial &amp; Patient Guides
               </div>
               <h1 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-gray-900 tracking-tight">
@@ -148,7 +148,7 @@ export function BlogTemplate({ data }: BlogTemplateProps) {
                     />
                   </div>
                   <div className="mt-6">
-                    <h2 className="text-2xl font-bold text-gray-900 mb-2 group-hover:text-[#007A6C] transition line-clamp-2">
+                    <h2 className="text-2xl font-bold text-gray-900 mb-2 group-hover:text-action transition line-clamp-2">
                       {featured.title}
                     </h2>
                     <p className="text-gray-600 text-sm mb-2 leading-relaxed line-clamp-3">
@@ -160,15 +160,15 @@ export function BlogTemplate({ data }: BlogTemplateProps) {
                         Published On: {featured.date}
                       </span>
                       <span>•</span>
-                      <span className="text-[#007A6C] font-semibold">
+                      <span className="text-action font-semibold">
                         {featured.readTime || "5 min read"}
                       </span>
                     </div>
                     <div className="flex flex-wrap gap-2 mt-3">
-                      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-[#007A6C] border border-[#00C7BE]/30">
+                      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-surface-teal text-action border border-brand-teal/30">
                         {featured.category}
                       </span>
-                      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-orange-50 text-[#FF6B00] border border-[#FF6B00]/30">
+                      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-orange-50 text-brand-orange border border-brand-orange/30">
                         Verified Guide
                       </span>
                     </div>
@@ -199,7 +199,7 @@ export function BlogTemplate({ data }: BlogTemplateProps) {
                             />
                           </div>
                           <div className="flex-1 min-w-0 flex flex-col justify-center">
-                            <span className="text-sm font-medium text-gray-800 line-clamp-2 text-left group-hover:text-[#007A6C] transition leading-snug">
+                            <span className="text-sm font-medium text-gray-800 line-clamp-2 text-left group-hover:text-action transition leading-snug">
                               {post.title}
                             </span>
                             <span className="mt-1 text-xs text-gray-400 block">
@@ -226,7 +226,7 @@ export function BlogTemplate({ data }: BlogTemplateProps) {
                       onClick={() => setSelectedCategory(cat)}
                       className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap cursor-pointer ${
                         selectedCategory === cat
-                          ? "bg-[#007A6C] text-white shadow-xs"
+                          ? "bg-action text-white shadow-xs"
                           : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                       }`}
                     >
@@ -243,7 +243,7 @@ export function BlogTemplate({ data }: BlogTemplateProps) {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search clinical topics..."
-                    className="w-full pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-full text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#007A6C] focus:ring-1 focus:ring-[#007A6C]"
+                    className="w-full pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-full text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:border-action focus:ring-1 focus:ring-action"
                   />
                   {searchQuery && (
                     <button
@@ -281,7 +281,7 @@ export function BlogTemplate({ data }: BlogTemplateProps) {
                     setSelectedCategory("All");
                     setSearchQuery("");
                   }}
-                  className="mt-4 px-4 py-2 bg-[#007A6C] text-white text-xs font-bold rounded-lg hover:bg-[#005f54] transition"
+                  className="mt-4 px-4 py-2 bg-action text-white text-xs font-bold rounded-lg hover:bg-action-hover transition"
                 >
                   Reset Filters
                 </button>
@@ -307,10 +307,10 @@ export function BlogTemplate({ data }: BlogTemplateProps) {
                       Published On : {article.date}
                     </p>
                     <div className="flex items-start gap-2 mt-1">
-                      <h3 className="font-semibold text-lg line-clamp-2 flex-1 text-gray-900 group-hover:text-[#007A6C] transition">
+                      <h3 className="font-semibold text-lg line-clamp-2 flex-1 text-gray-900 group-hover:text-action transition">
                         {article.title}
                       </h3>
-                      <span className="mt-1 group-hover:translate-x-1 transition-transform shrink-0 text-gray-700 group-hover:text-[#007A6C]">
+                      <span className="mt-1 group-hover:translate-x-1 transition-transform shrink-0 text-gray-700 group-hover:text-action">
                         <ArrowUpRight className="w-5 h-5" />
                       </span>
                     </div>

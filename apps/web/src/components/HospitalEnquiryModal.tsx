@@ -136,7 +136,7 @@ export function HospitalEnquiryModal({
       >
         <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[92vh]">
           {/* Header */}
-          <div className="relative bg-gradient-to-r from-[#007A6C] to-[#005a4f] text-white p-5 sm:p-6 shrink-0">
+          <div className="relative bg-gradient-to-r from-action to-action-hover text-white p-5 sm:p-6 shrink-0">
             <button
               type="button"
               onClick={handleCloseAttempt}
@@ -212,7 +212,7 @@ export function HospitalEnquiryModal({
                   <select
                     value={selectedProcedure}
                     onChange={(e) => setSelectedProcedure(e.target.value)}
-                    className="w-full text-sm font-semibold text-gray-900 bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 focus:bg-white focus:border-[#007A6C] focus:ring-2 focus:ring-[#007A6C]/20 outline-none transition-all cursor-pointer"
+                    className="w-full text-sm font-semibold text-gray-900 bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 focus:bg-white focus:border-action focus:ring-2 focus:ring-action/20 outline-none transition-all cursor-pointer"
                   >
                     {hospital.surgeriesCost && hospital.surgeriesCost.length > 0 && (
                       <optgroup label="Key Surgeries & Indicative Estimates">
@@ -252,7 +252,7 @@ export function HospitalEnquiryModal({
                         onClick={() => setTimeline(opt)}
                         className={`text-left text-xs p-3 rounded-xl border font-semibold transition-all cursor-pointer ${
                           timeline === opt
-                            ? "bg-[#007A6C]/10 border-[#007A6C] text-[#007A6C] shadow-xs"
+                            ? "bg-action/10 border-action text-action shadow-xs"
                             : "bg-white border-gray-200 text-gray-700 hover:border-gray-300"
                         }`}
                       >
@@ -279,7 +279,7 @@ export function HospitalEnquiryModal({
                   <button
                     type="button"
                     onClick={() => setStep(2)}
-                    className="inline-flex items-center gap-2 bg-[#FF6D1B] hover:bg-[#e65c0d] text-white font-bold text-sm px-6 py-3 rounded-full transition-all shadow-md hover:shadow-lg cursor-pointer"
+                    className="inline-flex items-center gap-2 bg-brand-orange-alt hover:bg-brand-orange text-white font-bold text-sm px-6 py-3 rounded-full transition-all shadow-md hover:shadow-lg cursor-pointer"
                   >
                     <span>Continue to Patient Details</span>
                     <ArrowRight className="size-4" />
@@ -308,7 +308,7 @@ export function HospitalEnquiryModal({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Sarah Jenkins"
-                      className="w-full text-sm px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-[#007A6C] outline-none transition-colors"
+                      className="w-full text-sm px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-action outline-none transition-colors"
                     />
                   </div>
 
@@ -322,7 +322,7 @@ export function HospitalEnquiryModal({
                       value={country}
                       onChange={(e) => setCountry(e.target.value)}
                       placeholder="e.g. United Kingdom, Australia, USA"
-                      className="w-full text-sm px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-[#007A6C] outline-none transition-colors"
+                      className="w-full text-sm px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-action outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -338,7 +338,7 @@ export function HospitalEnquiryModal({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="sarah@example.com"
-                      className="w-full text-sm px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-[#007A6C] outline-none transition-colors"
+                      className="w-full text-sm px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-action outline-none transition-colors"
                     />
                   </div>
 
@@ -352,7 +352,7 @@ export function HospitalEnquiryModal({
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+44 7911 123456"
-                      className="w-full text-sm px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-[#007A6C] outline-none transition-colors"
+                      className="w-full text-sm px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-action outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -366,7 +366,7 @@ export function HospitalEnquiryModal({
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Briefly describe your medical concerns, prior surgeries, or desired appointment window..."
-                    className="w-full text-sm p-3.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-[#007A6C] outline-none transition-colors"
+                    className="w-full text-sm p-3.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-action outline-none transition-colors"
                   />
                 </div>
 
@@ -377,7 +377,7 @@ export function HospitalEnquiryModal({
                       type="checkbox"
                       checked={hasDpdpConsent}
                       onChange={(e) => setHasDpdpConsent(e.target.checked)}
-                      className="mt-0.5 size-4 rounded text-[#007A6C] focus:ring-[#007A6C] cursor-pointer"
+                      className="mt-0.5 size-4 rounded text-action focus:ring-action cursor-pointer"
                     />
                     <span className="text-xs text-gray-600 leading-snug">
                       I consent to sharing this medical enquiry with {hospital.name} international patient
@@ -399,7 +399,7 @@ export function HospitalEnquiryModal({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="inline-flex items-center gap-2 bg-[#FF6D1B] hover:bg-[#e65c0d] text-white font-bold text-sm px-7 py-3 rounded-full transition-all shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center gap-2 bg-brand-orange-alt hover:bg-brand-orange text-white font-bold text-sm px-7 py-3 rounded-full transition-all shadow-md hover:shadow-lg disabled:opacity-50 cursor-pointer"
                   >
                     {isSubmitting ? (
                       <span>Sending Inquiry...</span>
@@ -426,13 +426,13 @@ export function HospitalEnquiryModal({
                   <p className="text-xs text-gray-600 mt-1 max-w-md mx-auto">
                     Your direct hospital request for <strong className="text-gray-900">{selectedProcedure}</strong> has
                     been securely transmitted to the international coordination team at{" "}
-                    <strong className="text-[#007A6C]">{hospital.name}</strong>.
+                    <strong className="text-action">{hospital.name}</strong>.
                   </p>
                 </div>
 
                 <div className="p-3.5 bg-gray-50 border border-gray-200 rounded-2xl max-w-sm mx-auto text-xs space-y-1">
                   <div className="text-gray-500">Official Tracking Reference</div>
-                  <div className="font-mono font-bold text-sm text-[#007A6C]">{receiptId}</div>
+                  <div className="font-mono font-bold text-sm text-action">{receiptId}</div>
                   <div className="text-[11px] text-gray-400">Response expected within 12 business hours</div>
                 </div>
 

@@ -3,12 +3,11 @@ import {
   MessageSquare,
   ThumbsUp,
   Eye,
-  CheckCircle2,
+  BadgeCheck,
   Share2,
   Stethoscope,
-  Sparkles,
-  Star,
-  Check,
+  FileText,
+  ClipboardCheck,
 } from "lucide-react";
 import type { CommunityThread } from "@akeezo/contracts";
 
@@ -55,120 +54,120 @@ export const CommunityThreadCard: React.FC<CommunityThreadCardProps> = ({ thread
     }
   };
 
-  // Format date
   const dateFormatted = formatUtcDate(thread.createdAt);
 
   return (
-    <article className="group bg-white rounded-3xl border border-gray-100 hover:border-[#007A6C]/30 shadow-xs hover:shadow-md transition-all duration-300 p-5 sm:p-6 flex flex-col justify-between">
+    <article className="group bg-surface rounded-xl border border-border hover:border-action/40 transition-colors p-5 sm:p-6 flex flex-col justify-between">
       <div>
-        {/* Top Meta Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-teal-50 text-[#007A6C] border border-teal-100/60">
-              {thread.category}
-            </span>
-            {thread.isStory && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200/60">
-                <Sparkles className="size-3 text-amber-500" />
-                Patient Journey Story
-              </span>
-            )}
+        {/* Meta strip: Author & topic classification */}
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5 pb-3 border-b border-border/70">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img
+              src={thread.author.avatar || "/uploads/about/testi-review.webp"}
+              alt={thread.author.name}
+              className="size-8 rounded-full object-cover border border-border shrink-0"
+              loading="lazy"
+            />
+            <div className="text-xs min-w-0">
+              <div className="font-semibold text-ink flex items-center gap-1.5">
+                <span className="truncate">
+                  {thread.author.isAnonymous ? "Anonymous Patient" : thread.author.name}
+                </span>
+                {thread.author.isVerifiedPatient && (
+                  <span title="Verified Patient">
+                    <BadgeCheck className="size-3.5 text-action shrink-0" />
+                  </span>
+                )}
+              </div>
+              <div className="text-ink-muted text-[11px] flex items-center gap-1.5">
+                <span>{thread.author.country}</span>
+                {thread.author.countryCode && (
+                  <span className="text-[11px] text-ink-muted">({thread.author.countryCode})</span>
+                )}
+                <span>&middot;</span>
+                <time dateTime={thread.createdAt}>{dateFormatted}</time>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
             {thread.isPinned && (
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
+              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-surface-muted text-ink border border-border">
                 Pinned
               </span>
             )}
-          </div>
-
-          <span className="text-xs text-gray-400 font-medium">{dateFormatted}</span>
-        </div>
-
-        {/* Author Details */}
-        <div className="flex items-center gap-2.5 mb-3.5">
-          <img
-            src={thread.author.avatar || "/uploads/about/testi-review.webp"}
-            alt={thread.author.name}
-            className="size-8 rounded-full object-cover border border-gray-200"
-            loading="lazy"
-          />
-          <div className="text-xs">
-            <div className="font-bold text-gray-900 flex items-center gap-1.5">
-              <span>{thread.author.isAnonymous ? "Anonymous Patient" : thread.author.name}</span>
-              {thread.author.isVerifiedPatient && (
-                <span title="Verified Patient">
-                  <CheckCircle2 className="size-3 text-[#007A6C]" />
-                </span>
-              )}
-            </div>
-            <div className="text-gray-500 text-[11px] flex items-center gap-1">
-              <span>{thread.author.country}</span>
-              {thread.author.countryCode && (
-                <span className="uppercase text-[10px] font-mono text-gray-400">({thread.author.countryCode})</span>
-              )}
-            </div>
+            {thread.isStory && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-surface-orange text-brand-orange-hover border border-border-orange">
+                <FileText className="size-3" />
+                Patient Journey Story
+              </span>
+            )}
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-surface-teal text-action border border-border-teal">
+              {thread.category}
+            </span>
           </div>
         </div>
 
         {/* Title */}
-        <h3 className="text-base sm:text-lg font-bold text-gray-900 group-hover:text-[#007A6C] transition-colors leading-snug mb-2">
-          <a href={`/community/${thread.slug}`} className="hover:underline focus:outline-none focus:ring-2 focus:ring-[#007A6C] rounded-sm">
+        <h3 className="text-base sm:text-lg font-bold text-ink group-hover:text-action transition-colors leading-snug mb-2">
+          <a
+            href={`/community/${thread.slug}`}
+            className="hover:underline focus:outline-none focus:ring-2 focus:ring-action rounded-sm"
+          >
             {thread.title}
           </a>
         </h3>
 
         {/* Content Excerpt */}
-        <p className="text-xs sm:text-sm text-gray-600 line-clamp-3 leading-relaxed mb-4">
+        <p className="text-sm text-ink-muted line-clamp-3 leading-relaxed mb-4">
           {thread.content}
         </p>
 
-        {/* Patient Journey Highlight Box (if story) */}
+        {/* Patient Journey Tabular Spec Strip */}
         {thread.isStory && thread.storyDetails && (
-          <div className="mb-4 p-3 bg-gray-50 border border-gray-100 rounded-2xl grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-            <div>
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">Hospital</span>
-              <span className="font-semibold text-gray-800 line-clamp-1">{thread.storyDetails.hospitalName}</span>
+          <dl className="mb-4 grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border border border-border rounded-lg bg-surface-muted/50 text-xs">
+            <div className="p-3">
+              <dt className="text-[11px] font-medium text-ink-muted">Hospital</dt>
+              <dd className="font-semibold text-ink line-clamp-1 mt-0.5">{thread.storyDetails.hospitalName}</dd>
             </div>
-            <div>
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">Total Cost</span>
-              <span className="font-bold text-[#007A6C]">{thread.storyDetails.costUsd}</span>
+            <div className="p-3">
+              <dt className="text-[11px] font-medium text-ink-muted">Total Cost</dt>
+              <dd className="font-bold text-action tabular-nums mt-0.5">{thread.storyDetails.costUsd}</dd>
             </div>
-            <div>
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">Recovery</span>
-              <span className="font-semibold text-gray-800">{thread.storyDetails.recoveryDays} Days</span>
+            <div className="p-3">
+              <dt className="text-[11px] font-medium text-ink-muted">Recovery</dt>
+              <dd className="font-semibold text-ink tabular-nums mt-0.5">{thread.storyDetails.recoveryDays} Days</dd>
             </div>
-            <div>
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">Rating</span>
-              <span className="font-bold text-amber-600 flex items-center gap-0.5">
-                <Star className="size-3 fill-amber-400 text-amber-400" />
-                {thread.storyDetails.rating}.0 / 5
-              </span>
+            <div className="p-3">
+              <dt className="text-[11px] font-medium text-ink-muted">Patient Rating</dt>
+              <dd className="font-bold text-ink tabular-nums mt-0.5">{thread.storyDetails.rating}.0 / 5</dd>
             </div>
-          </div>
+          </dl>
         )}
 
         {/* Doctor Verified Answer Callout */}
         {thread.isDoctorAnswered && thread.doctorAnswerPreview && (
-          <div className="mb-4 p-3.5 bg-gradient-to-r from-emerald-50/80 to-teal-50/50 border border-emerald-200/60 rounded-2xl">
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="size-5 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                <Stethoscope className="size-3" />
-              </span>
-              <span className="text-xs font-bold text-emerald-900 flex items-center gap-1">
+          <div className="mb-4 p-3.5 bg-surface-teal/40 border border-border-teal rounded-lg">
+            <div className="flex items-center gap-2 mb-1">
+              <Stethoscope className="size-3.5 text-action shrink-0" />
+              <span className="text-xs font-bold text-ink">
                 Verified Doctor Answer
-                <span className="font-normal text-emerald-700">· {thread.doctorAnswerPreview.doctorName}</span>
+              </span>
+              <span className="text-xs text-ink-muted">
+                by {thread.doctorAnswerPreview.doctorName}
               </span>
             </div>
-            <p className="text-xs text-gray-700 italic line-clamp-2 pl-7 leading-relaxed">
-              "{thread.doctorAnswerPreview.answerSnippet}"
+            <p className="text-xs text-ink-muted line-clamp-2 pl-5.5 leading-relaxed">
+              &ldquo;{thread.doctorAnswerPreview.answerSnippet}&rdquo;
             </p>
           </div>
         )}
 
         {/* Tags */}
         {thread.tags && thread.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 mb-4">
+          <div className="flex flex-wrap gap-2 mb-4">
             {thread.tags.slice(0, 4).map((tag, idx) => (
-              <span key={idx} className="text-[11px] text-gray-500 font-medium hover:text-[#007A6C]">
+              <span key={idx} className="text-[11px] text-ink-muted font-medium">
                 #{tag}
               </span>
             ))}
@@ -177,43 +176,45 @@ export const CommunityThreadCard: React.FC<CommunityThreadCardProps> = ({ thread
       </div>
 
       {/* Footer Actions & Stats */}
-      <div className="pt-3.5 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+      <div className="pt-3.5 border-t border-border/70 flex items-center justify-between text-xs text-ink-muted">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={handleUpvote}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-bold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
               hasUpvoted
-                ? "bg-[#007A6C] text-white shadow-xs"
-                : "bg-gray-50 hover:bg-gray-100 text-gray-700"
+                ? "bg-action text-white"
+                : "bg-surface-muted hover:bg-surface-teal text-ink border border-border"
             }`}
             aria-label="Upvote this discussion"
           >
             <ThumbsUp className={`size-3.5 ${hasUpvoted ? "fill-white" : ""}`} />
-            <span>{upvotes}</span>
+            <span className="tabular-nums">{upvotes}</span>
           </button>
 
           <a
             href={`/community/${thread.slug}#replies`}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full hover:bg-gray-50 font-semibold text-gray-600 hover:text-[#007A6C] transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-surface-muted font-medium text-ink-muted hover:text-action transition-colors"
           >
-            <MessageSquare className="size-3.5 text-gray-400" />
-            <span>{thread.repliesCount} {thread.repliesCount === 1 ? "Reply" : "Replies"}</span>
+            <MessageSquare className="size-3.5" />
+            <span className="tabular-nums">
+              {thread.repliesCount} {thread.repliesCount === 1 ? "Reply" : "Replies"}
+            </span>
           </a>
 
-          <span className="hidden sm:inline-flex items-center gap-1 text-gray-400 font-medium">
-            <Eye className="size-3.5 text-gray-400" />
-            <span>{thread.viewsCount} views</span>
+          <span className="hidden sm:inline-flex items-center gap-1 text-ink-muted">
+            <Eye className="size-3.5" />
+            <span className="tabular-nums">{thread.viewsCount} views</span>
           </span>
         </div>
 
         <button
           type="button"
           onClick={handleShare}
-          className="inline-flex items-center gap-1 text-gray-400 hover:text-[#007A6C] transition-colors p-1.5 rounded-full hover:bg-gray-50 cursor-pointer"
+          className="inline-flex items-center gap-1 text-ink-muted hover:text-action transition-colors px-2 py-1.5 rounded-lg hover:bg-surface-muted cursor-pointer"
           title="Copy link to discussion"
         >
-          {copied ? <Check className="size-3.5 text-emerald-600" /> : <Share2 className="size-3.5" />}
+          {copied ? <ClipboardCheck className="size-3.5 text-action" /> : <Share2 className="size-3.5" />}
           <span className="text-[11px] font-semibold">{copied ? "Copied" : "Share"}</span>
         </button>
       </div>
