@@ -10,6 +10,7 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { DiscardConfirmDialog } from "./DiscardConfirmDialog.js";
+import { useCurrency } from "../context/CurrencyContext.js";
 
 interface HospitalEnquiryModalProps {
   isOpen: boolean;
@@ -24,6 +25,7 @@ export function HospitalEnquiryModal({
   hospital,
   initialProcedure,
 }: HospitalEnquiryModalProps) {
+  const { formatPriceRange } = useCurrency();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedProcedure, setSelectedProcedure] = useState(
     initialProcedure || hospital.surgeriesCost?.[0]?.procedure || hospital.specialties?.[0] || "General Medical Inquiry"
@@ -218,7 +220,7 @@ export function HospitalEnquiryModal({
                       <optgroup label="Key Surgeries & Indicative Estimates">
                         {hospital.surgeriesCost.map((s) => (
                           <option key={s.id} value={s.procedure}>
-                            {s.procedure} ({s.hospitalPriceUsd})
+                            {s.procedure} ({formatPriceRange(s.hospitalPriceUsd)})
                           </option>
                         ))}
                       </optgroup>

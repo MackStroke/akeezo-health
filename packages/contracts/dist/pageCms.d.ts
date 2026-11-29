@@ -103,6 +103,12 @@ export declare const CalculatorPagePayloadSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     headline: string;
     subheadline: string;
+    destinations: {
+        country: string;
+        multiplier: number;
+        hotelPerNightUsd: number;
+        visaFeeUsd: number;
+    }[];
     procedures: {
         id: string;
         category: string;
@@ -115,16 +121,16 @@ export declare const CalculatorPagePayloadSchema: z.ZodObject<{
         popular: boolean;
     }[];
     badgeText: string;
-    destinations: {
-        country: string;
-        multiplier: number;
-        hotelPerNightUsd: number;
-        visaFeeUsd: number;
-    }[];
     disclaimerText: string;
 }, {
     headline?: string | undefined;
     subheadline?: string | undefined;
+    destinations?: {
+        country: string;
+        multiplier?: number | undefined;
+        hotelPerNightUsd?: number | undefined;
+        visaFeeUsd?: number | undefined;
+    }[] | undefined;
     procedures?: {
         id: string;
         name: string;
@@ -137,12 +143,6 @@ export declare const CalculatorPagePayloadSchema: z.ZodObject<{
         popular?: boolean | undefined;
     }[] | undefined;
     badgeText?: string | undefined;
-    destinations?: {
-        country: string;
-        multiplier?: number | undefined;
-        hotelPerNightUsd?: number | undefined;
-        visaFeeUsd?: number | undefined;
-    }[] | undefined;
     disclaimerText?: string | undefined;
 }>;
 export type CalculatorPagePayload = z.infer<typeof CalculatorPagePayloadSchema>;
@@ -583,12 +583,12 @@ export declare const TreatmentsPagePayloadSchema: z.ZodObject<{
 }, "strip", z.ZodTypeAny, {
     headline: string;
     subheadline: string;
-    topTreatmentsTitle: string;
-    allTreatmentsTitle: string;
     freeConsultationTitle: string;
     freeConsultationSubtitle: string;
     confidentHealthcareTitle: string;
     confidentHealthcareSubtitle: string;
+    topTreatmentsTitle: string;
+    allTreatmentsTitle: string;
     treatments: {
         id: string;
         title: string;
@@ -608,12 +608,12 @@ export declare const TreatmentsPagePayloadSchema: z.ZodObject<{
 }, {
     headline?: string | undefined;
     subheadline?: string | undefined;
-    topTreatmentsTitle?: string | undefined;
-    allTreatmentsTitle?: string | undefined;
     freeConsultationTitle?: string | undefined;
     freeConsultationSubtitle?: string | undefined;
     confidentHealthcareTitle?: string | undefined;
     confidentHealthcareSubtitle?: string | undefined;
+    topTreatmentsTitle?: string | undefined;
+    allTreatmentsTitle?: string | undefined;
     treatments?: {
         id: string;
         title: string;
@@ -634,8 +634,11 @@ export declare const TreatmentsPagePayloadSchema: z.ZodObject<{
 export type TreatmentsPagePayload = z.infer<typeof TreatmentsPagePayloadSchema>;
 export declare const DestinationCatalogueItemSchema: z.ZodObject<{
     id: z.ZodString;
+    name: z.ZodOptional<z.ZodString>;
     country: z.ZodString;
     slug: z.ZodString;
+    region: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+    flag: z.ZodOptional<z.ZodDefault<z.ZodString>>;
     cityHighlights: z.ZodDefault<z.ZodString>;
     popularProcedures: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
     savingsPercentage: z.ZodDefault<z.ZodNumber>;
@@ -645,44 +648,212 @@ export declare const DestinationCatalogueItemSchema: z.ZodObject<{
     image: z.ZodDefault<z.ZodString>;
     tagline: z.ZodDefault<z.ZodString>;
     featured: z.ZodDefault<z.ZodBoolean>;
+    type: z.ZodOptional<z.ZodDefault<z.ZodEnum<["country", "city"]>>>;
     active: z.ZodDefault<z.ZodBoolean>;
-}, "strip", z.ZodTypeAny, {
-    id: string;
-    slug: string;
-    country: string;
-    savingsPercentage: number;
-    visaProcessingDays: string;
-    image: string;
-    popularProcedures: string[];
-    active: boolean;
-    hospitalCount: number;
-    flightConnectivity: string;
-    cityHighlights: string;
-    tagline: string;
-    featured: boolean;
-}, {
-    id: string;
-    slug: string;
-    country: string;
-    savingsPercentage?: number | undefined;
-    visaProcessingDays?: string | undefined;
-    image?: string | undefined;
-    popularProcedures?: string[] | undefined;
-    active?: boolean | undefined;
-    hospitalCount?: number | undefined;
-    flightConnectivity?: string | undefined;
-    cityHighlights?: string | undefined;
-    tagline?: string | undefined;
-    featured?: boolean | undefined;
-}>;
+    verified: z.ZodOptional<z.ZodBoolean>;
+    overviewMarkdown: z.ZodOptional<z.ZodString>;
+    whyChoosePoints: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        title: z.ZodString;
+        description: z.ZodString;
+        icon: z.ZodDefault<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        title: string;
+        description: string;
+        icon: string;
+    }, {
+        title: string;
+        description: string;
+        icon?: string | undefined;
+    }>, "many">>;
+    costTable: z.ZodOptional<z.ZodArray<z.ZodAny, "many">>;
+    travelInfo: z.ZodOptional<z.ZodAny>;
+    faqs: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        question: z.ZodString;
+        answer: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        question: string;
+        answer: string;
+    }, {
+        question: string;
+        answer: string;
+    }>, "many">>;
+    galleryImages: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    metrics: z.ZodOptional<z.ZodObject<{
+        accreditedHospitalsCount: z.ZodOptional<z.ZodString>;
+        avgSavingsPercentage: z.ZodOptional<z.ZodString>;
+        annualMedicalTourists: z.ZodOptional<z.ZodString>;
+        visaProcessingTime: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        accreditedHospitalsCount?: string | undefined;
+        avgSavingsPercentage?: string | undefined;
+        annualMedicalTourists?: string | undefined;
+        visaProcessingTime?: string | undefined;
+    }, {
+        accreditedHospitalsCount?: string | undefined;
+        avgSavingsPercentage?: string | undefined;
+        annualMedicalTourists?: string | undefined;
+        visaProcessingTime?: string | undefined;
+    }>>;
+}, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+    id: z.ZodString;
+    name: z.ZodOptional<z.ZodString>;
+    country: z.ZodString;
+    slug: z.ZodString;
+    region: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+    flag: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+    cityHighlights: z.ZodDefault<z.ZodString>;
+    popularProcedures: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    savingsPercentage: z.ZodDefault<z.ZodNumber>;
+    hospitalCount: z.ZodDefault<z.ZodNumber>;
+    visaProcessingDays: z.ZodDefault<z.ZodString>;
+    flightConnectivity: z.ZodDefault<z.ZodString>;
+    image: z.ZodDefault<z.ZodString>;
+    tagline: z.ZodDefault<z.ZodString>;
+    featured: z.ZodDefault<z.ZodBoolean>;
+    type: z.ZodOptional<z.ZodDefault<z.ZodEnum<["country", "city"]>>>;
+    active: z.ZodDefault<z.ZodBoolean>;
+    verified: z.ZodOptional<z.ZodBoolean>;
+    overviewMarkdown: z.ZodOptional<z.ZodString>;
+    whyChoosePoints: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        title: z.ZodString;
+        description: z.ZodString;
+        icon: z.ZodDefault<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        title: string;
+        description: string;
+        icon: string;
+    }, {
+        title: string;
+        description: string;
+        icon?: string | undefined;
+    }>, "many">>;
+    costTable: z.ZodOptional<z.ZodArray<z.ZodAny, "many">>;
+    travelInfo: z.ZodOptional<z.ZodAny>;
+    faqs: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        question: z.ZodString;
+        answer: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        question: string;
+        answer: string;
+    }, {
+        question: string;
+        answer: string;
+    }>, "many">>;
+    galleryImages: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    metrics: z.ZodOptional<z.ZodObject<{
+        accreditedHospitalsCount: z.ZodOptional<z.ZodString>;
+        avgSavingsPercentage: z.ZodOptional<z.ZodString>;
+        annualMedicalTourists: z.ZodOptional<z.ZodString>;
+        visaProcessingTime: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        accreditedHospitalsCount?: string | undefined;
+        avgSavingsPercentage?: string | undefined;
+        annualMedicalTourists?: string | undefined;
+        visaProcessingTime?: string | undefined;
+    }, {
+        accreditedHospitalsCount?: string | undefined;
+        avgSavingsPercentage?: string | undefined;
+        annualMedicalTourists?: string | undefined;
+        visaProcessingTime?: string | undefined;
+    }>>;
+}, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+    id: z.ZodString;
+    name: z.ZodOptional<z.ZodString>;
+    country: z.ZodString;
+    slug: z.ZodString;
+    region: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+    flag: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+    cityHighlights: z.ZodDefault<z.ZodString>;
+    popularProcedures: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+    savingsPercentage: z.ZodDefault<z.ZodNumber>;
+    hospitalCount: z.ZodDefault<z.ZodNumber>;
+    visaProcessingDays: z.ZodDefault<z.ZodString>;
+    flightConnectivity: z.ZodDefault<z.ZodString>;
+    image: z.ZodDefault<z.ZodString>;
+    tagline: z.ZodDefault<z.ZodString>;
+    featured: z.ZodDefault<z.ZodBoolean>;
+    type: z.ZodOptional<z.ZodDefault<z.ZodEnum<["country", "city"]>>>;
+    active: z.ZodDefault<z.ZodBoolean>;
+    verified: z.ZodOptional<z.ZodBoolean>;
+    overviewMarkdown: z.ZodOptional<z.ZodString>;
+    whyChoosePoints: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        title: z.ZodString;
+        description: z.ZodString;
+        icon: z.ZodDefault<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        title: string;
+        description: string;
+        icon: string;
+    }, {
+        title: string;
+        description: string;
+        icon?: string | undefined;
+    }>, "many">>;
+    costTable: z.ZodOptional<z.ZodArray<z.ZodAny, "many">>;
+    travelInfo: z.ZodOptional<z.ZodAny>;
+    faqs: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        question: z.ZodString;
+        answer: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        question: string;
+        answer: string;
+    }, {
+        question: string;
+        answer: string;
+    }>, "many">>;
+    galleryImages: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    metrics: z.ZodOptional<z.ZodObject<{
+        accreditedHospitalsCount: z.ZodOptional<z.ZodString>;
+        avgSavingsPercentage: z.ZodOptional<z.ZodString>;
+        annualMedicalTourists: z.ZodOptional<z.ZodString>;
+        visaProcessingTime: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        accreditedHospitalsCount?: string | undefined;
+        avgSavingsPercentage?: string | undefined;
+        annualMedicalTourists?: string | undefined;
+        visaProcessingTime?: string | undefined;
+    }, {
+        accreditedHospitalsCount?: string | undefined;
+        avgSavingsPercentage?: string | undefined;
+        annualMedicalTourists?: string | undefined;
+        visaProcessingTime?: string | undefined;
+    }>>;
+}, z.ZodTypeAny, "passthrough">>;
 export type DestinationCatalogueItem = z.infer<typeof DestinationCatalogueItemSchema>;
 export declare const DestinationsPagePayloadSchema: z.ZodObject<{
     sectionTitle: z.ZodDefault<z.ZodString>;
     sectionSubtitle: z.ZodDefault<z.ZodString>;
+    headline: z.ZodDefault<z.ZodString>;
+    subheadline: z.ZodDefault<z.ZodString>;
+    heroImage: z.ZodDefault<z.ZodString>;
+    searchPlaceholder: z.ZodDefault<z.ZodString>;
+    searchGuaranteeText: z.ZodDefault<z.ZodString>;
+    topDestinationsTitle: z.ZodDefault<z.ZodString>;
+    topDestinationsSubtitle: z.ZodDefault<z.ZodString>;
+    allDestinationsTitle: z.ZodDefault<z.ZodString>;
+    allDestinationsSubtitle: z.ZodDefault<z.ZodString>;
+    freeConsultationTitle: z.ZodDefault<z.ZodString>;
+    freeConsultationSubtitle: z.ZodDefault<z.ZodString>;
+    freeConsultationBadge: z.ZodDefault<z.ZodString>;
+    freeConsultationCtaText: z.ZodDefault<z.ZodString>;
+    freeConsultationImage: z.ZodDefault<z.ZodString>;
+    freeConsultationCaption: z.ZodDefault<z.ZodString>;
+    confidentHealthcareTitle: z.ZodDefault<z.ZodString>;
+    confidentHealthcareSubtitle: z.ZodDefault<z.ZodString>;
+    confidentHealthcareCtaText: z.ZodDefault<z.ZodString>;
+    confidentHealthcareImage: z.ZodDefault<z.ZodString>;
+    planAbroadTitle: z.ZodDefault<z.ZodString>;
+    planAbroadSubtitle: z.ZodDefault<z.ZodString>;
+    planAbroadPrimaryCta: z.ZodDefault<z.ZodString>;
+    planAbroadSecondaryCta: z.ZodDefault<z.ZodString>;
+    planAbroadImage: z.ZodDefault<z.ZodString>;
     destinations: z.ZodDefault<z.ZodArray<z.ZodObject<{
         id: z.ZodString;
+        name: z.ZodOptional<z.ZodString>;
         country: z.ZodString;
         slug: z.ZodString;
+        region: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        flag: z.ZodOptional<z.ZodDefault<z.ZodString>>;
         cityHighlights: z.ZodDefault<z.ZodString>;
         popularProcedures: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
         savingsPercentage: z.ZodDefault<z.ZodNumber>;
@@ -692,73 +863,606 @@ export declare const DestinationsPagePayloadSchema: z.ZodObject<{
         image: z.ZodDefault<z.ZodString>;
         tagline: z.ZodDefault<z.ZodString>;
         featured: z.ZodDefault<z.ZodBoolean>;
+        type: z.ZodOptional<z.ZodDefault<z.ZodEnum<["country", "city"]>>>;
         active: z.ZodDefault<z.ZodBoolean>;
-    }, "strip", z.ZodTypeAny, {
-        id: string;
-        slug: string;
-        country: string;
-        savingsPercentage: number;
-        visaProcessingDays: string;
-        image: string;
-        popularProcedures: string[];
-        active: boolean;
-        hospitalCount: number;
-        flightConnectivity: string;
-        cityHighlights: string;
-        tagline: string;
-        featured: boolean;
-    }, {
-        id: string;
-        slug: string;
-        country: string;
-        savingsPercentage?: number | undefined;
-        visaProcessingDays?: string | undefined;
-        image?: string | undefined;
-        popularProcedures?: string[] | undefined;
-        active?: boolean | undefined;
-        hospitalCount?: number | undefined;
-        flightConnectivity?: string | undefined;
-        cityHighlights?: string | undefined;
-        tagline?: string | undefined;
-        featured?: boolean | undefined;
-    }>, "many">>;
-}, "strip", z.ZodTypeAny, {
-    destinations: {
-        id: string;
-        slug: string;
-        country: string;
-        savingsPercentage: number;
-        visaProcessingDays: string;
-        image: string;
-        popularProcedures: string[];
-        active: boolean;
-        hospitalCount: number;
-        flightConnectivity: string;
-        cityHighlights: string;
-        tagline: string;
-        featured: boolean;
-    }[];
-    sectionTitle: string;
-    sectionSubtitle: string;
-}, {
-    destinations?: {
-        id: string;
-        slug: string;
-        country: string;
-        savingsPercentage?: number | undefined;
-        visaProcessingDays?: string | undefined;
-        image?: string | undefined;
-        popularProcedures?: string[] | undefined;
-        active?: boolean | undefined;
-        hospitalCount?: number | undefined;
-        flightConnectivity?: string | undefined;
-        cityHighlights?: string | undefined;
-        tagline?: string | undefined;
-        featured?: boolean | undefined;
-    }[] | undefined;
-    sectionTitle?: string | undefined;
-    sectionSubtitle?: string | undefined;
-}>;
+        verified: z.ZodOptional<z.ZodBoolean>;
+        overviewMarkdown: z.ZodOptional<z.ZodString>;
+        whyChoosePoints: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            title: z.ZodString;
+            description: z.ZodString;
+            icon: z.ZodDefault<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            title: string;
+            description: string;
+            icon: string;
+        }, {
+            title: string;
+            description: string;
+            icon?: string | undefined;
+        }>, "many">>;
+        costTable: z.ZodOptional<z.ZodArray<z.ZodAny, "many">>;
+        travelInfo: z.ZodOptional<z.ZodAny>;
+        faqs: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            question: z.ZodString;
+            answer: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            question: string;
+            answer: string;
+        }, {
+            question: string;
+            answer: string;
+        }>, "many">>;
+        galleryImages: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        metrics: z.ZodOptional<z.ZodObject<{
+            accreditedHospitalsCount: z.ZodOptional<z.ZodString>;
+            avgSavingsPercentage: z.ZodOptional<z.ZodString>;
+            annualMedicalTourists: z.ZodOptional<z.ZodString>;
+            visaProcessingTime: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        }, {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        }>>;
+    }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+        id: z.ZodString;
+        name: z.ZodOptional<z.ZodString>;
+        country: z.ZodString;
+        slug: z.ZodString;
+        region: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        flag: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        cityHighlights: z.ZodDefault<z.ZodString>;
+        popularProcedures: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        savingsPercentage: z.ZodDefault<z.ZodNumber>;
+        hospitalCount: z.ZodDefault<z.ZodNumber>;
+        visaProcessingDays: z.ZodDefault<z.ZodString>;
+        flightConnectivity: z.ZodDefault<z.ZodString>;
+        image: z.ZodDefault<z.ZodString>;
+        tagline: z.ZodDefault<z.ZodString>;
+        featured: z.ZodDefault<z.ZodBoolean>;
+        type: z.ZodOptional<z.ZodDefault<z.ZodEnum<["country", "city"]>>>;
+        active: z.ZodDefault<z.ZodBoolean>;
+        verified: z.ZodOptional<z.ZodBoolean>;
+        overviewMarkdown: z.ZodOptional<z.ZodString>;
+        whyChoosePoints: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            title: z.ZodString;
+            description: z.ZodString;
+            icon: z.ZodDefault<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            title: string;
+            description: string;
+            icon: string;
+        }, {
+            title: string;
+            description: string;
+            icon?: string | undefined;
+        }>, "many">>;
+        costTable: z.ZodOptional<z.ZodArray<z.ZodAny, "many">>;
+        travelInfo: z.ZodOptional<z.ZodAny>;
+        faqs: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            question: z.ZodString;
+            answer: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            question: string;
+            answer: string;
+        }, {
+            question: string;
+            answer: string;
+        }>, "many">>;
+        galleryImages: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        metrics: z.ZodOptional<z.ZodObject<{
+            accreditedHospitalsCount: z.ZodOptional<z.ZodString>;
+            avgSavingsPercentage: z.ZodOptional<z.ZodString>;
+            annualMedicalTourists: z.ZodOptional<z.ZodString>;
+            visaProcessingTime: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        }, {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        }>>;
+    }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+        id: z.ZodString;
+        name: z.ZodOptional<z.ZodString>;
+        country: z.ZodString;
+        slug: z.ZodString;
+        region: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        flag: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        cityHighlights: z.ZodDefault<z.ZodString>;
+        popularProcedures: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        savingsPercentage: z.ZodDefault<z.ZodNumber>;
+        hospitalCount: z.ZodDefault<z.ZodNumber>;
+        visaProcessingDays: z.ZodDefault<z.ZodString>;
+        flightConnectivity: z.ZodDefault<z.ZodString>;
+        image: z.ZodDefault<z.ZodString>;
+        tagline: z.ZodDefault<z.ZodString>;
+        featured: z.ZodDefault<z.ZodBoolean>;
+        type: z.ZodOptional<z.ZodDefault<z.ZodEnum<["country", "city"]>>>;
+        active: z.ZodDefault<z.ZodBoolean>;
+        verified: z.ZodOptional<z.ZodBoolean>;
+        overviewMarkdown: z.ZodOptional<z.ZodString>;
+        whyChoosePoints: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            title: z.ZodString;
+            description: z.ZodString;
+            icon: z.ZodDefault<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            title: string;
+            description: string;
+            icon: string;
+        }, {
+            title: string;
+            description: string;
+            icon?: string | undefined;
+        }>, "many">>;
+        costTable: z.ZodOptional<z.ZodArray<z.ZodAny, "many">>;
+        travelInfo: z.ZodOptional<z.ZodAny>;
+        faqs: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            question: z.ZodString;
+            answer: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            question: string;
+            answer: string;
+        }, {
+            question: string;
+            answer: string;
+        }>, "many">>;
+        galleryImages: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        metrics: z.ZodOptional<z.ZodObject<{
+            accreditedHospitalsCount: z.ZodOptional<z.ZodString>;
+            avgSavingsPercentage: z.ZodOptional<z.ZodString>;
+            annualMedicalTourists: z.ZodOptional<z.ZodString>;
+            visaProcessingTime: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        }, {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        }>>;
+    }, z.ZodTypeAny, "passthrough">>, "many">>;
+}, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+    sectionTitle: z.ZodDefault<z.ZodString>;
+    sectionSubtitle: z.ZodDefault<z.ZodString>;
+    headline: z.ZodDefault<z.ZodString>;
+    subheadline: z.ZodDefault<z.ZodString>;
+    heroImage: z.ZodDefault<z.ZodString>;
+    searchPlaceholder: z.ZodDefault<z.ZodString>;
+    searchGuaranteeText: z.ZodDefault<z.ZodString>;
+    topDestinationsTitle: z.ZodDefault<z.ZodString>;
+    topDestinationsSubtitle: z.ZodDefault<z.ZodString>;
+    allDestinationsTitle: z.ZodDefault<z.ZodString>;
+    allDestinationsSubtitle: z.ZodDefault<z.ZodString>;
+    freeConsultationTitle: z.ZodDefault<z.ZodString>;
+    freeConsultationSubtitle: z.ZodDefault<z.ZodString>;
+    freeConsultationBadge: z.ZodDefault<z.ZodString>;
+    freeConsultationCtaText: z.ZodDefault<z.ZodString>;
+    freeConsultationImage: z.ZodDefault<z.ZodString>;
+    freeConsultationCaption: z.ZodDefault<z.ZodString>;
+    confidentHealthcareTitle: z.ZodDefault<z.ZodString>;
+    confidentHealthcareSubtitle: z.ZodDefault<z.ZodString>;
+    confidentHealthcareCtaText: z.ZodDefault<z.ZodString>;
+    confidentHealthcareImage: z.ZodDefault<z.ZodString>;
+    planAbroadTitle: z.ZodDefault<z.ZodString>;
+    planAbroadSubtitle: z.ZodDefault<z.ZodString>;
+    planAbroadPrimaryCta: z.ZodDefault<z.ZodString>;
+    planAbroadSecondaryCta: z.ZodDefault<z.ZodString>;
+    planAbroadImage: z.ZodDefault<z.ZodString>;
+    destinations: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        name: z.ZodOptional<z.ZodString>;
+        country: z.ZodString;
+        slug: z.ZodString;
+        region: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        flag: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        cityHighlights: z.ZodDefault<z.ZodString>;
+        popularProcedures: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        savingsPercentage: z.ZodDefault<z.ZodNumber>;
+        hospitalCount: z.ZodDefault<z.ZodNumber>;
+        visaProcessingDays: z.ZodDefault<z.ZodString>;
+        flightConnectivity: z.ZodDefault<z.ZodString>;
+        image: z.ZodDefault<z.ZodString>;
+        tagline: z.ZodDefault<z.ZodString>;
+        featured: z.ZodDefault<z.ZodBoolean>;
+        type: z.ZodOptional<z.ZodDefault<z.ZodEnum<["country", "city"]>>>;
+        active: z.ZodDefault<z.ZodBoolean>;
+        verified: z.ZodOptional<z.ZodBoolean>;
+        overviewMarkdown: z.ZodOptional<z.ZodString>;
+        whyChoosePoints: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            title: z.ZodString;
+            description: z.ZodString;
+            icon: z.ZodDefault<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            title: string;
+            description: string;
+            icon: string;
+        }, {
+            title: string;
+            description: string;
+            icon?: string | undefined;
+        }>, "many">>;
+        costTable: z.ZodOptional<z.ZodArray<z.ZodAny, "many">>;
+        travelInfo: z.ZodOptional<z.ZodAny>;
+        faqs: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            question: z.ZodString;
+            answer: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            question: string;
+            answer: string;
+        }, {
+            question: string;
+            answer: string;
+        }>, "many">>;
+        galleryImages: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        metrics: z.ZodOptional<z.ZodObject<{
+            accreditedHospitalsCount: z.ZodOptional<z.ZodString>;
+            avgSavingsPercentage: z.ZodOptional<z.ZodString>;
+            annualMedicalTourists: z.ZodOptional<z.ZodString>;
+            visaProcessingTime: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        }, {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        }>>;
+    }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+        id: z.ZodString;
+        name: z.ZodOptional<z.ZodString>;
+        country: z.ZodString;
+        slug: z.ZodString;
+        region: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        flag: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        cityHighlights: z.ZodDefault<z.ZodString>;
+        popularProcedures: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        savingsPercentage: z.ZodDefault<z.ZodNumber>;
+        hospitalCount: z.ZodDefault<z.ZodNumber>;
+        visaProcessingDays: z.ZodDefault<z.ZodString>;
+        flightConnectivity: z.ZodDefault<z.ZodString>;
+        image: z.ZodDefault<z.ZodString>;
+        tagline: z.ZodDefault<z.ZodString>;
+        featured: z.ZodDefault<z.ZodBoolean>;
+        type: z.ZodOptional<z.ZodDefault<z.ZodEnum<["country", "city"]>>>;
+        active: z.ZodDefault<z.ZodBoolean>;
+        verified: z.ZodOptional<z.ZodBoolean>;
+        overviewMarkdown: z.ZodOptional<z.ZodString>;
+        whyChoosePoints: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            title: z.ZodString;
+            description: z.ZodString;
+            icon: z.ZodDefault<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            title: string;
+            description: string;
+            icon: string;
+        }, {
+            title: string;
+            description: string;
+            icon?: string | undefined;
+        }>, "many">>;
+        costTable: z.ZodOptional<z.ZodArray<z.ZodAny, "many">>;
+        travelInfo: z.ZodOptional<z.ZodAny>;
+        faqs: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            question: z.ZodString;
+            answer: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            question: string;
+            answer: string;
+        }, {
+            question: string;
+            answer: string;
+        }>, "many">>;
+        galleryImages: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        metrics: z.ZodOptional<z.ZodObject<{
+            accreditedHospitalsCount: z.ZodOptional<z.ZodString>;
+            avgSavingsPercentage: z.ZodOptional<z.ZodString>;
+            annualMedicalTourists: z.ZodOptional<z.ZodString>;
+            visaProcessingTime: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        }, {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        }>>;
+    }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+        id: z.ZodString;
+        name: z.ZodOptional<z.ZodString>;
+        country: z.ZodString;
+        slug: z.ZodString;
+        region: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        flag: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        cityHighlights: z.ZodDefault<z.ZodString>;
+        popularProcedures: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        savingsPercentage: z.ZodDefault<z.ZodNumber>;
+        hospitalCount: z.ZodDefault<z.ZodNumber>;
+        visaProcessingDays: z.ZodDefault<z.ZodString>;
+        flightConnectivity: z.ZodDefault<z.ZodString>;
+        image: z.ZodDefault<z.ZodString>;
+        tagline: z.ZodDefault<z.ZodString>;
+        featured: z.ZodDefault<z.ZodBoolean>;
+        type: z.ZodOptional<z.ZodDefault<z.ZodEnum<["country", "city"]>>>;
+        active: z.ZodDefault<z.ZodBoolean>;
+        verified: z.ZodOptional<z.ZodBoolean>;
+        overviewMarkdown: z.ZodOptional<z.ZodString>;
+        whyChoosePoints: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            title: z.ZodString;
+            description: z.ZodString;
+            icon: z.ZodDefault<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            title: string;
+            description: string;
+            icon: string;
+        }, {
+            title: string;
+            description: string;
+            icon?: string | undefined;
+        }>, "many">>;
+        costTable: z.ZodOptional<z.ZodArray<z.ZodAny, "many">>;
+        travelInfo: z.ZodOptional<z.ZodAny>;
+        faqs: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            question: z.ZodString;
+            answer: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            question: string;
+            answer: string;
+        }, {
+            question: string;
+            answer: string;
+        }>, "many">>;
+        galleryImages: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        metrics: z.ZodOptional<z.ZodObject<{
+            accreditedHospitalsCount: z.ZodOptional<z.ZodString>;
+            avgSavingsPercentage: z.ZodOptional<z.ZodString>;
+            annualMedicalTourists: z.ZodOptional<z.ZodString>;
+            visaProcessingTime: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        }, {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        }>>;
+    }, z.ZodTypeAny, "passthrough">>, "many">>;
+}, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+    sectionTitle: z.ZodDefault<z.ZodString>;
+    sectionSubtitle: z.ZodDefault<z.ZodString>;
+    headline: z.ZodDefault<z.ZodString>;
+    subheadline: z.ZodDefault<z.ZodString>;
+    heroImage: z.ZodDefault<z.ZodString>;
+    searchPlaceholder: z.ZodDefault<z.ZodString>;
+    searchGuaranteeText: z.ZodDefault<z.ZodString>;
+    topDestinationsTitle: z.ZodDefault<z.ZodString>;
+    topDestinationsSubtitle: z.ZodDefault<z.ZodString>;
+    allDestinationsTitle: z.ZodDefault<z.ZodString>;
+    allDestinationsSubtitle: z.ZodDefault<z.ZodString>;
+    freeConsultationTitle: z.ZodDefault<z.ZodString>;
+    freeConsultationSubtitle: z.ZodDefault<z.ZodString>;
+    freeConsultationBadge: z.ZodDefault<z.ZodString>;
+    freeConsultationCtaText: z.ZodDefault<z.ZodString>;
+    freeConsultationImage: z.ZodDefault<z.ZodString>;
+    freeConsultationCaption: z.ZodDefault<z.ZodString>;
+    confidentHealthcareTitle: z.ZodDefault<z.ZodString>;
+    confidentHealthcareSubtitle: z.ZodDefault<z.ZodString>;
+    confidentHealthcareCtaText: z.ZodDefault<z.ZodString>;
+    confidentHealthcareImage: z.ZodDefault<z.ZodString>;
+    planAbroadTitle: z.ZodDefault<z.ZodString>;
+    planAbroadSubtitle: z.ZodDefault<z.ZodString>;
+    planAbroadPrimaryCta: z.ZodDefault<z.ZodString>;
+    planAbroadSecondaryCta: z.ZodDefault<z.ZodString>;
+    planAbroadImage: z.ZodDefault<z.ZodString>;
+    destinations: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        name: z.ZodOptional<z.ZodString>;
+        country: z.ZodString;
+        slug: z.ZodString;
+        region: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        flag: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        cityHighlights: z.ZodDefault<z.ZodString>;
+        popularProcedures: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        savingsPercentage: z.ZodDefault<z.ZodNumber>;
+        hospitalCount: z.ZodDefault<z.ZodNumber>;
+        visaProcessingDays: z.ZodDefault<z.ZodString>;
+        flightConnectivity: z.ZodDefault<z.ZodString>;
+        image: z.ZodDefault<z.ZodString>;
+        tagline: z.ZodDefault<z.ZodString>;
+        featured: z.ZodDefault<z.ZodBoolean>;
+        type: z.ZodOptional<z.ZodDefault<z.ZodEnum<["country", "city"]>>>;
+        active: z.ZodDefault<z.ZodBoolean>;
+        verified: z.ZodOptional<z.ZodBoolean>;
+        overviewMarkdown: z.ZodOptional<z.ZodString>;
+        whyChoosePoints: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            title: z.ZodString;
+            description: z.ZodString;
+            icon: z.ZodDefault<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            title: string;
+            description: string;
+            icon: string;
+        }, {
+            title: string;
+            description: string;
+            icon?: string | undefined;
+        }>, "many">>;
+        costTable: z.ZodOptional<z.ZodArray<z.ZodAny, "many">>;
+        travelInfo: z.ZodOptional<z.ZodAny>;
+        faqs: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            question: z.ZodString;
+            answer: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            question: string;
+            answer: string;
+        }, {
+            question: string;
+            answer: string;
+        }>, "many">>;
+        galleryImages: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        metrics: z.ZodOptional<z.ZodObject<{
+            accreditedHospitalsCount: z.ZodOptional<z.ZodString>;
+            avgSavingsPercentage: z.ZodOptional<z.ZodString>;
+            annualMedicalTourists: z.ZodOptional<z.ZodString>;
+            visaProcessingTime: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        }, {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        }>>;
+    }, "passthrough", z.ZodTypeAny, z.objectOutputType<{
+        id: z.ZodString;
+        name: z.ZodOptional<z.ZodString>;
+        country: z.ZodString;
+        slug: z.ZodString;
+        region: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        flag: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        cityHighlights: z.ZodDefault<z.ZodString>;
+        popularProcedures: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        savingsPercentage: z.ZodDefault<z.ZodNumber>;
+        hospitalCount: z.ZodDefault<z.ZodNumber>;
+        visaProcessingDays: z.ZodDefault<z.ZodString>;
+        flightConnectivity: z.ZodDefault<z.ZodString>;
+        image: z.ZodDefault<z.ZodString>;
+        tagline: z.ZodDefault<z.ZodString>;
+        featured: z.ZodDefault<z.ZodBoolean>;
+        type: z.ZodOptional<z.ZodDefault<z.ZodEnum<["country", "city"]>>>;
+        active: z.ZodDefault<z.ZodBoolean>;
+        verified: z.ZodOptional<z.ZodBoolean>;
+        overviewMarkdown: z.ZodOptional<z.ZodString>;
+        whyChoosePoints: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            title: z.ZodString;
+            description: z.ZodString;
+            icon: z.ZodDefault<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            title: string;
+            description: string;
+            icon: string;
+        }, {
+            title: string;
+            description: string;
+            icon?: string | undefined;
+        }>, "many">>;
+        costTable: z.ZodOptional<z.ZodArray<z.ZodAny, "many">>;
+        travelInfo: z.ZodOptional<z.ZodAny>;
+        faqs: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            question: z.ZodString;
+            answer: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            question: string;
+            answer: string;
+        }, {
+            question: string;
+            answer: string;
+        }>, "many">>;
+        galleryImages: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        metrics: z.ZodOptional<z.ZodObject<{
+            accreditedHospitalsCount: z.ZodOptional<z.ZodString>;
+            avgSavingsPercentage: z.ZodOptional<z.ZodString>;
+            annualMedicalTourists: z.ZodOptional<z.ZodString>;
+            visaProcessingTime: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        }, {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        }>>;
+    }, z.ZodTypeAny, "passthrough">, z.objectInputType<{
+        id: z.ZodString;
+        name: z.ZodOptional<z.ZodString>;
+        country: z.ZodString;
+        slug: z.ZodString;
+        region: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        flag: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        cityHighlights: z.ZodDefault<z.ZodString>;
+        popularProcedures: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
+        savingsPercentage: z.ZodDefault<z.ZodNumber>;
+        hospitalCount: z.ZodDefault<z.ZodNumber>;
+        visaProcessingDays: z.ZodDefault<z.ZodString>;
+        flightConnectivity: z.ZodDefault<z.ZodString>;
+        image: z.ZodDefault<z.ZodString>;
+        tagline: z.ZodDefault<z.ZodString>;
+        featured: z.ZodDefault<z.ZodBoolean>;
+        type: z.ZodOptional<z.ZodDefault<z.ZodEnum<["country", "city"]>>>;
+        active: z.ZodDefault<z.ZodBoolean>;
+        verified: z.ZodOptional<z.ZodBoolean>;
+        overviewMarkdown: z.ZodOptional<z.ZodString>;
+        whyChoosePoints: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            title: z.ZodString;
+            description: z.ZodString;
+            icon: z.ZodDefault<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            title: string;
+            description: string;
+            icon: string;
+        }, {
+            title: string;
+            description: string;
+            icon?: string | undefined;
+        }>, "many">>;
+        costTable: z.ZodOptional<z.ZodArray<z.ZodAny, "many">>;
+        travelInfo: z.ZodOptional<z.ZodAny>;
+        faqs: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            question: z.ZodString;
+            answer: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            question: string;
+            answer: string;
+        }, {
+            question: string;
+            answer: string;
+        }>, "many">>;
+        galleryImages: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        metrics: z.ZodOptional<z.ZodObject<{
+            accreditedHospitalsCount: z.ZodOptional<z.ZodString>;
+            avgSavingsPercentage: z.ZodOptional<z.ZodString>;
+            annualMedicalTourists: z.ZodOptional<z.ZodString>;
+            visaProcessingTime: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        }, {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        }>>;
+    }, z.ZodTypeAny, "passthrough">>, "many">>;
+}, z.ZodTypeAny, "passthrough">>;
 export type DestinationsPagePayload = z.infer<typeof DestinationsPagePayloadSchema>;
 export declare const CommunityStoryItemSchema: z.ZodObject<{
     id: z.ZodString;

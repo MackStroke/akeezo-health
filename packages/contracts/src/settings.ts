@@ -1005,7 +1005,8 @@ export function formatCurrencyAmount(
 ): string {
   if (isNaN(amount)) return "";
   const converted = rateToUsd !== 1 ? Math.round(amount * rateToUsd) : Math.round(amount);
-  const formattedNumber = converted.toLocaleString();
+  const locale = currencyCode.toUpperCase() === "INR" ? "en-IN" : "en-US";
+  const formattedNumber = converted.toLocaleString(locale);
 
   switch (format) {
     case "symbol_first_space":
@@ -1034,8 +1035,18 @@ export function convertAndFormatPriceRange(
 ): string {
   if (!rawPrice || typeof rawPrice !== "string") return "";
 
+  const trimmed = rawPrice.trim();
+  // Only convert strings that represent a currency amount/range (contain '$' or are pure numeric/USD values)
+  const looksMonetary =
+    trimmed.includes("$") ||
+    /^\s*[\d,]+(?:\.\d+)?(?:\s*(?:[-–—]|to)\s*[\d,]+(?:\.\d+)?)?\s*(?:usd)?\s*$/i.test(trimmed);
+
+  if (!looksMonetary) {
+    return rawPrice;
+  }
+
   // Check if the rawPrice is a range like "$2,500 - $6,500" or "$2,500 – $6,500"
-  const rangeMatch = rawPrice.match(/\$?\s*([\d,]+)\s*(?:[-–—]|to)\s*\$?\s*([\d,]+)/i);
+  const rangeMatch = trimmed.match(/\$?\s*([\d,]+(?:\.\d+)?)\s*(?:[-–—]|to)\s*\$?\s*([\d,]+(?:\.\d+)?)/i);
   if (rangeMatch && rangeMatch[1] && rangeMatch[2]) {
     const minVal = parseFloat(rangeMatch[1].replace(/,/g, ""));
     const maxVal = parseFloat(rangeMatch[2].replace(/,/g, ""));
@@ -1047,7 +1058,7 @@ export function convertAndFormatPriceRange(
   }
 
   // Single value case: e.g. "$2,500"
-  const singleMatch = rawPrice.match(/\$?\s*([\d,]+)/);
+  const singleMatch = trimmed.match(/\$?\s*([\d,]+(?:\.\d+)?)/);
   if (singleMatch && singleMatch[1]) {
     const val = parseFloat(singleMatch[1].replace(/,/g, ""));
     if (!isNaN(val)) {

@@ -1,5 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { Check, Save, Globe, Phone, Mail, MapPin, Palette, Sparkles, ExternalLink } from "lucide-react";
+import { Check, Save, Globe, Phone, Mail, MapPin, Palette, Sparkles, ExternalLink, DollarSign } from "lucide-react";
+import {
+  DEFAULT_CURRENCY_SETTINGS,
+  DEFAULT_SUPPORTED_CURRENCIES,
+  type CurrencyFormat,
+} from "@akeezo/contracts";
 
 export const SiteSettingsTab: React.FC = () => {
   const [settings, setSettings] = useState<any>(null);
@@ -640,6 +645,95 @@ export const SiteSettingsTab: React.FC = () => {
             onChange={(e) => setSettings({ ...settings, headquartersAddress: e.target.value })}
             className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg focus:outline-teal-600"
           />
+        </div>
+      </div>
+
+      {/* Section: Currency & Localization */}
+      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
+        <div className="flex items-center gap-2 text-xs font-bold text-slate-800 border-b pb-2">
+          <DollarSign className="w-4 h-4 text-[#007A6C]" />
+          <span>Website Currency Format &amp; Automatic Location Detection</span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label className="text-xs font-bold text-slate-700 block mb-1">
+              Default Platform Currency
+            </label>
+            <select
+              value={settings.currencySettings?.defaultCurrency || DEFAULT_CURRENCY_SETTINGS.defaultCurrency}
+              onChange={(e) => {
+                const newCode = e.target.value;
+                const list = settings.currencySettings?.supportedCurrencies || DEFAULT_SUPPORTED_CURRENCIES;
+                const found = list.find((c: any) => c.code === newCode);
+                setSettings({
+                  ...settings,
+                  currencySettings: {
+                    ...DEFAULT_CURRENCY_SETTINGS,
+                    ...(settings.currencySettings || {}),
+                    defaultCurrency: newCode,
+                    defaultCurrencySymbol: found?.symbol || "$",
+                  },
+                });
+              }}
+              className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg focus:outline-teal-600 font-semibold"
+            >
+              {(settings.currencySettings?.supportedCurrencies || DEFAULT_SUPPORTED_CURRENCIES).map((c: any) => (
+                <option key={c.code} value={c.code}>
+                  {c.code} ({c.symbol}) – {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="text-xs font-bold text-slate-700 block mb-1">
+              Currency Display Format
+            </label>
+            <select
+              value={settings.currencySettings?.defaultFormat || DEFAULT_CURRENCY_SETTINGS.defaultFormat}
+              onChange={(e) =>
+                setSettings({
+                  ...settings,
+                  currencySettings: {
+                    ...DEFAULT_CURRENCY_SETTINGS,
+                    ...(settings.currencySettings || {}),
+                    defaultFormat: e.target.value as CurrencyFormat,
+                  },
+                })
+              }
+              className="w-full text-xs p-2.5 bg-slate-50 border rounded-lg focus:outline-teal-600 font-semibold"
+            >
+              <option value="symbol_first">Symbol First ($4,500)</option>
+              <option value="symbol_first_space">Symbol with Space ($ 4,500)</option>
+              <option value="symbol_last">Symbol Last (4,500 €)</option>
+              <option value="code_suffix">Code Suffix (4,500 USD)</option>
+              <option value="symbol_and_code">Symbol &amp; Code ($4,500 USD)</option>
+            </select>
+          </div>
+
+          <div className="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50 mt-4 md:mt-0">
+            <input
+              type="checkbox"
+              id="siteSettingsAutoLocationCurrency"
+              checked={settings.currencySettings?.autoDetectLocationCurrency !== false}
+              onChange={(e) =>
+                setSettings({
+                  ...settings,
+                  currencySettings: {
+                    ...DEFAULT_CURRENCY_SETTINGS,
+                    ...(settings.currencySettings || {}),
+                    autoDetectLocationCurrency: e.target.checked,
+                  },
+                })
+              }
+              className="size-4 rounded text-[#007A6C] focus:ring-[#007A6C] cursor-pointer"
+            />
+            <label htmlFor="siteSettingsAutoLocationCurrency" className="text-xs text-slate-700 cursor-pointer">
+              <span className="font-bold block">Auto-detect User Location Currency</span>
+              <span className="text-[11px] text-slate-500">Automatically convert costs based on visitor location</span>
+            </label>
+          </div>
         </div>
       </div>
     </form>

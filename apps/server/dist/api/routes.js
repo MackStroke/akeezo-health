@@ -1,7 +1,7 @@
 import { Router } from "express";
 import mongoose from "mongoose";
 import { RouteEntry, ContentRevision, Page, SiteSettings, ChangelogModel, BlogPostModel, EnquiryModel, CommunityThreadModel } from "../db/models/index.js";
-import { getDoctorDetail, getHospitalDetail, CURATED_COMMUNITY_THREADS, getCommunityThreadBySlug, ALL_DESTINATIONS, getDestinationDetail } from "@akeezo/contracts";
+import { getDoctorDetail, getHospitalDetail, CURATED_COMMUNITY_THREADS, getCommunityThreadBySlug, ALL_DESTINATIONS, DEFAULT_DESTINATIONS_LANDING_PAYLOAD, getDestinationDetail } from "@akeezo/contracts";
 import { toSafeSiteSettings } from "../ssr/renderer.js";
 import { SEED_TREATMENTS } from "../seeds/pageCmsSeedData.js";
 import { resolveAboutStats } from "../utils/aboutStats.js";
@@ -1002,20 +1002,21 @@ apiRouter.get("/route", async (req, res) => {
                     res.status(404).json({ error: { code: "NOT_FOUND", message: "Destination not found" }, data: notFoundDto });
                     return;
                 }
+                const rawPayload = destinationsPageRev?.payload || {};
                 const destinationsDto = {
                     pageKind: "destinationDirectory",
                     path: normalizedPath,
                     locale,
                     seo: {
-                        title: "All Destinations - Medical Tourism & Treatment in India | AKEEZO",
-                        description: "Explore premier global medical tourism destinations and Indian healthcare hub cities. Compare hospital accreditations, treatment costs, and save up to 85% with AKEEZO.",
+                        title: destinationsPageRev?.seo?.title || "All Destinations - Medical Tourism & Treatment in India | AKEEZO",
+                        description: destinationsPageRev?.seo?.description || "Explore premier global medical tourism destinations and Indian healthcare hub cities. Compare hospital accreditations, treatment costs, and save up to 85% with AKEEZO.",
                         canonicalPath: "/destinations",
-                        robots: "index,follow",
+                        robots: destinationsPageRev?.seo?.robots || "index,follow",
                         schemaKind: "MedicalWebPage"
                     },
                     payload: {
-                        headline: destinationsPageRev?.payload?.headline || "Premier Medical Tourism Destinations",
-                        subheadline: destinationsPageRev?.payload?.subheadline || "Discover world-class accredited hospitals, board-certified surgeons, and up to 85% cost savings across premier healthcare destinations.",
+                        ...DEFAULT_DESTINATIONS_LANDING_PAYLOAD,
+                        ...rawPayload,
                         destinations: fallbackDestinations
                     },
                     siteSettings,

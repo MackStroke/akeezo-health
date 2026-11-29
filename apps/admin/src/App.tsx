@@ -17,6 +17,9 @@ const CommunityManager = lazy(() =>
 const DirectoryModuleManager = lazy(() =>
   import("./components/DirectoryModuleManager.js").then((m) => ({ default: m.DirectoryModuleManager }))
 );
+const DestinationsManagerView = lazy(() =>
+  import("./components/DestinationsManagerView.js").then((m) => ({ default: m.DestinationsManagerView }))
+);
 const MediaLibraryView = lazy(() => import("./components/MediaLibraryView.js").then((m) => ({ default: m.MediaLibraryView })));
 const EnquiriesView = lazy(() => import("./components/EnquiriesView.js").then((m) => ({ default: m.EnquiriesView })));
 const SeoRedirectsView = lazy(() => import("./components/SeoRedirectsView.js").then((m) => ({ default: m.SeoRedirectsView })));
@@ -348,7 +351,7 @@ const SuperAdminDashboard: React.FC = () => {
             {activeTab === "doctors" && <DirectoryModuleManager pageSlug="doctors" />}
             {activeTab === "hospitals" && <DirectoryModuleManager pageSlug="hospitals" />}
             {activeTab === "treatments" && <DirectoryModuleManager pageSlug="treatments" />}
-            {activeTab === "destinations" && <DirectoryModuleManager pageSlug="destinations" />}
+            {activeTab === "destinations" && <DestinationsManagerView />}
             {activeTab === "blog" && <BlogManagerView initialCreateModal={openBlogModal} />}
             {activeTab === "community" && <CommunityManager />}
 

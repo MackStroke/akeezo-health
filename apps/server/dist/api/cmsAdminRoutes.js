@@ -3,7 +3,7 @@ import path from "node:path";
 import { Router } from "express";
 import mongoose from "mongoose";
 import { SiteSettings, Page, ContentRevision, RouteEntry, EnquiryModel, PatientModel, CaseModel, CaseAuditLogModel, HospitalModel, PartnerModel, UserModel, MediaAssetModel, RedirectModel, ChangelogModel, BlogPostModel, QuoteModel, CommunityThreadModel, } from "../db/models/index.js";
-import { CURATED_COMMUNITY_THREADS } from "@akeezo/contracts";
+import { CURATED_COMMUNITY_THREADS, ALL_DESTINATIONS, DEFAULT_DESTINATIONS_LANDING_PAYLOAD } from "@akeezo/contracts";
 import { resolveAboutStats } from "../utils/aboutStats.js";
 import { hashPassword, verifyPassword, escapeRegex, verifyToken, requireAuth, requireRole, FALLBACK_USERS, } from "../utils/auth.js";
 import { DEFAULT_WEBSITE_THEME, DEFAULT_ADMIN_THEME, THEME_PRESETS, sanitizeCssValue, DEFAULT_MEDIA_OPTIMIZATION_SETTINGS, MediaOptimizationSettingsSchema, DEFAULT_PLATFORM_INTEGRATIONS, CreateChangelogDTO, UpdateChangelogDTO, CreateBlogPostDTO, UpdateBlogPostDTO, calculateSeoContentScore, DEFAULT_CAROUSEL_SLIDES, DEFAULT_CURRENCY_SETTINGS, DEFAULT_CURRENCY_RATES, } from "@akeezo/contracts";
@@ -1410,6 +1410,15 @@ cmsAdminRouter.get("/pages/:slug", async (req, res) => {
                 liveStats,
             };
         }
+        if (slug === "destinations") {
+            resolvedPayload = {
+                ...DEFAULT_DESTINATIONS_LANDING_PAYLOAD,
+                ...resolvedPayload,
+                destinations: Array.isArray(resolvedPayload.destinations) && resolvedPayload.destinations.length > 0
+                    ? resolvedPayload.destinations
+                    : ALL_DESTINATIONS,
+            };
+        }
         res.json({
             data: {
                 page,
@@ -1980,6 +1989,159 @@ cmsAdminRouter.patch("/pages/:slug/items/:itemId/toggle", async (req, res) => {
     }
     catch (err) {
         res.status(400).json({ error: { code: "TOGGLE_ITEM_FAILED", message: err.message } });
+    }
+});
+// PATCH /api/v1/admin/pages/:slug/items/:itemId/toggle-featured (Toggle featured hero carousel status)
+cmsAdminRouter.patch("/pages/:slug/items/:itemId/toggle-featured", async (req, res) => {
+    try {
+        const { slug, itemId } = req.params;
+        const reqKey = req.query.collectionKey || req.body?.collectionKey;
+        const publishImmediately = req.query.publishImmediately !== "false" && req.body?.publishImmediately !== false;
+        const page = await Page.findOne({ slug, locale: "en" });
+        if (!page) {
+            return res.status(404).json({ error: { code: "PAGE_NOT_FOUND", message: `Page '${slug}' not found.` } });
+        }
+        const currentRevId = page.publishedRevisionId || page.draftRevisionId;
+        const currentRev = currentRevId ? await ContentRevision.findById(currentRevId).lean() : null;
+        const currentPayload = currentRev?.payload || {};
+        const key = getPageCollectionKey(slug, reqKey);
+        const existingList = Array.isArray(currentPayload[key]) ? [...currentPayload[key]] : [];
+        const idx = existingList.findIndex((i) => String(i.id) === itemId || String(i.slug) === itemId);
+        if (idx === -1) {
+            return res.status(404).json({ error: { code: "ITEM_NOT_FOUND", message: `Item '${itemId}' not found in ${key}.` } });
+        }
+        const currentItem = existingList[idx];
+        const newFeatured = !Boolean(currentItem.featured);
+        existingList[idx] = { ...currentItem, featured: newFeatured };
+        const updatedPayload = {
+            ...currentPayload,
+            [key]: existingList,
+        };
+        const lastRev = await ContentRevision.findOne({ entityType: "page", entityId: page._id })
+            .sort({ revisionNumber: -1 })
+            .lean();
+        const nextRevisionNumber = (lastRev?.revisionNumber || 0) + 1;
+        const revision = await ContentRevision.create({
+            entityType: "page",
+            entityId: page._id,
+            locale: "en",
+            revisionNumber: nextRevisionNumber,
+            payload: updatedPayload,
+            seo: currentRev?.seo || {
+                title: `${slug.toUpperCase()} | AKEEZO`,
+                description: "Medical discovery and care coordination",
+                canonicalPath: slug === "home" ? "/" : `/${slug}`,
+                robots: "index,follow",
+                schemaKind: "MedicalWebPage",
+            },
+            sourceReferences: [],
+        });
+        page.draftRevisionId = revision._id;
+        if (publishImmediately) {
+            page.publishedRevisionId = revision._id;
+            page.status = "published";
+        }
+        page.version += 1;
+        await page.save();
+        const canonicalPath = slug === "home" ? "/" : `/${slug}`;
+        if (publishImmediately) {
+            await RouteEntry.findOneAndUpdate({ locale: "en", path: canonicalPath }, { $set: { publishedRevisionId: revision._id, statusCode: 200 } }, { upsert: true });
+        }
+        res.json({
+            data: {
+                itemId,
+                featured: newFeatured,
+                collectionKey: key,
+                message: `Item '${itemId}' featured status set to ${newFeatured ? "featured" : "standard"}.`,
+            },
+        });
+    }
+    catch (err) {
+        res.status(400).json({ error: { code: "TOGGLE_FEATURED_FAILED", message: err.message } });
+    }
+});
+// POST /api/v1/admin/pages/:slug/reorder (Reorder catalogue items)
+cmsAdminRouter.post("/pages/:slug/reorder", async (req, res) => {
+    try {
+        const { slug } = req.params;
+        const { itemIds, collectionKey: reqKey, publishImmediately = true } = req.body;
+        if (!Array.isArray(itemIds)) {
+            return res.status(400).json({ error: { code: "INVALID_ITEM_IDS", message: "itemIds must be an array of IDs or slugs." } });
+        }
+        const page = await Page.findOne({ slug, locale: "en" });
+        if (!page) {
+            return res.status(404).json({ error: { code: "PAGE_NOT_FOUND", message: `Page '${slug}' not found.` } });
+        }
+        const currentRevId = page.publishedRevisionId || page.draftRevisionId;
+        const currentRev = currentRevId ? await ContentRevision.findById(currentRevId).lean() : null;
+        const currentPayload = currentRev?.payload || {};
+        const key = getPageCollectionKey(slug, reqKey);
+        const existingList = Array.isArray(currentPayload[key]) ? [...currentPayload[key]] : [];
+        const itemMap = new Map();
+        existingList.forEach((it) => {
+            itemMap.set(String(it.id), it);
+            if (it.slug)
+                itemMap.set(String(it.slug), it);
+        });
+        const reordered = [];
+        const seen = new Set();
+        for (const id of itemIds) {
+            const match = itemMap.get(String(id));
+            if (match && !seen.has(String(match.id))) {
+                reordered.push(match);
+                seen.add(String(match.id));
+            }
+        }
+        for (const it of existingList) {
+            if (!seen.has(String(it.id))) {
+                reordered.push(it);
+                seen.add(String(it.id));
+            }
+        }
+        const updatedPayload = {
+            ...currentPayload,
+            [key]: reordered,
+        };
+        const lastRev = await ContentRevision.findOne({ entityType: "page", entityId: page._id })
+            .sort({ revisionNumber: -1 })
+            .lean();
+        const nextRevisionNumber = (lastRev?.revisionNumber || 0) + 1;
+        const revision = await ContentRevision.create({
+            entityType: "page",
+            entityId: page._id,
+            locale: "en",
+            revisionNumber: nextRevisionNumber,
+            payload: updatedPayload,
+            seo: currentRev?.seo || {
+                title: `${slug.toUpperCase()} | AKEEZO`,
+                description: "Medical discovery and care coordination",
+                canonicalPath: slug === "home" ? "/" : `/${slug}`,
+                robots: "index,follow",
+                schemaKind: "MedicalWebPage",
+            },
+            sourceReferences: [],
+        });
+        page.draftRevisionId = revision._id;
+        if (publishImmediately) {
+            page.publishedRevisionId = revision._id;
+            page.status = "published";
+        }
+        page.version += 1;
+        await page.save();
+        const canonicalPath = slug === "home" ? "/" : `/${slug}`;
+        if (publishImmediately) {
+            await RouteEntry.findOneAndUpdate({ locale: "en", path: canonicalPath }, { $set: { publishedRevisionId: revision._id, statusCode: 200 } }, { upsert: true });
+        }
+        res.json({
+            data: {
+                collectionKey: key,
+                totalItems: reordered.length,
+                message: `Items for ${slug} reordered successfully.`,
+            },
+        });
+    }
+    catch (err) {
+        res.status(400).json({ error: { code: "REORDER_FAILED", message: err.message } });
     }
 });
 // ==========================================

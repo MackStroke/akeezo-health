@@ -9,6 +9,7 @@ import {
   saveUserLanguagePreference,
   type DetectedLocationInfo
 } from "./locationLanguage.js";
+import { saveUserCurrencyPreference } from "../context/CurrencyContext.js";
 import { applyLanguageTranslation, getSavedLanguageCode } from "./translation.js";
 
 export function LocationLanguagePrompt(): React.ReactElement | null {
@@ -50,8 +51,11 @@ export function LocationLanguagePrompt(): React.ReactElement | null {
       if (isAutoSwitchEnabled()) {
         applyLanguageTranslation(loc.languageCode);
         saveUserLanguagePreference(loc.languageCode, loc.countryCode);
+        if (loc.currencyCode) {
+          saveUserCurrencyPreference(loc.currencyCode, loc.countryCode);
+        }
         setAutoNotification({
-          message: `Website language set to ${loc.languageName} (${loc.languageLocal}) based on your location in ${loc.countryName}.`,
+          message: `Website language set to ${loc.languageName} (${loc.languageLocal}) and currency to ${loc.currencyCode} (${loc.currencySymbol}) based on your location in ${loc.countryName}.`,
           targetLang: loc.languageCode
         });
         // Auto-hide notification after 6 seconds
@@ -94,6 +98,9 @@ export function LocationLanguagePrompt(): React.ReactElement | null {
     }
     applyLanguageTranslation(detected.languageCode);
     saveUserLanguagePreference(detected.languageCode, detected.countryCode);
+    if (detected.currencyCode) {
+      saveUserCurrencyPreference(detected.currencyCode, detected.countryCode);
+    }
     setIsOpen(false);
   };
 
@@ -196,11 +203,12 @@ export function LocationLanguagePrompt(): React.ReactElement | null {
 
       {/* Main Copy */}
       <h3 className="text-sm sm:text-base font-bold text-ink leading-snug">
-        Browse AKEEZO in {detected.languageName}?
+        Browse AKEEZO in {detected.languageName} & {detected.currencyCode}?
       </h3>
       <p className="text-xs text-ink-muted mt-1 leading-relaxed">
         We noticed your location in <strong>{detected.countryName}</strong>. You can view procedures, costs, and doctors in{" "}
-        <span className="font-semibold text-action">{detected.languageLocal}</span>.
+        <span className="font-semibold text-action">{detected.languageLocal}</span> with pricing in{" "}
+        <span className="font-semibold text-action">{detected.currencyCode} ({detected.currencySymbol})</span>.
       </p>
 
       {/* Auto Switch Checkbox */}

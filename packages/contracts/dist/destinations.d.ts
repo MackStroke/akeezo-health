@@ -166,11 +166,11 @@ export declare const DestinationDetailSchema: z.ZodObject<{
     whyChoosePoints: z.ZodDefault<z.ZodArray<z.ZodObject<{
         title: z.ZodString;
         description: z.ZodString;
-        icon: z.ZodDefault<z.ZodString>;
+        icon: z.ZodOptional<z.ZodDefault<z.ZodString>>;
     }, "strip", z.ZodTypeAny, {
         title: string;
         description: string;
-        icon: string;
+        icon?: string | undefined;
     }, {
         title: string;
         description: string;
@@ -356,7 +356,7 @@ export declare const DestinationDetailSchema: z.ZodObject<{
     whyChoosePoints: {
         title: string;
         description: string;
-        icon: string;
+        icon?: string | undefined;
     }[];
     metrics: {
         accreditedHospitalsCount: string;
@@ -516,6 +516,119 @@ export declare const DestinationCardItemSchema: z.ZodObject<{
     featured: z.ZodBoolean;
     type: z.ZodEnum<["country", "city"]>;
     active: z.ZodOptional<z.ZodBoolean>;
+    verified: z.ZodOptional<z.ZodBoolean>;
+    overviewMarkdown: z.ZodOptional<z.ZodString>;
+    whyChoosePoints: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        title: z.ZodString;
+        description: z.ZodString;
+        icon: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+    }, "strip", z.ZodTypeAny, {
+        title: string;
+        description: string;
+        icon?: string | undefined;
+    }, {
+        title: string;
+        description: string;
+        icon?: string | undefined;
+    }>, "many">>;
+    costTable: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        procedureName: z.ZodString;
+        specialty: z.ZodDefault<z.ZodString>;
+        destinationPrice: z.ZodString;
+        destinationPriceNum: z.ZodDefault<z.ZodNumber>;
+        usUkBenchmarkPrice: z.ZodString;
+        usUkBenchmarkPriceNum: z.ZodDefault<z.ZodNumber>;
+        savingsPercentage: z.ZodDefault<z.ZodNumber>;
+        hospitalStayDays: z.ZodDefault<z.ZodString>;
+        totalRecoveryDays: z.ZodDefault<z.ZodString>;
+        inclusiveNote: z.ZodDefault<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        specialty: string;
+        procedureName: string;
+        destinationPrice: string;
+        destinationPriceNum: number;
+        usUkBenchmarkPrice: string;
+        usUkBenchmarkPriceNum: number;
+        savingsPercentage: number;
+        hospitalStayDays: string;
+        totalRecoveryDays: string;
+        inclusiveNote: string;
+    }, {
+        procedureName: string;
+        destinationPrice: string;
+        usUkBenchmarkPrice: string;
+        specialty?: string | undefined;
+        destinationPriceNum?: number | undefined;
+        usUkBenchmarkPriceNum?: number | undefined;
+        savingsPercentage?: number | undefined;
+        hospitalStayDays?: string | undefined;
+        totalRecoveryDays?: string | undefined;
+        inclusiveNote?: string | undefined;
+    }>, "many">>;
+    travelInfo: z.ZodOptional<z.ZodObject<{
+        visaTitle: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        visaDescription: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        visaProcessingDays: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        visaDocumentsNeeded: z.ZodOptional<z.ZodDefault<z.ZodArray<z.ZodString, "many">>>;
+        flightHubs: z.ZodOptional<z.ZodDefault<z.ZodArray<z.ZodString, "many">>>;
+        airportPickup: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        localTransport: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        companionAccommodation: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        languageAssistance: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        currencyAndPayments: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        bestTimeToVisit: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+    }, "strip", z.ZodTypeAny, {
+        visaTitle?: string | undefined;
+        visaDescription?: string | undefined;
+        visaProcessingDays?: string | undefined;
+        visaDocumentsNeeded?: string[] | undefined;
+        flightHubs?: string[] | undefined;
+        airportPickup?: string | undefined;
+        localTransport?: string | undefined;
+        companionAccommodation?: string | undefined;
+        languageAssistance?: string | undefined;
+        currencyAndPayments?: string | undefined;
+        bestTimeToVisit?: string | undefined;
+    }, {
+        visaTitle?: string | undefined;
+        visaDescription?: string | undefined;
+        visaProcessingDays?: string | undefined;
+        visaDocumentsNeeded?: string[] | undefined;
+        flightHubs?: string[] | undefined;
+        airportPickup?: string | undefined;
+        localTransport?: string | undefined;
+        companionAccommodation?: string | undefined;
+        languageAssistance?: string | undefined;
+        currencyAndPayments?: string | undefined;
+        bestTimeToVisit?: string | undefined;
+    }>>;
+    faqs: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        question: z.ZodString;
+        answer: z.ZodString;
+    }, "strip", z.ZodTypeAny, {
+        question: string;
+        answer: string;
+    }, {
+        question: string;
+        answer: string;
+    }>, "many">>;
+    galleryImages: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    metrics: z.ZodOptional<z.ZodObject<{
+        accreditedHospitalsCount: z.ZodOptional<z.ZodString>;
+        avgSavingsPercentage: z.ZodOptional<z.ZodString>;
+        annualMedicalTourists: z.ZodOptional<z.ZodString>;
+        visaProcessingTime: z.ZodOptional<z.ZodString>;
+    }, "strip", z.ZodTypeAny, {
+        accreditedHospitalsCount?: string | undefined;
+        avgSavingsPercentage?: string | undefined;
+        annualMedicalTourists?: string | undefined;
+        visaProcessingTime?: string | undefined;
+    }, {
+        accreditedHospitalsCount?: string | undefined;
+        avgSavingsPercentage?: string | undefined;
+        annualMedicalTourists?: string | undefined;
+        visaProcessingTime?: string | undefined;
+    }>>;
 }, "strip", z.ZodTypeAny, {
     type: "country" | "city";
     id: string;
@@ -533,7 +646,50 @@ export declare const DestinationCardItemSchema: z.ZodObject<{
     cityHighlights: string;
     tagline: string;
     featured: boolean;
+    galleryImages?: string[] | undefined;
+    overviewMarkdown?: string | undefined;
+    whyChoosePoints?: {
+        title: string;
+        description: string;
+        icon?: string | undefined;
+    }[] | undefined;
+    metrics?: {
+        accreditedHospitalsCount?: string | undefined;
+        avgSavingsPercentage?: string | undefined;
+        annualMedicalTourists?: string | undefined;
+        visaProcessingTime?: string | undefined;
+    } | undefined;
+    costTable?: {
+        specialty: string;
+        procedureName: string;
+        destinationPrice: string;
+        destinationPriceNum: number;
+        usUkBenchmarkPrice: string;
+        usUkBenchmarkPriceNum: number;
+        savingsPercentage: number;
+        hospitalStayDays: string;
+        totalRecoveryDays: string;
+        inclusiveNote: string;
+    }[] | undefined;
+    travelInfo?: {
+        visaTitle?: string | undefined;
+        visaDescription?: string | undefined;
+        visaProcessingDays?: string | undefined;
+        visaDocumentsNeeded?: string[] | undefined;
+        flightHubs?: string[] | undefined;
+        airportPickup?: string | undefined;
+        localTransport?: string | undefined;
+        companionAccommodation?: string | undefined;
+        languageAssistance?: string | undefined;
+        currencyAndPayments?: string | undefined;
+        bestTimeToVisit?: string | undefined;
+    } | undefined;
+    faqs?: {
+        question: string;
+        answer: string;
+    }[] | undefined;
     active?: boolean | undefined;
+    verified?: boolean | undefined;
 }, {
     type: "country" | "city";
     id: string;
@@ -551,7 +707,50 @@ export declare const DestinationCardItemSchema: z.ZodObject<{
     cityHighlights: string;
     tagline: string;
     featured: boolean;
+    galleryImages?: string[] | undefined;
+    overviewMarkdown?: string | undefined;
+    whyChoosePoints?: {
+        title: string;
+        description: string;
+        icon?: string | undefined;
+    }[] | undefined;
+    metrics?: {
+        accreditedHospitalsCount?: string | undefined;
+        avgSavingsPercentage?: string | undefined;
+        annualMedicalTourists?: string | undefined;
+        visaProcessingTime?: string | undefined;
+    } | undefined;
+    costTable?: {
+        procedureName: string;
+        destinationPrice: string;
+        usUkBenchmarkPrice: string;
+        specialty?: string | undefined;
+        destinationPriceNum?: number | undefined;
+        usUkBenchmarkPriceNum?: number | undefined;
+        savingsPercentage?: number | undefined;
+        hospitalStayDays?: string | undefined;
+        totalRecoveryDays?: string | undefined;
+        inclusiveNote?: string | undefined;
+    }[] | undefined;
+    travelInfo?: {
+        visaTitle?: string | undefined;
+        visaDescription?: string | undefined;
+        visaProcessingDays?: string | undefined;
+        visaDocumentsNeeded?: string[] | undefined;
+        flightHubs?: string[] | undefined;
+        airportPickup?: string | undefined;
+        localTransport?: string | undefined;
+        companionAccommodation?: string | undefined;
+        languageAssistance?: string | undefined;
+        currencyAndPayments?: string | undefined;
+        bestTimeToVisit?: string | undefined;
+    } | undefined;
+    faqs?: {
+        question: string;
+        answer: string;
+    }[] | undefined;
     active?: boolean | undefined;
+    verified?: boolean | undefined;
 }>;
 export interface DestinationCardItem {
     id: string;
@@ -571,7 +770,480 @@ export interface DestinationCardItem {
     featured: boolean;
     type: "country" | "city";
     active?: boolean;
+    verified?: boolean;
+    overviewMarkdown?: string;
+    whyChoosePoints?: {
+        title: string;
+        description: string;
+        icon?: string;
+    }[];
+    costTable?: DestinationProcedureCost[];
+    travelInfo?: Partial<DestinationTravelInfo>;
+    faqs?: DestinationFaq[];
+    galleryImages?: string[];
+    metrics?: {
+        accreditedHospitalsCount?: string;
+        avgSavingsPercentage?: string;
+        annualMedicalTourists?: string;
+        visaProcessingTime?: string;
+    };
 }
+export declare const DestinationLandingPayloadSchema: z.ZodObject<{
+    headline: z.ZodDefault<z.ZodString>;
+    subheadline: z.ZodDefault<z.ZodString>;
+    heroImage: z.ZodDefault<z.ZodString>;
+    searchPlaceholder: z.ZodDefault<z.ZodString>;
+    searchGuaranteeText: z.ZodDefault<z.ZodString>;
+    topDestinationsTitle: z.ZodDefault<z.ZodString>;
+    topDestinationsSubtitle: z.ZodDefault<z.ZodString>;
+    allDestinationsTitle: z.ZodDefault<z.ZodString>;
+    allDestinationsSubtitle: z.ZodDefault<z.ZodString>;
+    freeConsultationTitle: z.ZodDefault<z.ZodString>;
+    freeConsultationSubtitle: z.ZodDefault<z.ZodString>;
+    freeConsultationBadge: z.ZodDefault<z.ZodString>;
+    freeConsultationCtaText: z.ZodDefault<z.ZodString>;
+    freeConsultationImage: z.ZodDefault<z.ZodString>;
+    freeConsultationCaption: z.ZodDefault<z.ZodString>;
+    confidentHealthcareTitle: z.ZodDefault<z.ZodString>;
+    confidentHealthcareSubtitle: z.ZodDefault<z.ZodString>;
+    confidentHealthcareCtaText: z.ZodDefault<z.ZodString>;
+    confidentHealthcareImage: z.ZodDefault<z.ZodString>;
+    planAbroadTitle: z.ZodDefault<z.ZodString>;
+    planAbroadSubtitle: z.ZodDefault<z.ZodString>;
+    planAbroadPrimaryCta: z.ZodDefault<z.ZodString>;
+    planAbroadSecondaryCta: z.ZodDefault<z.ZodString>;
+    planAbroadImage: z.ZodDefault<z.ZodString>;
+    destinations: z.ZodDefault<z.ZodArray<z.ZodObject<{
+        id: z.ZodString;
+        name: z.ZodString;
+        slug: z.ZodString;
+        country: z.ZodString;
+        region: z.ZodEnum<["India Hubs", "Americas", "Asia", "Europe & Middle East"]>;
+        flag: z.ZodString;
+        image: z.ZodString;
+        hospitalCount: z.ZodNumber;
+        savingsPercentage: z.ZodNumber;
+        visaProcessingDays: z.ZodString;
+        flightConnectivity: z.ZodString;
+        cityHighlights: z.ZodString;
+        popularProcedures: z.ZodArray<z.ZodString, "many">;
+        tagline: z.ZodString;
+        featured: z.ZodBoolean;
+        type: z.ZodEnum<["country", "city"]>;
+        active: z.ZodOptional<z.ZodBoolean>;
+        verified: z.ZodOptional<z.ZodBoolean>;
+        overviewMarkdown: z.ZodOptional<z.ZodString>;
+        whyChoosePoints: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            title: z.ZodString;
+            description: z.ZodString;
+            icon: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        }, "strip", z.ZodTypeAny, {
+            title: string;
+            description: string;
+            icon?: string | undefined;
+        }, {
+            title: string;
+            description: string;
+            icon?: string | undefined;
+        }>, "many">>;
+        costTable: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            procedureName: z.ZodString;
+            specialty: z.ZodDefault<z.ZodString>;
+            destinationPrice: z.ZodString;
+            destinationPriceNum: z.ZodDefault<z.ZodNumber>;
+            usUkBenchmarkPrice: z.ZodString;
+            usUkBenchmarkPriceNum: z.ZodDefault<z.ZodNumber>;
+            savingsPercentage: z.ZodDefault<z.ZodNumber>;
+            hospitalStayDays: z.ZodDefault<z.ZodString>;
+            totalRecoveryDays: z.ZodDefault<z.ZodString>;
+            inclusiveNote: z.ZodDefault<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            specialty: string;
+            procedureName: string;
+            destinationPrice: string;
+            destinationPriceNum: number;
+            usUkBenchmarkPrice: string;
+            usUkBenchmarkPriceNum: number;
+            savingsPercentage: number;
+            hospitalStayDays: string;
+            totalRecoveryDays: string;
+            inclusiveNote: string;
+        }, {
+            procedureName: string;
+            destinationPrice: string;
+            usUkBenchmarkPrice: string;
+            specialty?: string | undefined;
+            destinationPriceNum?: number | undefined;
+            usUkBenchmarkPriceNum?: number | undefined;
+            savingsPercentage?: number | undefined;
+            hospitalStayDays?: string | undefined;
+            totalRecoveryDays?: string | undefined;
+            inclusiveNote?: string | undefined;
+        }>, "many">>;
+        travelInfo: z.ZodOptional<z.ZodObject<{
+            visaTitle: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+            visaDescription: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+            visaProcessingDays: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+            visaDocumentsNeeded: z.ZodOptional<z.ZodDefault<z.ZodArray<z.ZodString, "many">>>;
+            flightHubs: z.ZodOptional<z.ZodDefault<z.ZodArray<z.ZodString, "many">>>;
+            airportPickup: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+            localTransport: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+            companionAccommodation: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+            languageAssistance: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+            currencyAndPayments: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+            bestTimeToVisit: z.ZodOptional<z.ZodDefault<z.ZodString>>;
+        }, "strip", z.ZodTypeAny, {
+            visaTitle?: string | undefined;
+            visaDescription?: string | undefined;
+            visaProcessingDays?: string | undefined;
+            visaDocumentsNeeded?: string[] | undefined;
+            flightHubs?: string[] | undefined;
+            airportPickup?: string | undefined;
+            localTransport?: string | undefined;
+            companionAccommodation?: string | undefined;
+            languageAssistance?: string | undefined;
+            currencyAndPayments?: string | undefined;
+            bestTimeToVisit?: string | undefined;
+        }, {
+            visaTitle?: string | undefined;
+            visaDescription?: string | undefined;
+            visaProcessingDays?: string | undefined;
+            visaDocumentsNeeded?: string[] | undefined;
+            flightHubs?: string[] | undefined;
+            airportPickup?: string | undefined;
+            localTransport?: string | undefined;
+            companionAccommodation?: string | undefined;
+            languageAssistance?: string | undefined;
+            currencyAndPayments?: string | undefined;
+            bestTimeToVisit?: string | undefined;
+        }>>;
+        faqs: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            question: z.ZodString;
+            answer: z.ZodString;
+        }, "strip", z.ZodTypeAny, {
+            question: string;
+            answer: string;
+        }, {
+            question: string;
+            answer: string;
+        }>, "many">>;
+        galleryImages: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+        metrics: z.ZodOptional<z.ZodObject<{
+            accreditedHospitalsCount: z.ZodOptional<z.ZodString>;
+            avgSavingsPercentage: z.ZodOptional<z.ZodString>;
+            annualMedicalTourists: z.ZodOptional<z.ZodString>;
+            visaProcessingTime: z.ZodOptional<z.ZodString>;
+        }, "strip", z.ZodTypeAny, {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        }, {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        }>>;
+    }, "strip", z.ZodTypeAny, {
+        type: "country" | "city";
+        id: string;
+        slug: string;
+        name: string;
+        country: string;
+        savingsPercentage: number;
+        visaProcessingDays: string;
+        image: string;
+        flag: string;
+        region: "Asia" | "India Hubs" | "Americas" | "Europe & Middle East";
+        popularProcedures: string[];
+        hospitalCount: number;
+        flightConnectivity: string;
+        cityHighlights: string;
+        tagline: string;
+        featured: boolean;
+        galleryImages?: string[] | undefined;
+        overviewMarkdown?: string | undefined;
+        whyChoosePoints?: {
+            title: string;
+            description: string;
+            icon?: string | undefined;
+        }[] | undefined;
+        metrics?: {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        } | undefined;
+        costTable?: {
+            specialty: string;
+            procedureName: string;
+            destinationPrice: string;
+            destinationPriceNum: number;
+            usUkBenchmarkPrice: string;
+            usUkBenchmarkPriceNum: number;
+            savingsPercentage: number;
+            hospitalStayDays: string;
+            totalRecoveryDays: string;
+            inclusiveNote: string;
+        }[] | undefined;
+        travelInfo?: {
+            visaTitle?: string | undefined;
+            visaDescription?: string | undefined;
+            visaProcessingDays?: string | undefined;
+            visaDocumentsNeeded?: string[] | undefined;
+            flightHubs?: string[] | undefined;
+            airportPickup?: string | undefined;
+            localTransport?: string | undefined;
+            companionAccommodation?: string | undefined;
+            languageAssistance?: string | undefined;
+            currencyAndPayments?: string | undefined;
+            bestTimeToVisit?: string | undefined;
+        } | undefined;
+        faqs?: {
+            question: string;
+            answer: string;
+        }[] | undefined;
+        active?: boolean | undefined;
+        verified?: boolean | undefined;
+    }, {
+        type: "country" | "city";
+        id: string;
+        slug: string;
+        name: string;
+        country: string;
+        savingsPercentage: number;
+        visaProcessingDays: string;
+        image: string;
+        flag: string;
+        region: "Asia" | "India Hubs" | "Americas" | "Europe & Middle East";
+        popularProcedures: string[];
+        hospitalCount: number;
+        flightConnectivity: string;
+        cityHighlights: string;
+        tagline: string;
+        featured: boolean;
+        galleryImages?: string[] | undefined;
+        overviewMarkdown?: string | undefined;
+        whyChoosePoints?: {
+            title: string;
+            description: string;
+            icon?: string | undefined;
+        }[] | undefined;
+        metrics?: {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        } | undefined;
+        costTable?: {
+            procedureName: string;
+            destinationPrice: string;
+            usUkBenchmarkPrice: string;
+            specialty?: string | undefined;
+            destinationPriceNum?: number | undefined;
+            usUkBenchmarkPriceNum?: number | undefined;
+            savingsPercentage?: number | undefined;
+            hospitalStayDays?: string | undefined;
+            totalRecoveryDays?: string | undefined;
+            inclusiveNote?: string | undefined;
+        }[] | undefined;
+        travelInfo?: {
+            visaTitle?: string | undefined;
+            visaDescription?: string | undefined;
+            visaProcessingDays?: string | undefined;
+            visaDocumentsNeeded?: string[] | undefined;
+            flightHubs?: string[] | undefined;
+            airportPickup?: string | undefined;
+            localTransport?: string | undefined;
+            companionAccommodation?: string | undefined;
+            languageAssistance?: string | undefined;
+            currencyAndPayments?: string | undefined;
+            bestTimeToVisit?: string | undefined;
+        } | undefined;
+        faqs?: {
+            question: string;
+            answer: string;
+        }[] | undefined;
+        active?: boolean | undefined;
+        verified?: boolean | undefined;
+    }>, "many">>;
+}, "strip", z.ZodTypeAny, {
+    heroImage: string;
+    headline: string;
+    subheadline: string;
+    searchPlaceholder: string;
+    searchGuaranteeText: string;
+    topDestinationsTitle: string;
+    topDestinationsSubtitle: string;
+    allDestinationsTitle: string;
+    allDestinationsSubtitle: string;
+    freeConsultationTitle: string;
+    freeConsultationSubtitle: string;
+    freeConsultationBadge: string;
+    freeConsultationCtaText: string;
+    freeConsultationImage: string;
+    freeConsultationCaption: string;
+    confidentHealthcareTitle: string;
+    confidentHealthcareSubtitle: string;
+    confidentHealthcareCtaText: string;
+    confidentHealthcareImage: string;
+    planAbroadTitle: string;
+    planAbroadSubtitle: string;
+    planAbroadPrimaryCta: string;
+    planAbroadSecondaryCta: string;
+    planAbroadImage: string;
+    destinations: {
+        type: "country" | "city";
+        id: string;
+        slug: string;
+        name: string;
+        country: string;
+        savingsPercentage: number;
+        visaProcessingDays: string;
+        image: string;
+        flag: string;
+        region: "Asia" | "India Hubs" | "Americas" | "Europe & Middle East";
+        popularProcedures: string[];
+        hospitalCount: number;
+        flightConnectivity: string;
+        cityHighlights: string;
+        tagline: string;
+        featured: boolean;
+        galleryImages?: string[] | undefined;
+        overviewMarkdown?: string | undefined;
+        whyChoosePoints?: {
+            title: string;
+            description: string;
+            icon?: string | undefined;
+        }[] | undefined;
+        metrics?: {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        } | undefined;
+        costTable?: {
+            specialty: string;
+            procedureName: string;
+            destinationPrice: string;
+            destinationPriceNum: number;
+            usUkBenchmarkPrice: string;
+            usUkBenchmarkPriceNum: number;
+            savingsPercentage: number;
+            hospitalStayDays: string;
+            totalRecoveryDays: string;
+            inclusiveNote: string;
+        }[] | undefined;
+        travelInfo?: {
+            visaTitle?: string | undefined;
+            visaDescription?: string | undefined;
+            visaProcessingDays?: string | undefined;
+            visaDocumentsNeeded?: string[] | undefined;
+            flightHubs?: string[] | undefined;
+            airportPickup?: string | undefined;
+            localTransport?: string | undefined;
+            companionAccommodation?: string | undefined;
+            languageAssistance?: string | undefined;
+            currencyAndPayments?: string | undefined;
+            bestTimeToVisit?: string | undefined;
+        } | undefined;
+        faqs?: {
+            question: string;
+            answer: string;
+        }[] | undefined;
+        active?: boolean | undefined;
+        verified?: boolean | undefined;
+    }[];
+}, {
+    heroImage?: string | undefined;
+    headline?: string | undefined;
+    subheadline?: string | undefined;
+    searchPlaceholder?: string | undefined;
+    searchGuaranteeText?: string | undefined;
+    topDestinationsTitle?: string | undefined;
+    topDestinationsSubtitle?: string | undefined;
+    allDestinationsTitle?: string | undefined;
+    allDestinationsSubtitle?: string | undefined;
+    freeConsultationTitle?: string | undefined;
+    freeConsultationSubtitle?: string | undefined;
+    freeConsultationBadge?: string | undefined;
+    freeConsultationCtaText?: string | undefined;
+    freeConsultationImage?: string | undefined;
+    freeConsultationCaption?: string | undefined;
+    confidentHealthcareTitle?: string | undefined;
+    confidentHealthcareSubtitle?: string | undefined;
+    confidentHealthcareCtaText?: string | undefined;
+    confidentHealthcareImage?: string | undefined;
+    planAbroadTitle?: string | undefined;
+    planAbroadSubtitle?: string | undefined;
+    planAbroadPrimaryCta?: string | undefined;
+    planAbroadSecondaryCta?: string | undefined;
+    planAbroadImage?: string | undefined;
+    destinations?: {
+        type: "country" | "city";
+        id: string;
+        slug: string;
+        name: string;
+        country: string;
+        savingsPercentage: number;
+        visaProcessingDays: string;
+        image: string;
+        flag: string;
+        region: "Asia" | "India Hubs" | "Americas" | "Europe & Middle East";
+        popularProcedures: string[];
+        hospitalCount: number;
+        flightConnectivity: string;
+        cityHighlights: string;
+        tagline: string;
+        featured: boolean;
+        galleryImages?: string[] | undefined;
+        overviewMarkdown?: string | undefined;
+        whyChoosePoints?: {
+            title: string;
+            description: string;
+            icon?: string | undefined;
+        }[] | undefined;
+        metrics?: {
+            accreditedHospitalsCount?: string | undefined;
+            avgSavingsPercentage?: string | undefined;
+            annualMedicalTourists?: string | undefined;
+            visaProcessingTime?: string | undefined;
+        } | undefined;
+        costTable?: {
+            procedureName: string;
+            destinationPrice: string;
+            usUkBenchmarkPrice: string;
+            specialty?: string | undefined;
+            destinationPriceNum?: number | undefined;
+            usUkBenchmarkPriceNum?: number | undefined;
+            savingsPercentage?: number | undefined;
+            hospitalStayDays?: string | undefined;
+            totalRecoveryDays?: string | undefined;
+            inclusiveNote?: string | undefined;
+        }[] | undefined;
+        travelInfo?: {
+            visaTitle?: string | undefined;
+            visaDescription?: string | undefined;
+            visaProcessingDays?: string | undefined;
+            visaDocumentsNeeded?: string[] | undefined;
+            flightHubs?: string[] | undefined;
+            airportPickup?: string | undefined;
+            localTransport?: string | undefined;
+            companionAccommodation?: string | undefined;
+            languageAssistance?: string | undefined;
+            currencyAndPayments?: string | undefined;
+            bestTimeToVisit?: string | undefined;
+        } | undefined;
+        faqs?: {
+            question: string;
+            answer: string;
+        }[] | undefined;
+        active?: boolean | undefined;
+        verified?: boolean | undefined;
+    }[] | undefined;
+}>;
+export type DestinationLandingPayload = z.infer<typeof DestinationLandingPayloadSchema>;
+export declare const DEFAULT_DESTINATIONS_LANDING_PAYLOAD: DestinationLandingPayload;
 export declare const ALL_DESTINATIONS: DestinationCardItem[];
 export declare const DESTINATION_REGIONS: readonly ["All Destinations", "India Hubs", "Americas", "Asia", "Europe & Middle East"];
 export declare const MEXICO_DESTINATION_DETAIL: DestinationDetail;

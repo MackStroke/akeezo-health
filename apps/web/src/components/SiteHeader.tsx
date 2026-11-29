@@ -15,9 +15,9 @@ import {
   COUNTRIES,
   LANGUAGES,
   SPECIALTIES,
-  formatEstimate,
   type CountryOption
 } from "./navigationData.js";
+import { useCurrency } from "../context/CurrencyContext.js";
 import {
   applyLanguageTranslation,
   getSavedLanguageCode,
@@ -47,12 +47,28 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   const [navSearchQuery, setNavSearchQuery] = useState("");
 
   // Regional Currency & Language Switcher State
-  const [selectedCountry, setSelectedCountry] = useState<CountryOption>(COUNTRIES[0]);
+  const { activeCurrency, activeCountryCode, availableCountries, formatPriceRange, setCountry: setGlobalCountry } = useCurrency(siteSettings?.currencySettings);
+  const countryOptions = availableCountries && availableCountries.length > 0 ? availableCountries : COUNTRIES;
+  const [selectedCountry, setSelectedCountry] = useState<CountryOption>(() => {
+    return (
+      countryOptions.find((c) => c.currencyCode.toUpperCase() === activeCurrency.toUpperCase() && c.countryCode.toUpperCase() === activeCountryCode.toUpperCase()) ||
+      countryOptions.find((c) => c.currencyCode.toUpperCase() === activeCurrency.toUpperCase()) ||
+      countryOptions[0]
+    );
+  });
   const [selectedLanguage, setSelectedLanguage] = useState(LANGUAGES[0]);
   const [isCountryLangOpen, setIsCountryLangOpen] = useState(false);
   const [switcherTab, setSwitcherTab] = useState<"currency" | "language">("currency");
   const [switcherSearch, setSwitcherSearch] = useState("");
   const [translateImgError, setTranslateImgError] = useState(false);
+
+  useEffect(() => {
+    const found =
+      countryOptions.find((c) => c.currencyCode.toUpperCase() === activeCurrency.toUpperCase() && c.countryCode.toUpperCase() === activeCountryCode.toUpperCase()) ||
+      countryOptions.find((c) => c.currencyCode.toUpperCase() === activeCurrency.toUpperCase()) ||
+      countryOptions[0];
+    setSelectedCountry(found);
+  }, [activeCurrency, activeCountryCode, countryOptions]);
 
   // Active Path resolution (SSR safe with client hydration fallback)
   const [currentPath, setCurrentPath] = useState(_activePath);
@@ -182,7 +198,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   const [calcCountry, setCalcCountry] = useState("India");
   const [calcCompanion, setCalcCompanion] = useState("1 Companion");
 
-  const filteredCountries = COUNTRIES.filter(
+  const filteredCountries = countryOptions.filter(
     (c) =>
       c.countryName.toLowerCase().includes(switcherSearch.toLowerCase()) ||
       c.currencyCode.toLowerCase().includes(switcherSearch.toLowerCase()) ||
@@ -836,12 +852,12 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                   </button>
                 </div>
                 <div className="text-2xl font-black text-ink">
-                  {formatEstimate(4200, 7800, selectedCountry)}
+                  {formatPriceRange("$4,200 - $7,800")}
                 </div>
                 <div className="text-xs text-ink-muted mt-1 leading-relaxed">
                   {selectedCountry.currencyCode === "INR"
                     ? "Standard Indian Hospital Tariff (NABH / JCI Accredited). Save up to 75% compared to private treatment in US, UK, or Europe."
-                    : `US / UK Benchmark: $38,000 – $65,000 USD (Save approx. 75% in India). Converted to ${selectedCountry.currencyCode}. `}
+                    : `US / UK Benchmark: ${formatPriceRange("$38,000 - $65,000")} (Save approx. 75% in India). Converted to ${selectedCountry.currencyCode}. `}
                   Includes hospital stay, surgeon fee, pre-op tests, airport transfers, and 7-day coordinator desk.
                 </div>
               </div>
@@ -1023,6 +1039,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                         key={c.countryCode}
                         type="button"
                         onClick={() => {
+                          setGlobalCountry(c.countryCode);
                           setSelectedCountry(c);
                           setIsCountryLangOpen(false);
                         }}

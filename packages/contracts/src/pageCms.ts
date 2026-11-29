@@ -149,8 +149,11 @@ export type TreatmentsPagePayload = z.infer<typeof TreatmentsPagePayloadSchema>;
 // ==========================================
 export const DestinationCatalogueItemSchema = z.object({
   id: z.string(),
+  name: z.string().optional(),
   country: z.string().min(1),
   slug: z.string().min(1),
+  region: z.string().default("Asia").optional(),
+  flag: z.string().default("🌐").optional(),
   cityHighlights: z.string().default("Major healthcare hubs"),
   popularProcedures: z.array(z.string()).default([]),
   savingsPercentage: z.number().default(70),
@@ -160,16 +163,58 @@ export const DestinationCatalogueItemSchema = z.object({
   image: z.string().default("/uploads/destinations/default.jpg"),
   tagline: z.string().default("World-class care at a fraction of the cost"),
   featured: z.boolean().default(true),
+  type: z.enum(["country", "city"]).default("country").optional(),
   active: z.boolean().default(true),
-});
+  verified: z.boolean().optional(),
+  overviewMarkdown: z.string().optional(),
+  whyChoosePoints: z.array(z.object({
+    title: z.string(),
+    description: z.string(),
+    icon: z.string().default("ShieldCheck"),
+  })).optional(),
+  costTable: z.array(z.any()).optional(),
+  travelInfo: z.any().optional(),
+  faqs: z.array(z.object({ question: z.string(), answer: z.string() })).optional(),
+  galleryImages: z.array(z.string()).optional(),
+  metrics: z.object({
+    accreditedHospitalsCount: z.string().optional(),
+    avgSavingsPercentage: z.string().optional(),
+    annualMedicalTourists: z.string().optional(),
+    visaProcessingTime: z.string().optional(),
+  }).optional(),
+}).passthrough();
 
 export type DestinationCatalogueItem = z.infer<typeof DestinationCatalogueItemSchema>;
 
 export const DestinationsPagePayloadSchema = z.object({
   sectionTitle: z.string().default("Explore Premier Medical Travel Destinations"),
   sectionSubtitle: z.string().default("Top accredited global hubs offering cutting-edge clinical infrastructure and massive cost savings."),
+  headline: z.string().default("Premier Medical Tourism Destinations"),
+  subheadline: z.string().default("Real hospitals. Real prices. Zero sales pressure."),
+  heroImage: z.string().default("/uploads/destinations/hero.webp"),
+  searchPlaceholder: z.string().default("Search destinations (e.g., Turkey, Mexico, Thailand, India, South Korea)..."),
+  searchGuaranteeText: z.string().default("No sales. No commissions. Just discovery so you can choose what's right for you"),
+  topDestinationsTitle: z.string().default("Top Destinations"),
+  topDestinationsSubtitle: z.string().default("Top-rated international healthcare hubs with internationally accredited hospitals"),
+  allDestinationsTitle: z.string().default("All Destinations"),
+  allDestinationsSubtitle: z.string().default("Explore international accredited destinations & Indian quaternary healthcare cities"),
+  freeConsultationTitle: z.string().default("AKEEZO Care Is Absolutely Free"),
+  freeConsultationSubtitle: z.string().default("Just discovery so you can choose what's right for you!"),
+  freeConsultationBadge: z.string().default("Heal in India & Worldwide Hubs"),
+  freeConsultationCtaText: z.string().default("Get In Touch"),
+  freeConsultationImage: z.string().default("/uploads/treatments/free-banner-model-v2.png"),
+  freeConsultationCaption: z.string().default("World's Leading Medical Travel & Hospital Guidance Platform"),
+  confidentHealthcareTitle: z.string().default("Make Confident Healthcare Decisions"),
+  confidentHealthcareSubtitle: z.string().default("Trusted information backed by real patient experiences."),
+  confidentHealthcareCtaText: z.string().default("Discover More"),
+  confidentHealthcareImage: z.string().default("/uploads/treatments/confident-decisions.png"),
+  planAbroadTitle: z.string().default("Help Me Plan My Treatment Abroad"),
+  planAbroadSubtitle: z.string().default("Get unbiased clinical guidance, multi-hospital quote comparisons, and complete medical visa assistance."),
+  planAbroadPrimaryCta: z.string().default("Request Free Treatment Plan"),
+  planAbroadSecondaryCta: z.string().default("WhatsApp Care Coordinator"),
+  planAbroadImage: z.string().default("/uploads/Plan Your Treatment Abroad.webp"),
   destinations: z.array(DestinationCatalogueItemSchema).default([]),
-});
+}).passthrough();
 
 export type DestinationsPagePayload = z.infer<typeof DestinationsPagePayloadSchema>;
 

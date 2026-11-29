@@ -98,19 +98,41 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
     return featured.length > 0 ? featured : allDestinationsList.slice(0, 8);
   }, [allDestinationsList]);
 
-  // Headlines and copy matching CureMeAbroad structure
+  // Headlines and copy matching CureMeAbroad structure from CMS payload with defaults
   const headline = rawPayload.headline || "Premier Medical Tourism Destinations";
   const subheadline =
     rawPayload.subheadline || "Real hospitals. Real prices. Zero sales pressure.";
+  const heroImage = rawPayload.heroImage || "/uploads/destinations/hero.webp";
+  const searchPlaceholder =
+    rawPayload.searchPlaceholder || "Search destinations (e.g., Turkey, Mexico, Thailand, India, South Korea)...";
+  const searchGuaranteeText =
+    rawPayload.searchGuaranteeText || "No sales. No commissions. Just discovery so you can choose what's right for you";
   const topDestinationsTitle = rawPayload.topDestinationsTitle || "Top Destinations";
+  const topDestinationsSubtitle =
+    rawPayload.topDestinationsSubtitle || "Top-rated international healthcare hubs with internationally accredited hospitals";
   const allDestinationsTitle = rawPayload.allDestinationsTitle || "All Destinations";
+  const allDestinationsSubtitle =
+    rawPayload.allDestinationsSubtitle || "Explore international accredited destinations & Indian quaternary healthcare cities";
   const freeConsultationTitle = rawPayload.freeConsultationTitle || "AKEEZO Care Is Absolutely Free";
   const freeConsultationSubtitle =
     rawPayload.freeConsultationSubtitle || "Just discovery so you can choose what's right for you!";
+  const freeConsultationBadge = rawPayload.freeConsultationBadge || "Heal in India & Worldwide Hubs";
+  const freeConsultationCtaText = rawPayload.freeConsultationCtaText || "Get In Touch";
+  const freeConsultationImage = rawPayload.freeConsultationImage || "/uploads/treatments/free-banner-model-v2.png";
+  const freeConsultationCaption =
+    rawPayload.freeConsultationCaption || "World's Leading Medical Travel & Hospital Guidance Platform";
   const confidentHealthcareTitle =
     rawPayload.confidentHealthcareTitle || "Make Confident Healthcare Decisions";
   const confidentHealthcareSubtitle =
     rawPayload.confidentHealthcareSubtitle || "Trusted information backed by real patient experiences.";
+  const confidentHealthcareCtaText = rawPayload.confidentHealthcareCtaText || "Discover More";
+  const confidentHealthcareImage = rawPayload.confidentHealthcareImage || "/uploads/treatments/confident-banner.jpg";
+  const planAbroadTitle = rawPayload.planAbroadTitle || "Help Me Plan My Treatment Abroad";
+  const planAbroadSubtitle =
+    rawPayload.planAbroadSubtitle || "Get unbiased clinical guidance, multi-hospital quote comparisons, and complete medical visa assistance.";
+  const planAbroadPrimaryCta = rawPayload.planAbroadPrimaryCta || "Request Free Treatment Plan";
+  const planAbroadSecondaryCta = rawPayload.planAbroadSecondaryCta || "WhatsApp Care Coordinator";
+  const planAbroadImage = rawPayload.planAbroadImage || "/uploads/Plan Your Treatment Abroad.webp";
 
   // Search State & Filter Controls
   const [searchQuery, setSearchQuery] = useState(() => {
@@ -480,11 +502,11 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
                         height={600}
                         decoding="async"
                         className="w-full h-full object-cover"
-                        src="/uploads/destinations/hero.webp"
+                        src={heroImage}
                         onError={(e) => {
                           const target = e.currentTarget as HTMLImageElement;
                           target.onerror = null;
-                          target.src = "/uploads/treatments/treatments-banner.webp";
+                          target.src = "/uploads/destinations/hero.webp";
                         }}
                       />
                     </div>
@@ -507,7 +529,7 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
                             <div className="flex-1 hover:bg-white transition-all duration-500 rounded-full cursor-pointer flex flex-col lg:px-8">
                               <input
                                 className="outline-none bg-transparent placeholder:text-[16px] lg:pl-0 md:pl-6 pl-1 placeholder:opacity-55 placeholder:font-normal py-2 border-none focus:outline-none focus:ring-0 text-sm font-medium text-gray-900"
-                                placeholder="Search destinations (e.g., Turkey, Mexico, Thailand, India, South Korea)..."
+                                placeholder={searchPlaceholder}
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                               />
@@ -531,7 +553,7 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
                           <input
                             type="text"
                             className="text-[14px] flex-1 text-gray-700 placeholder:text-gray-500 outline-none bg-transparent whitespace-nowrap truncate"
-                            placeholder="Search destinations"
+                            placeholder={searchPlaceholder}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                           />
@@ -550,7 +572,7 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
 
                   {/* Reassurance Microcopy */}
                   <p className="md:mt-[55px] mt-[40px] text-center opacity-60 text-sm font-normal text-gray-700">
-                    No sales. No commissions. Just discovery so you can choose what's right for you
+                    {searchGuaranteeText}
                   </p>
                 </div>
               </div>
@@ -566,7 +588,7 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
                         {topDestinationsTitle}
                       </h2>
                       <p className="text-xs text-gray-500 mt-1 hidden sm:block">
-                        Top-rated international healthcare hubs with internationally accredited hospitals
+                        {topDestinationsSubtitle}
                       </p>
                     </div>
 
@@ -667,7 +689,7 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
                     <div className="flex flex-col items-center lg:items-start">
                       <div className="inline-flex items-center gap-2 rounded-full bg-surface-teal border border-border-teal px-3 py-1 text-xs font-bold text-action mb-4 shadow-2xs">
                         <Sparkles className="size-3.5" />
-                        <span>Heal in India &amp; Worldwide Hubs</span>
+                        <span>{freeConsultationBadge}</span>
                       </div>
                       <h2 className="text-[28px] lg:text-[clamp(22px,4vw,44px)] leading-tight font-semibold text-gray-900">
                         {freeConsultationTitle}
@@ -683,25 +705,25 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
                         }}
                         className="group/btn items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-colors duration-200 bg-action text-white hover:bg-action-hover h-11 px-6 text-sm mt-6 hidden lg:flex cursor-pointer shadow-sm"
                       >
-                        <span>Get In Touch</span>
+                        <span>{freeConsultationCtaText}</span>
                         <ArrowRight className="size-4 shrink-0 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
                       </button>
                     </div>
 
                     <p className="mt-8 hidden font-light text-black opacity-50 lg:block text-sm">
-                      <span className="font-semibold opacity-100">World's Leading</span> Medical Travel & Hospital Guidance Platform
+                      {freeConsultationCaption}
                     </p>
                   </div>
 
                   <div className="order-2 flex cursor-pointer justify-center lg:flex-1 lg:items-center">
                     <img
-                      alt="Get a free consultation with AKEEZO"
+                      alt={freeConsultationTitle}
                       loading="lazy"
                       width={1436}
                       height={1104}
                       decoding="async"
                       className="h-auto max-w-[420px] object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03] lg:hidden"
-                      src="/uploads/treatments/free-banner-girl.png"
+                      src={freeConsultationImage}
                       onError={(e) => {
                         const target = e.currentTarget as HTMLImageElement;
                         target.onerror = null;
@@ -709,13 +731,13 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
                       }}
                     />
                     <img
-                      alt="Get a free consultation with AKEEZO"
+                      alt={freeConsultationTitle}
                       loading="lazy"
                       width={1318}
                       height={804}
                       decoding="async"
                       className="hidden h-auto w-full max-w-[600px] object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03] lg:block"
-                      src="/uploads/treatments/free-banner-model-v2.png"
+                      src={freeConsultationImage}
                       onError={(e) => {
                         const target = e.currentTarget as HTMLImageElement;
                         target.onerror = null;
@@ -726,7 +748,7 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
 
                   <div className="order-3 flex flex-col items-center gap-4 lg:hidden">
                     <p className="text-center text-[12px] font-light text-gray-500">
-                      <span className="font-semibold text-gray-900">World's Leading</span> Medical Travel & Hospital Guidance Platform
+                      {freeConsultationCaption}
                     </p>
                     <button
                       type="button"
@@ -736,7 +758,7 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
                       }}
                       className="group/btn inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-colors duration-200 bg-action text-white hover:bg-action-hover h-11 px-6 text-sm cursor-pointer shadow-sm"
                     >
-                      <span>Get In Touch</span>
+                      <span>{freeConsultationCtaText}</span>
                       <ArrowRight className="size-4 shrink-0 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
                     </button>
                   </div>
@@ -753,7 +775,7 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
                         {allDestinationsTitle} ({filteredDestinations.length})
                       </div>
                       <p className="text-xs text-gray-500 mt-1">
-                        Explore international accredited destinations & Indian quaternary healthcare cities
+                        {allDestinationsSubtitle}
                       </p>
                     </div>
 
@@ -839,7 +861,7 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
                               color: "var(--confident-banner-text, #ffffff)",
                             }}
                           >
-                            <span>Discover More</span>
+                            <span>{confidentHealthcareCtaText}</span>
                             <ArrowRight className="size-4 shrink-0 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
                           </button>
                         </div>
@@ -861,11 +883,11 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
                               height={280}
                               decoding="async"
                               className="w-full h-full object-cover rounded-full"
-                              src="/uploads/treatments/confident-banner.jpg"
+                              src={confidentHealthcareImage}
                               onError={(e) => {
                                 const target = e.currentTarget as HTMLImageElement;
                                 target.onerror = null;
-                                target.src = "/images/destination-placeholder.svg";
+                                target.src = "/uploads/treatments/confident-banner.jpg";
                               }}
                             />
                           </div>
@@ -895,11 +917,11 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
                               height={120}
                               decoding="async"
                               className="w-full h-full object-cover rounded-full"
-                              src="/uploads/treatments/confident-banner.jpg"
+                              src={confidentHealthcareImage}
                               onError={(e) => {
                                 const target = e.currentTarget as HTMLImageElement;
                                 target.onerror = null;
-                                target.src = "/images/destination-placeholder.svg";
+                                target.src = "/uploads/treatments/confident-banner.jpg";
                               }}
                             />
                           </div>
@@ -951,10 +973,10 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
                           <span>Heal in India &amp; Global Care Navigation</span>
                         </span>
                         <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
-                          Help Me Plan My Treatment Abroad
+                          {planAbroadTitle}
                         </h2>
                         <p className="text-sm text-white/80 leading-relaxed max-w-xl">
-                          Personalized hospital comparisons, doctor appointments, fast-track visa invitation letters, and bedside support — with zero broker markups.
+                          {planAbroadSubtitle}
                         </p>
                         <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
                           <button
@@ -965,31 +987,32 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
                             }}
                             className="rounded-full bg-white text-emerald-950 hover:bg-white/90 px-7 py-3 text-sm font-bold transition-all shadow-md cursor-pointer"
                           >
-                            Get Free Consultation
+                            {planAbroadPrimaryCta}
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => setIsCalculatorOpen(true)}
-                            className="rounded-full border border-white/30 bg-white/10 hover:bg-white/20 px-6 py-3 text-sm font-bold text-white transition-all cursor-pointer"
+                          <a
+                            href="https://wa.me/919999999999?text=Hello%20AKEEZO%2C%20I%20need%20assistance%20planning%20my%20treatment%20abroad"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="rounded-full border border-white/30 bg-white/10 hover:bg-white/20 px-6 py-3 text-sm font-bold text-white transition-all cursor-pointer flex items-center gap-2"
                           >
-                            Calculate Treatment Cost
-                          </button>
+                            <span>{planAbroadSecondaryCta}</span>
+                          </a>
                         </div>
                       </div>
 
                       <div className="lg:w-[380px] shrink-0">
                         <div className="rounded-2xl overflow-hidden shadow-2xl border-4 border-white/10 bg-black/40">
                           <img
-                            alt="Plan Your Treatment Abroad with AKEEZO"
+                            alt={planAbroadTitle}
                             loading="lazy"
                             width={500}
                             height={320}
                             className="w-full h-auto object-cover"
-                            src="/uploads/Plan Your Treatment Abroad.webp"
+                            src={planAbroadImage}
                             onError={(e) => {
                               const target = e.currentTarget as HTMLImageElement;
                               target.onerror = null;
-                              target.src = "/uploads/treatments/treatments-banner.webp";
+                              target.src = "/uploads/Plan Your Treatment Abroad.webp";
                             }}
                           />
                         </div>

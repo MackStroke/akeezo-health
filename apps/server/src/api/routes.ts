@@ -12,6 +12,7 @@ import {
   getCommunityThreadBySlug,
   type CommunityThread,
   ALL_DESTINATIONS,
+  DEFAULT_DESTINATIONS_LANDING_PAYLOAD,
   getDestinationDetail,
   type DestinationDetail
 } from "@akeezo/contracts";
@@ -1061,20 +1062,21 @@ apiRouter.get("/route", async (req: Request, res: Response) => {
           return;
         }
 
+        const rawPayload = (destinationsPageRev?.payload as any) || {};
         const destinationsDto: PublicRouteResponseDTO = {
           pageKind: "destinationDirectory",
           path: normalizedPath,
           locale,
           seo: {
-            title: "All Destinations - Medical Tourism & Treatment in India | AKEEZO",
-            description: "Explore premier global medical tourism destinations and Indian healthcare hub cities. Compare hospital accreditations, treatment costs, and save up to 85% with AKEEZO.",
+            title: destinationsPageRev?.seo?.title || "All Destinations - Medical Tourism & Treatment in India | AKEEZO",
+            description: destinationsPageRev?.seo?.description || "Explore premier global medical tourism destinations and Indian healthcare hub cities. Compare hospital accreditations, treatment costs, and save up to 85% with AKEEZO.",
             canonicalPath: "/destinations",
-            robots: "index,follow",
+            robots: destinationsPageRev?.seo?.robots || "index,follow",
             schemaKind: "MedicalWebPage"
           },
           payload: {
-            headline: (destinationsPageRev?.payload as any)?.headline || "Premier Medical Tourism Destinations",
-            subheadline: (destinationsPageRev?.payload as any)?.subheadline || "Discover world-class accredited hospitals, board-certified surgeons, and up to 85% cost savings across premier healthcare destinations.",
+            ...DEFAULT_DESTINATIONS_LANDING_PAYLOAD,
+            ...rawPayload,
             destinations: fallbackDestinations
           },
           siteSettings,

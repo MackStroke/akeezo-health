@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import type { PublicRouteResponseDTO, HospitalDetail } from "@akeezo/contracts";
 import {
   Star,
@@ -28,6 +28,7 @@ import {
 import { SiteHeader } from "../components/SiteHeader.js";
 import { SiteFooter } from "../components/SiteFooter.js";
 import { HospitalEnquiryModal } from "../components/HospitalEnquiryModal.js";
+import { useCurrency } from "../context/CurrencyContext.js";
 import { StickySectionSubnav } from "../components/StickySectionSubnav.js";
 import { getHospitalDetail, YANHEE_HOSPITAL_DETAIL } from "../data/hospitalsData.js";
 
@@ -35,7 +36,8 @@ export interface HospitalDetailTemplateProps {
   data: PublicRouteResponseDTO;
 }
 
-export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
+export const HospitalDetailTemplate: React.FC<HospitalDetailTemplateProps> = ({ data }) => {
+  const { activeCurrency, formatPriceRange } = useCurrency(data.siteSettings?.currencySettings);
   const payload = (data.payload as any) || {};
   const slug = payload.slug || "yanhee-international-hospital";
 
@@ -530,8 +532,8 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
                     <thead>
                       <tr className="bg-gray-50 border-b border-gray-200 text-gray-700 font-bold">
                         <th className="p-3.5 sm:px-4">Procedure &amp; Category</th>
-                        <th className="p-3.5 sm:px-4">{hospital.name} Price</th>
-                        <th className="p-3.5 sm:px-4 text-gray-500">Typical US / UK Price</th>
+                        <th className="p-3.5 sm:px-4">{hospital.name} Price ({activeCurrency})</th>
+                        <th className="p-3.5 sm:px-4 text-gray-500">Typical US / UK Price ({activeCurrency})</th>
                         <th className="p-3.5 sm:px-4 text-center">Indicative Savings</th>
                         <th className="p-3.5 sm:px-4 text-right">Action</th>
                       </tr>
@@ -544,10 +546,10 @@ export function HospitalDetailTemplate({ data }: HospitalDetailTemplateProps) {
                             <div className="text-[11px] text-gray-500">{sc.category}</div>
                           </td>
                           <td className="p-3.5 sm:px-4 font-bold text-action text-sm whitespace-nowrap">
-                            {sc.hospitalPriceUsd}
+                            {formatPriceRange(sc.hospitalPriceUsd)}
                           </td>
                           <td className="p-3.5 sm:px-4 text-gray-500 line-through whitespace-nowrap">
-                            {sc.usUkPriceUsd}
+                            {formatPriceRange(sc.usUkPriceUsd)}
                           </td>
                           <td className="p-3.5 sm:px-4 text-center whitespace-nowrap">
                             <span className="inline-block px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 font-bold text-[11px] border border-emerald-200">

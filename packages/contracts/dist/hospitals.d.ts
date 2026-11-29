@@ -66,8 +66,8 @@ export declare const HospitalReviewItemSchema: z.ZodObject<{
     treatment: string;
     country: string;
     rating: number;
-    comment: string;
     verified: boolean;
+    comment: string;
 }, {
     id: string;
     date: string;
@@ -248,8 +248,8 @@ export declare const HospitalDetailSchema: z.ZodObject<{
         treatment: string;
         country: string;
         rating: number;
-        comment: string;
         verified: boolean;
+        comment: string;
     }, {
         id: string;
         date: string;
@@ -298,8 +298,8 @@ export declare const HospitalDetailSchema: z.ZodObject<{
         treatment: string;
         country: string;
         rating: number;
-        comment: string;
         verified: boolean;
+        comment: string;
     }[];
     address: string;
     hospitalType: string;

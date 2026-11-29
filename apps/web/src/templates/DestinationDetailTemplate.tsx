@@ -21,6 +21,7 @@ import {
 import { SiteHeader } from "../components/SiteHeader.js";
 import { SiteFooter } from "../components/SiteFooter.js";
 import { StickySectionSubnav } from "../components/StickySectionSubnav.js";
+import { useCurrency } from "../context/CurrencyContext.js";
 import {
   getDestinationDetail,
   MEXICO_DESTINATION_DETAIL,
@@ -32,6 +33,7 @@ export interface DestinationDetailTemplateProps {
 }
 
 export function DestinationDetailTemplate({ data }: DestinationDetailTemplateProps) {
+  const { activeCurrency, formatPriceRange } = useCurrency(data.siteSettings?.currencySettings);
   const payload = (data.payload as any) || {};
   const slug = payload.slug || "mexico";
 
@@ -368,8 +370,8 @@ export function DestinationDetailTemplate({ data }: DestinationDetailTemplatePro
                       <thead>
                         <tr className="bg-surface-muted border-b border-border text-ink font-bold">
                           <th className="p-3.5">Procedure &amp; Specialty</th>
-                          <th className="p-3.5 text-action">{destination.name} Price</th>
-                          <th className="p-3.5 text-ink-muted">US / UK Benchmark</th>
+                          <th className="p-3.5 text-action">{destination.name} Price ({activeCurrency})</th>
+                          <th className="p-3.5 text-ink-muted">US / UK Benchmark ({activeCurrency})</th>
                           <th className="p-3.5 text-emerald-700">Estimated Savings</th>
                           <th className="p-3.5 text-center">Action</th>
                         </tr>
@@ -382,10 +384,10 @@ export function DestinationDetailTemplate({ data }: DestinationDetailTemplatePro
                               <div className="text-[11px] text-ink-muted">{item.specialty} · Stay: {item.hospitalStayDays}</div>
                             </td>
                             <td className="p-3.5 font-black text-sm text-action">
-                              {item.destinationPrice}
+                              {formatPriceRange(item.destinationPrice)}
                             </td>
                             <td className="p-3.5 text-ink-muted line-through font-medium">
-                              {item.usUkBenchmarkPrice}
+                              {formatPriceRange(item.usUkBenchmarkPrice)}
                             </td>
                             <td className="p-3.5">
                               <span className="inline-flex items-center rounded-full bg-emerald-100 text-emerald-800 font-extrabold px-2 py-0.5 text-[11px]">

@@ -19,6 +19,7 @@ import {
 import { SiteHeader } from "../components/SiteHeader.js";
 import { SiteFooter } from "../components/SiteFooter.js";
 import { DiscardConfirmDialog } from "../components/DiscardConfirmDialog.js";
+import { useCurrency } from "../context/CurrencyContext.js";
 import {
   ALL_TREATMENTS,
   TOP_TREATMENTS,
@@ -32,6 +33,7 @@ export interface TreatmentsTemplateProps {
 
 export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) => {
   const { siteSettings } = data;
+  const { activeCurrency, formatPriceRange } = useCurrency(siteSettings?.currencySettings);
   const rawPayload = (data.payload as any) || {};
 
   // Dynamic Content & Listings from Payload
@@ -483,7 +485,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                       <thead>
                         <tr className="border-b border-gray-200 text-gray-500 font-semibold bg-gray-50/50">
                           <th className="py-3 px-4">Cost Factor</th>
-                          <th className="py-3 px-4 text-action">International Hospital (Abroad)</th>
+                          <th className="py-3 px-4 text-action">International Hospital ({activeCurrency})</th>
                           <th className="py-3 px-4 text-gray-600">Western Market (US / UK)</th>
                           <th className="py-3 px-4 text-emerald-600">Typical Patient Savings</th>
                         </tr>
@@ -492,10 +494,10 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                         <tr>
                           <td className="py-3.5 px-4 font-semibold text-gray-800">Average Treatment Package</td>
                           <td className="py-3.5 px-4 font-bold text-action">
-                            {selectedDetailTreatment.avgCostAbroad || "$2,500 - $6,500"}
+                            {formatPriceRange(selectedDetailTreatment.avgCostAbroad || "$2,500 - $6,500")}
                           </td>
                           <td className="py-3.5 px-4 text-gray-500 line-through">
-                            {selectedDetailTreatment.avgCostHome || "$15,000 - $35,000"}
+                            {formatPriceRange(selectedDetailTreatment.avgCostHome || "$15,000 - $35,000")}
                           </td>
                           <td className="py-3.5 px-4 font-bold text-emerald-600">65% – 80%</td>
                         </tr>
@@ -511,7 +513,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                         <tr>
                           <td className="py-3.5 px-4 font-semibold text-gray-800">Care Coordination & Second Opinion</td>
                           <td className="py-3.5 px-4 text-emerald-600 font-bold">100% Free via AKEEZO</td>
-                          <td className="py-3.5 px-4 text-gray-500">$500 – $1,500</td>
+                          <td className="py-3.5 px-4 text-gray-500">{formatPriceRange("$500 – $1,500")}</td>
                           <td className="py-3.5 px-4 font-bold text-emerald-600">100% Free</td>
                         </tr>
                       </tbody>

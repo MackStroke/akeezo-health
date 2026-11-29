@@ -26,18 +26,30 @@ import {
   ExternalLink,
   Code2,
   Zap,
+  DollarSign,
+  Coins,
+  RotateCcw,
 } from "lucide-react";
+import {
+  DEFAULT_CURRENCY_SETTINGS,
+  DEFAULT_CURRENCY_RATES,
+  DEFAULT_SUPPORTED_CURRENCIES,
+  formatCurrencyAmount,
+  convertAndFormatPriceRange,
+  type CurrencySettings,
+  type CurrencyFormat,
+} from "@akeezo/contracts";
 import { useAuth } from "../context/AuthContext.js";
 import { ThemeStudioView } from "./ThemeStudioView.js";
 
 export interface SettingsViewProps {
-  initialTab?: "general" | "branding" | "forms" | "integrations" | "health";
+  initialTab?: "general" | "branding" | "currency" | "forms" | "integrations" | "health";
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({ initialTab }) => {
   const { token } = useAuth();
   const [activeTab, setActiveTab] = useState<
-    "general" | "branding" | "forms" | "integrations" | "health"
+    "general" | "branding" | "currency" | "forms" | "integrations" | "health"
   >(initialTab || "general");
 
   const [settings, setSettings] = useState<any>({
@@ -46,6 +58,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ initialTab }) => {
     legalEntityName: "AKEEZO Healthcare Platform Private Limited",
     emergencyHelpline: "+91 82876 39443",
     contactEmail: "care@akeezo.com",
+    currencySettings: DEFAULT_CURRENCY_SETTINGS,
     integrations: {},
     formsConfig: {},
   });
@@ -289,6 +302,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ initialTab }) => {
         </button>
 
         <button
+          onClick={() => setActiveTab("currency")}
+          className={`px-4 py-3 text-xs font-bold border-b-2 flex items-center gap-2 transition whitespace-nowrap ${
+            activeTab === "currency"
+              ? "border-[#007A6C] text-[#007A6C] bg-[#E6F8F6]/60 rounded-t-xl"
+              : "border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50"
+          }`}
+        >
+          <DollarSign className="w-4 h-4 text-[#007A6C]" />
+          <span>Currency & Localization</span>
+        </button>
+
+        <button
           onClick={() => setActiveTab("forms")}
           className={`px-4 py-3 text-xs font-bold border-b-2 flex items-center gap-2 transition whitespace-nowrap ${
             activeTab === "forms"
@@ -448,6 +473,293 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ initialTab }) => {
 
       {/* TAB 2: BRANDING & THEME STUDIO */}
       {activeTab === "branding" && <ThemeStudioView />}
+
+      {/* TAB: CURRENCY & LOCALIZATION */}
+      {activeTab === "currency" && (() => {
+        const currSettings: CurrencySettings = {
+          ...DEFAULT_CURRENCY_SETTINGS,
+          ...(settings.currencySettings || {}),
+          rates: {
+            ...DEFAULT_CURRENCY_RATES,
+            ...(settings.currencySettings?.rates || {}),
+          },
+          supportedCurrencies:
+            settings.currencySettings?.supportedCurrencies && settings.currencySettings.supportedCurrencies.length > 0
+              ? settings.currencySettings.supportedCurrencies
+              : DEFAULT_SUPPORTED_CURRENCIES,
+        };
+
+        const currentRate = currSettings.rates[currSettings.defaultCurrency] ?? 1;
+
+        const updateCurrencySettings = (partial: Partial<CurrencySettings>) => {
+          const updated = {
+            ...currSettings,
+            ...partial,
+          };
+          setSettings({
+            ...settings,
+            currencySettings: updated,
+          });
+        };
+
+        const updateRate = (code: string, newRate: number) => {
+          updateCurrencySettings({
+            rates: {
+              ...currSettings.rates,
+              [code]: newRate,
+            },
+          });
+        };
+
+        const resetRatesToDefaults = () => {
+          updateCurrencySettings({
+            rates: { ...DEFAULT_CURRENCY_RATES },
+          });
+        };
+
+        return (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSaveSection("currency", {
+                currencySettings: currSettings,
+              });
+            }}
+            className="space-y-6"
+          >
+            {/* Top Bar with Save Button */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="p-1.5 rounded-lg bg-teal-50 text-[#007A6C]">
+                      <DollarSign className="w-5 h-5" />
+                    </span>
+                    <h2 className="text-base font-bold text-slate-900">
+                      Currency &amp; Automatic Localization Controls
+                    </h2>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Control global baseline pricing currency, display formatting, automatic location detection, and conversion rates across all treatments, hospital cards, and cost calculators.
+                  </p>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={savingSection}
+                  className="px-4 py-2 text-xs font-bold text-white bg-[#007A6C] hover:bg-[#005F54] rounded-xl shadow-xs transition disabled:opacity-60 flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>{savingSection ? "Saving..." : "Save Currency Settings"}</span>
+                </button>
+              </div>
+
+              {/* Core Parameters */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {/* Default Currency */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Default Platform Currency
+                  </label>
+                  <select
+                    value={currSettings.defaultCurrency}
+                    onChange={(e) => {
+                      const newCode = e.target.value;
+                      const matched = currSettings.supportedCurrencies.find((c) => c.code === newCode);
+                      updateCurrencySettings({
+                        defaultCurrency: newCode,
+                        defaultCurrencySymbol: matched?.symbol || "$",
+                      });
+                    }}
+                    className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-300 focus:border-[#007A6C] focus:outline-none bg-white font-medium"
+                  >
+                    {currSettings.supportedCurrencies.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.code} ({c.symbol}) – {c.name}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    Fallback currency used when location cannot be determined or is disabled.
+                  </p>
+                </div>
+
+                {/* Display Format */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Currency Formatting Style
+                  </label>
+                  <select
+                    value={currSettings.defaultFormat}
+                    onChange={(e) =>
+                      updateCurrencySettings({
+                        defaultFormat: e.target.value as CurrencyFormat,
+                      })
+                    }
+                    className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-300 focus:border-[#007A6C] focus:outline-none bg-white font-medium"
+                  >
+                    <option value="symbol_first">Symbol First (e.g. $4,500 / ₹3,75,750)</option>
+                    <option value="symbol_first_space">Symbol with Space (e.g. $ 4,500 / ₹ 3,75,750)</option>
+                    <option value="symbol_last">Symbol Last (e.g. 4,500 $ / 3,75,750 ₹)</option>
+                    <option value="code_suffix">Code Suffix (e.g. 4,500 USD / 3,75,750 INR)</option>
+                    <option value="symbol_and_code">Symbol and Code (e.g. $4,500 USD / ₹3,75,750 INR)</option>
+                  </select>
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    Determines placement of currency symbol and code throughout the website.
+                  </p>
+                </div>
+
+                {/* Auto Location Toggle */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Location-Based Currency
+                  </label>
+                  <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-start gap-3">
+                    <input
+                      type="checkbox"
+                      id="autoDetectLocationCurrency"
+                      checked={currSettings.autoDetectLocationCurrency !== false}
+                      onChange={(e) =>
+                        updateCurrencySettings({
+                          autoDetectLocationCurrency: e.target.checked,
+                        })
+                      }
+                      className="mt-0.5 size-4 rounded-sm text-[#007A6C] focus:ring-[#007A6C] cursor-pointer"
+                    />
+                    <label htmlFor="autoDetectLocationCurrency" className="text-xs text-slate-700 leading-tight cursor-pointer select-none">
+                      <span className="font-bold block text-slate-900">Automatic Visitor Currency</span>
+                      <span className="text-[11px] text-slate-500">
+                        Detect visitor country via IP &amp; Timezone and display prices in their local currency.
+                      </span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              {/* Live Interactive Preview Card */}
+              <div className="rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50/60 to-emerald-50/60 p-5">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#007A6C] flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>Live Public Website Preview</span>
+                  </span>
+                  <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 font-bold border border-teal-300">
+                    Active: {currSettings.defaultCurrency} ({currSettings.defaultCurrencySymbol}) · Rate: {currentRate}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                  <div className="bg-white p-3.5 rounded-xl border border-teal-100 shadow-2xs">
+                    <span className="text-[11px] text-slate-500 block">Single Procedure Price</span>
+                    <span className="text-base font-extrabold text-slate-900 block mt-0.5">
+                      {formatCurrencyAmount(4500, currSettings.defaultCurrency, currSettings.defaultCurrencySymbol, currSettings.defaultFormat, currentRate)}
+                    </span>
+                    <span className="text-[10px] text-slate-400">Baseline $4,500 USD</span>
+                  </div>
+
+                  <div className="bg-white p-3.5 rounded-xl border border-teal-100 shadow-2xs">
+                    <span className="text-[11px] text-slate-500 block">Treatment Package Range</span>
+                    <span className="text-base font-extrabold text-[#007A6C] block mt-0.5">
+                      {convertAndFormatPriceRange("$2,500 - $6,500", currSettings.defaultCurrency, currSettings.defaultCurrencySymbol, currentRate, currSettings.defaultFormat)}
+                    </span>
+                    <span className="text-[10px] text-slate-400">Baseline $2,500 - $6,500 USD</span>
+                  </div>
+
+                  <div className="bg-white p-3.5 rounded-xl border border-teal-100 shadow-2xs">
+                    <span className="text-[11px] text-slate-500 block">Western Benchmark Rate</span>
+                    <span className="text-base font-extrabold text-slate-500 line-through block mt-0.5">
+                      {convertAndFormatPriceRange("$15,000 - $35,000", currSettings.defaultCurrency, currSettings.defaultCurrencySymbol, currentRate, currSettings.defaultFormat)}
+                    </span>
+                    <span className="text-[10px] text-emerald-600 font-bold">~75% Patient Savings</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Exchange Rates Management Grid */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <Coins className="w-4 h-4 text-[#007A6C]" />
+                    <span>Currency Exchange Rates (Relative to 1.00 USD)</span>
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Adjust conversion multipliers used across the platform. Real-time changes apply directly to public procedure estimates.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={resetRatesToDefaults}
+                  className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset to Defaults</span>
+                </button>
+              </div>
+
+              <div className="overflow-x-auto rounded-xl border border-slate-200">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
+                      <th className="py-2.5 px-3">Currency</th>
+                      <th className="py-2.5 px-3">Symbol</th>
+                      <th className="py-2.5 px-3">Name</th>
+                      <th className="py-2.5 px-3">Rate to 1.00 USD</th>
+                      <th className="py-2.5 px-3">Sample Conversion ($1,000)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {currSettings.supportedCurrencies.map((c) => {
+                      const rate = currSettings.rates[c.code] ?? 1;
+                      return (
+                        <tr key={c.code} className="hover:bg-slate-50/70 transition-colors">
+                          <td className="py-2.5 px-3 font-bold text-slate-900 flex items-center gap-2">
+                            {c.flagUrl && (
+                              <img
+                                src={c.flagUrl}
+                                alt={c.code}
+                                className="w-5 h-3.5 object-cover rounded-xs border border-slate-200 shadow-2xs"
+                              />
+                            )}
+                            <span>{c.code}</span>
+                            {c.code === currSettings.defaultCurrency && (
+                              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-teal-100 text-teal-800 font-bold">
+                                Default
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-2.5 px-3 font-mono font-bold text-slate-700">{c.symbol}</td>
+                          <td className="py-2.5 px-3 text-slate-600">{c.name}</td>
+                          <td className="py-2.5 px-3">
+                            <input
+                              type="number"
+                              step="any"
+                              min="0.0001"
+                              value={rate}
+                              onChange={(e) => {
+                                const val = parseFloat(e.target.value);
+                                if (!isNaN(val) && val > 0) {
+                                  updateRate(c.code, val);
+                                }
+                              }}
+                              className="w-28 text-xs px-2.5 py-1 rounded-lg border border-slate-300 focus:border-[#007A6C] focus:outline-none font-mono"
+                            />
+                          </td>
+                          <td className="py-2.5 px-3 font-semibold text-[#007A6C]">
+                            {formatCurrencyAmount(1000, c.code, c.symbol, currSettings.defaultFormat, rate)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </form>
+        );
+      })()}
 
       {/* TAB 3: FORMS & NOTIFICATIONS */}
       {activeTab === "forms" && (

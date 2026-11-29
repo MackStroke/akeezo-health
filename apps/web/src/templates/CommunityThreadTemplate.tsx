@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { SiteHeader } from "../components/SiteHeader.js";
 import { SiteFooter } from "../components/SiteFooter.js";
+import { useCurrency } from "../context/CurrencyContext.js";
 
 function formatUtcDate(dateStr: string): string {
   const d = new Date(dateStr);
@@ -31,6 +32,7 @@ export interface CommunityThreadTemplateProps {
 
 export const CommunityThreadTemplate: React.FC<CommunityThreadTemplateProps> = ({ data }) => {
   const { siteSettings } = data;
+  const { formatPriceRange } = useCurrency(siteSettings?.currencySettings);
   const thread = ((data.payload as any)?.thread as CommunityThread) || null;
 
   if (!thread) {
@@ -239,7 +241,7 @@ export const CommunityThreadTemplate: React.FC<CommunityThreadTemplateProps> = (
                 </div>
                 <div className="p-3.5">
                   <dt className="text-[11px] font-medium text-ink-muted">Total Cost</dt>
-                  <dd className="font-bold text-action text-sm tabular-nums mt-0.5">{thread.storyDetails.costUsd}</dd>
+                  <dd className="font-bold text-action text-sm tabular-nums mt-0.5">{formatPriceRange(thread.storyDetails.costUsd)}</dd>
                 </div>
                 <div className="p-3.5">
                   <dt className="text-[11px] font-medium text-ink-muted">Recovery Time</dt>

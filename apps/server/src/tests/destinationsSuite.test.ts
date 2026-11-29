@@ -7,6 +7,7 @@ import mongoose from "mongoose";
 import { app } from "../main.js";
 import { connectDB } from "../db/connection.js";
 import { EnquiryModel } from "../db/models/index.js";
+import { signToken } from "../utils/auth.js";
 import {
   ALL_DESTINATIONS,
   MEXICO_DESTINATION_DETAIL,
@@ -270,5 +271,117 @@ describe("Medical Tourism Destinations Directory & Detail Pages Suite", () => {
       destTemplateCode.includes('src={dest.image || "/images/destination-placeholder.svg"}'),
       "DestinationsTemplate card img must use /images/destination-placeholder.svg"
     );
+  });
+
+  test("15. Admin GET /api/v1/admin/pages/destinations returns 24 destination records and complete on-page payload defaults", async () => {
+    const adminToken = signToken({
+      userId: "660000000000000000000001",
+      email: "priti@akeezo.com",
+      role: "admin",
+      permissions: ["all"],
+    });
+
+    const res = await fetch(`${baseUrl}/api/v1/admin/pages/destinations`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(res.status, 200);
+
+    const json = await res.json();
+    assert.ok(json.data?.payload, "Must return page payload");
+    assert.ok(Array.isArray(json.data.payload.destinations), "Payload destinations must be array");
+    assert.ok(json.data.payload.destinations.length >= 24, `Expected >= 24 destinations, got ${json.data.payload.destinations.length}`);
+    assert.ok(json.data.payload.topDestinationsTitle, "Must contain topDestinationsTitle");
+    assert.ok(json.data.payload.freeConsultationTitle, "Must contain freeConsultationTitle");
+    assert.ok(json.data.payload.planAbroadTitle, "Must contain planAbroadTitle");
+  });
+
+  test("16. Admin PATCH /api/v1/admin/pages/destinations/items/:itemId/toggle-featured toggles carousel status", async () => {
+    const adminToken = signToken({
+      userId: "660000000000000000000001",
+      email: "priti@akeezo.com",
+      role: "admin",
+      permissions: ["all"],
+    });
+
+    // Toggle featured for turkey
+    const res = await fetch(`${baseUrl}/api/v1/admin/pages/destinations/items/turkey/toggle-featured?collectionKey=destinations`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(res.status, 200);
+    const json = await res.json();
+    assert.equal(json.data.itemId, "turkey");
+    assert.equal(typeof json.data.featured, "boolean");
+
+    // Toggle back
+    const resRevert = await fetch(`${baseUrl}/api/v1/admin/pages/destinations/items/turkey/toggle-featured?collectionKey=destinations`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(resRevert.status, 200);
+    const jsonRevert = await resRevert.json();
+    assert.equal(jsonRevert.data.featured, !json.data.featured);
+  });
+
+  test("17. Admin POST /api/v1/admin/pages/destinations/reorder reorders destinations successfully", async () => {
+    const adminToken = signToken({
+      userId: "660000000000000000000001",
+      email: "priti@akeezo.com",
+      role: "admin",
+      permissions: ["all"],
+    });
+
+    const res = await fetch(`${baseUrl}/api/v1/admin/pages/destinations/reorder`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({
+        itemIds: ["turkey", "thailand", "india", "mexico"],
+        collectionKey: "destinations",
+      }),
+    });
+    assert.equal(res.status, 200);
+    const json = await res.json();
+    assert.ok(json.data.totalItems >= 4, "Must preserve reordered total items");
+  });
+
+  test("18. Admin PUT /api/v1/admin/pages/destinations updates on-page landing copy and syncs with public route API", async () => {
+    const adminToken = signToken({
+      userId: "660000000000000000000001",
+      email: "priti@akeezo.com",
+      role: "admin",
+      permissions: ["all"],
+    });
+
+    const customHeadline = "Premier Medical Tourism Destinations 2026 Test";
+    const updateRes = await fetch(`${baseUrl}/api/v1/admin/pages/destinations`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({
+        payload: {
+          headline: customHeadline,
+          subheadline: "Real hospitals. Real prices. Zero sales pressure.",
+          topDestinationsTitle: "Top Destinations Worldwide",
+          allDestinationsTitle: "All Accredited Medical Corridors",
+          freeConsultationTitle: "AKEEZO Care Is 100% Free",
+          destinations: ALL_DESTINATIONS,
+        },
+        publishImmediately: true,
+      }),
+    });
+    assert.equal(updateRes.status, 200);
+
+    // Verify Public Route API immediately delivers the updated headline
+    const publicRes = await fetch(`${baseUrl}/api/v1/route?path=/destinations`);
+    assert.equal(publicRes.status, 200);
+    const publicJson = await publicRes.json();
+    assert.equal(publicJson.data.payload.headline, customHeadline);
+    assert.equal(publicJson.data.payload.topDestinationsTitle, "Top Destinations Worldwide");
+    assert.equal(publicJson.data.payload.freeConsultationTitle, "AKEEZO Care Is 100% Free");
   });
 });

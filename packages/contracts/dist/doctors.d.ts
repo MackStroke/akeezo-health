@@ -46,8 +46,8 @@ export declare const DoctorReviewItemSchema: z.ZodObject<{
     source: "hospital" | "google" | "akeezo" | "verified_patient";
     country: string;
     rating: number;
-    comment: string;
     verified: boolean;
+    comment: string;
 }, {
     id: string;
     date: string;
@@ -219,8 +219,8 @@ export declare const DoctorDetailSchema: z.ZodObject<{
         source: "hospital" | "google" | "akeezo" | "verified_patient";
         country: string;
         rating: number;
-        comment: string;
         verified: boolean;
+        comment: string;
     }, {
         id: string;
         date: string;
@@ -310,8 +310,8 @@ export declare const DoctorDetailSchema: z.ZodObject<{
         source: "hospital" | "google" | "akeezo" | "verified_patient";
         country: string;
         rating: number;
-        comment: string;
         verified: boolean;
+        comment: string;
     }[];
     teleconsultationFeeUsd: string;
     isTopDoctor: boolean;

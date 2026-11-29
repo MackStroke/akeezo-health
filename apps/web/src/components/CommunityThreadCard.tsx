@@ -10,6 +10,7 @@ import {
   ClipboardCheck,
 } from "lucide-react";
 import type { CommunityThread } from "@akeezo/contracts";
+import { useCurrency } from "../context/CurrencyContext.js";
 
 interface CommunityThreadCardProps {
   thread: CommunityThread;
@@ -24,6 +25,7 @@ function formatUtcDate(dateStr: string): string {
 }
 
 export const CommunityThreadCard: React.FC<CommunityThreadCardProps> = ({ thread, onUpvote }) => {
+  const { formatPriceRange } = useCurrency();
   const [upvotes, setUpvotes] = useState(thread.upvotes);
   const [hasUpvoted, setHasUpvoted] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -132,7 +134,7 @@ export const CommunityThreadCard: React.FC<CommunityThreadCardProps> = ({ thread
             </div>
             <div className="p-3">
               <dt className="text-[11px] font-medium text-ink-muted">Total Cost</dt>
-              <dd className="font-bold text-action tabular-nums mt-0.5">{thread.storyDetails.costUsd}</dd>
+              <dd className="font-bold text-action tabular-nums mt-0.5">{formatPriceRange(thread.storyDetails.costUsd)}</dd>
             </div>
             <div className="p-3">
               <dt className="text-[11px] font-medium text-ink-muted">Recovery</dt>

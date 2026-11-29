@@ -26,6 +26,7 @@ import {
   DIRECTORY_TABS,
   type CountryOption
 } from "./navigationData.js";
+import { useCurrency } from "../context/CurrencyContext.js";
 import {
   applyLanguageTranslation,
   getSavedLanguageCode,
@@ -313,11 +314,27 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
   }, [initialHospitals, siteSettings?.directoryHospitals]);
 
   // Regional Currency & Language Switcher State
-  const [selectedCountry, setSelectedCountry] = useState<CountryOption>(COUNTRIES[0]);
+  const { activeCurrency, activeCountryCode, availableCountries, formatPriceRange, setCountry: setGlobalCountry } = useCurrency(siteSettings?.currencySettings);
+  const countryOptions = availableCountries && availableCountries.length > 0 ? availableCountries : COUNTRIES;
+  const [selectedCountry, setSelectedCountry] = useState<CountryOption>(() => {
+    return (
+      countryOptions.find((c) => c.currencyCode.toUpperCase() === activeCurrency.toUpperCase() && c.countryCode.toUpperCase() === activeCountryCode.toUpperCase()) ||
+      countryOptions.find((c) => c.currencyCode.toUpperCase() === activeCurrency.toUpperCase()) ||
+      countryOptions[0]
+    );
+  });
   const [selectedLanguage, setSelectedLanguage] = useState(LANGUAGES[0]);
   const [isCountryLangOpen, setIsCountryLangOpen] = useState(false);
   const [switcherTab, setSwitcherTab] = useState<"currency" | "language">("currency");
   const [switcherSearch, setSwitcherSearch] = useState("");
+
+  useEffect(() => {
+    const found =
+      countryOptions.find((c) => c.currencyCode.toUpperCase() === activeCurrency.toUpperCase() && c.countryCode.toUpperCase() === activeCountryCode.toUpperCase()) ||
+      countryOptions.find((c) => c.currencyCode.toUpperCase() === activeCurrency.toUpperCase()) ||
+      countryOptions[0];
+    setSelectedCountry(found);
+  }, [activeCurrency, activeCountryCode, countryOptions]);
 
   useEffect(() => {
     const syncLang = () => {
@@ -337,7 +354,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
     return () => window.removeEventListener("akeezo:language-change", syncLang);
   }, []);
 
-  const filteredCountries = COUNTRIES.filter(
+  const filteredCountries = countryOptions.filter(
     (c) =>
       c.countryName.toLowerCase().includes(switcherSearch.toLowerCase()) ||
       c.currencyCode.toLowerCase().includes(switcherSearch.toLowerCase()) ||
@@ -433,7 +450,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
                   {item.name || item.title}
                 </div>
                 <div className="text-xs text-ink-muted mt-2 flex items-center gap-1 group-hover:text-action transition-colors text-left">
-                  <span>{item.avgCostAbroad ? `From ${item.avgCostAbroad}` : "Free Clinical Opinion & Estimate"}</span>
+                  <span>{item.avgCostAbroad ? `From ${formatPriceRange(item.avgCostAbroad)}` : "Free Clinical Opinion & Estimate"}</span>
                   <span className="transition-transform group-hover:translate-x-0.5">&rarr;</span>
                 </div>
               </a>
@@ -1186,6 +1203,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
                         key={c.countryCode}
                         type="button"
                         onClick={() => {
+                          setGlobalCountry(c.countryCode);
                           setSelectedCountry(c);
                           setIsCountryLangOpen(false);
                         }}
