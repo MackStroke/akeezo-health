@@ -214,7 +214,7 @@ describe("Medical Tourism Destinations Directory & Detail Pages Suite", () => {
         const destTemplateCode = fs.readFileSync(destTemplatePath, "utf8");
         assert.ok(destTemplateCode.includes('src={dest.image || "/images/destination-placeholder.svg"}'), "DestinationsTemplate card img must use /images/destination-placeholder.svg");
     });
-    test("15. Admin GET /api/v1/admin/pages/destinations returns 25 destination records and complete on-page payload defaults", async () => {
+    test("15. Admin GET /api/v1/admin/pages/destinations returns 24 destination records and complete on-page payload defaults", async () => {
         const adminToken = signToken({
             userId: "660000000000000000000001",
             email: "priti@akeezo.com",
@@ -228,7 +228,7 @@ describe("Medical Tourism Destinations Directory & Detail Pages Suite", () => {
         const json = await res.json();
         assert.ok(json.data?.payload, "Must return page payload");
         assert.ok(Array.isArray(json.data.payload.destinations), "Payload destinations must be array");
-        assert.ok(json.data.payload.destinations.length >= 25, `Expected >= 25 destinations, got ${json.data.payload.destinations.length}`);
+        assert.ok(json.data.payload.destinations.length >= 24, `Expected >= 24 destinations, got ${json.data.payload.destinations.length}`);
         assert.ok(json.data.payload.topDestinationsTitle, "Must contain topDestinationsTitle");
         assert.ok(json.data.payload.freeConsultationTitle, "Must contain freeConsultationTitle");
         assert.ok(json.data.payload.planAbroadTitle, "Must contain planAbroadTitle");

@@ -967,17 +967,17 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
                   {/* -------------------------------------------------------------
                       SECTION 5: BOTTOM BANNER - HELP ME PLAN MY TREATMENT ABROAD
                       ------------------------------------------------------------- */}
-                  <div className="mt-14 rounded-3xl bg-gradient-to-r from-emerald-900 via-teal-900 to-cyan-950 text-white p-8 md:p-12 relative overflow-hidden shadow-lg border border-teal-800">
+                  <div className="mt-14 rounded-3xl bg-gradient-to-br from-navy via-navy/95 to-action text-white p-8 md:p-12 relative overflow-hidden shadow-lg border border-action/30">
                     <div className="flex flex-col lg:flex-row items-center justify-between gap-8 relative z-10">
                       <div className="space-y-4 max-w-2xl text-center lg:text-left">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold text-emerald-300 border border-white/10">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold text-brand-teal border border-white/15">
                           <ShieldCheck className="size-4" />
                           <span>Heal in India &amp; Global Care Navigation</span>
                         </span>
                         <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
                           {planAbroadTitle}
                         </h2>
-                        <p className="text-sm text-white/80 leading-relaxed max-w-xl">
+                        <p className="text-sm text-white/85 leading-relaxed max-w-xl">
                           {planAbroadSubtitle}
                         </p>
                         <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
@@ -987,7 +987,7 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
                               setSelectedDestinationName("India");
                               setIsConsultModalOpen(true);
                             }}
-                            className="rounded-full bg-white text-emerald-950 hover:bg-white/90 px-7 py-3 text-sm font-bold transition-all shadow-md cursor-pointer"
+                            className="rounded-full bg-brand-orange hover:bg-brand-orange-alt text-white px-7 py-3 text-sm font-bold transition-colors shadow-md cursor-pointer"
                           >
                             {planAbroadPrimaryCta}
                           </button>
@@ -1003,7 +1003,7 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
                       </div>
 
                       <div className="lg:w-[380px] shrink-0">
-                        <div className="rounded-2xl overflow-hidden shadow-2xl border-4 border-white/10 bg-black/40">
+                        <div className="rounded-2xl overflow-hidden shadow-2xl border-4 border-white/15 bg-navy/40">
                           <img
                             alt={planAbroadTitle}
                             loading="lazy"

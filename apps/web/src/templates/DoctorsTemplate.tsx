@@ -19,6 +19,7 @@ import { SiteHeader } from "../components/SiteHeader.js";
 import { SiteFooter } from "../components/SiteFooter.js";
 import { DiscardConfirmDialog } from "../components/DiscardConfirmDialog.js";
 import { scrollToSectionWithHeaderOffset } from "../components/StickySectionSubnav.js";
+import { AKEEZO_PLACEHOLDER_IMAGE, handleImageError } from "../lib/imageFallback.js";
 import {
   ALL_DOCTORS,
   TOP_DOCTORS,
@@ -84,8 +85,8 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
           name: d.name,
           slug: d.slug,
           href: d.href || `/doctors/${d.slug}`,
-          image: d.image || "/uploads/doctors/doctor-default.jpg",
-          imageFallback: d.imageFallback || d.image || "/uploads/doctors/doctor-default.jpg",
+          image: d.image || AKEEZO_PLACEHOLDER_IMAGE,
+          imageFallback: d.imageFallback && d.imageFallback !== d.image ? d.imageFallback : AKEEZO_PLACEHOLDER_IMAGE,
           specialty: d.specialty,
           badge: d.badge || `Top ${d.specialty} Specialist`,
           experience: d.experience || (d.experienceYears ? `${d.experienceYears}+ years` : "15+ years"),
@@ -700,12 +701,10 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                   <div className="relative h-[210px] w-full bg-gradient-to-t from-gray-100 to-gray-50 overflow-hidden flex items-end justify-center">
                     <img
                       alt={doc.name}
-                      src={doc.image}
+                      src={doc.image || AKEEZO_PLACEHOLDER_IMAGE}
                       draggable={false}
                       className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500 ease-out"
-                      onError={(e) => {
-                        e.currentTarget.src = doc.imageFallback;
-                      }}
+                      onError={(e) => handleImageError(e, doc.imageFallback)}
                     />
                   </div>
 
@@ -873,11 +872,9 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                   <div className="flex gap-3">
                     <img
                       alt={doc.name}
-                      src={doc.image}
+                      src={doc.image || AKEEZO_PLACEHOLDER_IMAGE}
                       className="w-16 h-16 rounded-xl object-cover bg-gray-50 border border-gray-100 shrink-0"
-                      onError={(e) => {
-                        e.currentTarget.src = doc.imageFallback;
-                      }}
+                      onError={(e) => handleImageError(e, doc.imageFallback)}
                     />
                     <div className="min-w-0 flex-1">
                       <h4 className="font-bold text-sm text-gray-900 truncate">
@@ -977,12 +974,10 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                     <div className="relative h-[190px] w-full bg-gradient-to-t from-gray-100 to-gray-50 flex items-end justify-center overflow-hidden">
                       <img
                         alt={doc.name}
-                        src={doc.image}
+                        src={doc.image || AKEEZO_PLACEHOLDER_IMAGE}
                         draggable={false}
                         className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500 ease-out"
-                        onError={(e) => {
-                          e.currentTarget.src = doc.imageFallback;
-                        }}
+                        onError={(e) => handleImageError(e, doc.imageFallback)}
                       />
                     </div>
 

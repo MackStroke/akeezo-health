@@ -20,6 +20,7 @@ import { SiteHeader } from "../components/SiteHeader.js";
 import { SiteFooter } from "../components/SiteFooter.js";
 import { DiscardConfirmDialog } from "../components/DiscardConfirmDialog.js";
 import { useCurrency } from "../context/CurrencyContext.js";
+import { AKEEZO_PLACEHOLDER_IMAGE, handleImageError } from "../lib/imageFallback.js";
 import {
   ALL_TREATMENTS,
   TOP_TREATMENTS,
@@ -219,10 +220,8 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
               height={240}
               decoding="async"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              src={treatment.image}
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src = treatment.fallbackImage;
-              }}
+              src={treatment.image || AKEEZO_PLACEHOLDER_IMAGE}
+              onError={(e) => handleImageError(e, treatment.fallbackImage)}
             />
           </div>
           <div className="flex-1 min-w-0 transition-all duration-200 md:space-y-[6px] space-y-[10px]">
@@ -801,10 +800,8 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                                       height={240}
                                       decoding="async"
                                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                      src={treatment.image}
-                                      onError={(e) => {
-                                        (e.currentTarget as HTMLImageElement).src = treatment.fallbackImage;
-                                      }}
+                                      src={treatment.image || AKEEZO_PLACEHOLDER_IMAGE}
+                                      onError={(e) => handleImageError(e, treatment.fallbackImage)}
                                     />
                                   </div>
                                   <div className="flex-1 min-w-0 transition-all duration-200 md:space-y-[6px] space-y-[10px]">

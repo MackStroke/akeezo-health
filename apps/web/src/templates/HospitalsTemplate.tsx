@@ -17,6 +17,7 @@ import { SiteHeader } from "../components/SiteHeader.js";
 import { SiteFooter } from "../components/SiteFooter.js";
 import { DiscardConfirmDialog } from "../components/DiscardConfirmDialog.js";
 import { scrollToSectionWithHeaderOffset } from "../components/StickySectionSubnav.js";
+import { AKEEZO_PLACEHOLDER_IMAGE, handleImageError } from "../lib/imageFallback.js";
 import {
   type HospitalItem,
   ALL_HOSPITALS,
@@ -51,8 +52,8 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
           summary: h.description || h.summary || "Accredited international healthcare institution.",
           detailsMarkdown: h.detailsMarkdown || h.description || "State of the art medical center.",
           href: h.href || `/hospitals/${h.slug}`,
-          image: h.image || "/uploads/hospitals/hospital-default.jpg",
-          fallbackImage: h.fallbackImage || h.image || "/uploads/hospitals/hospital-default.jpg",
+          image: h.image || AKEEZO_PLACEHOLDER_IMAGE,
+          fallbackImage: h.fallbackImage && h.fallbackImage !== h.image ? h.fallbackImage : AKEEZO_PLACEHOLDER_IMAGE,
           isTopHospital: h.isTopHospital !== undefined ? Boolean(h.isTopHospital) : true,
           isRecentlyViewed: false,
         }));
@@ -573,13 +574,11 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                       {/* Image & Rank Badge */}
                       <div className="relative h-56 md:h-64 w-full overflow-hidden bg-gray-100">
                         <img
-                          src={h.image}
+                          src={h.image || AKEEZO_PLACEHOLDER_IMAGE}
                           alt={h.name}
                           loading="lazy"
                           className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = h.fallbackImage;
-                          }}
+                          onError={(e) => handleImageError(e, h.fallbackImage)}
                         />
                         <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5">
                           <span className="text-2xl font-black text-white [text-shadow:2px_2px_6px_rgba(0,0,0,0.6)]">
@@ -742,13 +741,11 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                   >
                     <div className="relative w-24 h-24 shrink-0 overflow-hidden rounded-xl bg-gray-100">
                       <img
-                        src={h.image}
+                        src={h.image || AKEEZO_PLACEHOLDER_IMAGE}
                         alt={h.name}
                         loading="lazy"
                         className="object-cover h-full w-full group-hover:scale-105 transition-transform duration-300"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src = h.fallbackImage;
-                        }}
+                        onError={(e) => handleImageError(e, h.fallbackImage)}
                       />
                     </div>
                     <div className="flex min-w-0 flex-1 flex-col justify-center pr-2">
@@ -821,13 +818,11 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                         {/* Hospital Cover Image */}
                         <div className="relative h-48 w-full overflow-hidden bg-gray-100">
                           <img
-                            src={h.image}
+                            src={h.image || AKEEZO_PLACEHOLDER_IMAGE}
                             alt={h.name}
                             loading="lazy"
                             className="object-cover h-full w-full group-hover/hospital-card:scale-105 transition-transform duration-500"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).src = h.fallbackImage;
-                            }}
+                            onError={(e) => handleImageError(e, h.fallbackImage)}
                           />
                           {/* Wishlist Heart Button */}
                           <div className="absolute right-2 top-2 z-20">

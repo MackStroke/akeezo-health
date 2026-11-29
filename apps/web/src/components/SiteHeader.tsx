@@ -27,6 +27,12 @@ import {
   initGoogleTranslate
 } from "./translation.js";
 import { DiscardConfirmDialog } from "./DiscardConfirmDialog.js";
+import {
+  COUNTRY_DIAL_CODES,
+  DEFAULT_DIAL_COUNTRY_ISO,
+  getCountryDialCode,
+  formatPhoneWithDialCode
+} from "../data/countryDialCodes.js";
 
 const SPECIALTY_ESTIMATES: Record<string, { abroad: string; homeBenchmark: string; savings: string }> = {
   "Cardiac Surgery": { abroad: "$5,200 - $8,800", homeBenchmark: "$85,000 - $130,000", savings: "88%" },
@@ -136,6 +142,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
 
   // Feedback & Validation states
   const [quoteName, setQuoteName] = useState("");
+  const [quoteDialCountry, setQuoteDialCountry] = useState(DEFAULT_DIAL_COUNTRY_ISO);
   const [quoteContact, setQuoteContact] = useState("");
   const [quoteNotes, setQuoteNotes] = useState("");
   const [quoteError, setQuoteError] = useState("");
@@ -169,6 +176,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   };
   const handleCalculatorDiscard = () => {
     setQuoteName("");
+    setQuoteDialCountry(DEFAULT_DIAL_COUNTRY_ISO);
     setQuoteContact("");
     setQuoteNotes("");
     setQuoteError("");
@@ -187,12 +195,14 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
     setIsSubmittingQuote(true);
 
     try {
+      const activeDial = getCountryDialCode(quoteDialCountry);
+      const formattedContact = formatPhoneWithDialCode(quoteContact, activeDial.dialCode);
       const res = await fetch("/api/v1/enquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           requesterName: quoteName.trim() || "Anonymous Patient",
-          phone: quoteContact.trim(),
+          phone: formattedContact,
           email: quoteContact.includes("@") ? quoteContact.trim() : undefined,
           serviceType: "calculator",
           procedure: calcSpecialty,
@@ -970,19 +980,38 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                     </div>
                     <div>
                       <label htmlFor="calc-patient-contact" className="block text-[11px] font-medium text-ink-muted mb-1">
-                        Phone / WhatsApp or Email <span className="text-brand-orange">*</span>
+                        Mobile / WhatsApp Number <span className="text-brand-orange">*</span>
                       </label>
-                      <input
-                        id="calc-patient-contact"
-                        type="text"
-                        value={quoteContact}
-                        onChange={(e) => {
-                          setQuoteContact(e.target.value);
-                          if (quoteError) setQuoteError("");
-                        }}
-                        placeholder="e.g. +1 555 123 4567 or email"
-                        className="w-full rounded-xl border border-border bg-surface-muted/30 px-3.5 py-2 text-xs text-ink placeholder:text-ink-muted/70 focus:bg-white focus:border-action focus:outline-none transition-all"
-                      />
+                      <div className="flex items-stretch rounded-xl border border-border bg-surface-muted/30 focus-within:bg-white focus-within:border-action transition-all overflow-hidden">
+                        <label htmlFor="calc-patient-country-code" className="sr-only">
+                          Country dialing code
+                        </label>
+                        <select
+                          id="calc-patient-country-code"
+                          aria-label="Country dialing code"
+                          value={quoteDialCountry}
+                          onChange={(e) => setQuoteDialCountry(e.target.value)}
+                          className="w-[104px] sm:w-[112px] shrink-0 border-r border-border bg-surface-muted/60 px-2 py-2 text-xs font-semibold text-ink focus:outline-none cursor-pointer truncate"
+                        >
+                          {COUNTRY_DIAL_CODES.map((c) => (
+                            <option key={c.iso} value={c.iso}>
+                              {c.name} ({c.dialCode})
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          id="calc-patient-contact"
+                          type="tel"
+                          inputMode="tel"
+                          value={quoteContact}
+                          onChange={(e) => {
+                            setQuoteContact(e.target.value);
+                            if (quoteError) setQuoteError("");
+                          }}
+                          placeholder="e.g. 98765 43210"
+                          className="min-w-0 flex-1 bg-transparent px-3 py-2 text-xs text-ink placeholder:text-ink-muted/70 focus:outline-none"
+                        />
+                      </div>
                     </div>
                   </div>
 

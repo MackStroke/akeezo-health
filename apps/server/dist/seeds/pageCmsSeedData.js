@@ -437,7 +437,7 @@ export const SEED_HOSPITALS = [
         rating: 4.94,
         reviewCount: 960,
         specialties: ["Cardiology & CABG", "Liver & Kidney Transplant", "Neurosciences", "Robotic Oncology"],
-        image: "/uploads/hospitals/medanta-medicity.jpg",
+        image: "/uploads/hospitals/medanta-the-medicity-gurugram.jpg",
         description: "One of India's largest multi-super-specialty institutes with over 800 expert clinicians, 45 operating theaters, and top-tier quaternary clinical centers.",
         verified: true,
         active: true,
