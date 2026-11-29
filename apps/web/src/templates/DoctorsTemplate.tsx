@@ -243,7 +243,7 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
   };
 
   const scrollToSection = (id: string) => {
-    scrollToSectionWithHeaderOffset(id, 110);
+    scrollToSectionWithHeaderOffset(id, 20);
   };
 
   return (
@@ -437,193 +437,200 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
           </section>
 
           {/* SECTION 2: STICKY TAB NAVIGATION & FILTER PILLS */}
-          <div className="sticky top-[51px] lg:top-[122px] z-30 bg-surface/95 backdrop-blur-md pt-3 pb-2 border-b border-border">
+          <div
+            data-slot="sticky-section-subnav"
+            className="sticky top-[51px] lg:top-[122px] z-40 bg-surface/95 backdrop-blur-md border-b border-border shadow-xs transition-colors motion-reduce:transition-none"
+          >
             {/* Tabs */}
-            <div className="flex items-center justify-between overflow-x-auto scrollbar-hide pb-2">
-              <nav aria-label="Doctors directory sections" className="flex gap-4 md:gap-8 shrink-0">
-                <button
-                  type="button"
-                  data-tab-id="top-doctors"
-                  aria-current={activeTab === "top-doctors" ? "location" : undefined}
-                  onClick={() => {
-                    setActiveTab("top-doctors");
-                    scrollToSection("top-doctors");
-                  }}
-                  className={`whitespace-nowrap relative text-sm md:text-base font-semibold pb-2 border-b-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action rounded-sm ${
-                    activeTab === "top-doctors"
-                      ? "text-brand-orange border-brand-orange font-bold"
-                      : "text-gray-500 hover:text-black border-transparent"
-                  }`}
-                >
-                  Top Doctors
-                </button>
-                <button
-                  type="button"
-                  data-tab-id="recently-viewed"
-                  aria-current={activeTab === "recently-viewed" ? "location" : undefined}
-                  onClick={() => {
-                    setActiveTab("recently-viewed");
-                    scrollToSection("recently-viewed");
-                  }}
-                  className={`whitespace-nowrap relative text-sm md:text-base font-semibold pb-2 border-b-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action rounded-sm ${
-                    activeTab === "recently-viewed"
-                      ? "text-brand-orange border-brand-orange font-bold"
-                      : "text-gray-500 hover:text-black border-transparent"
-                  }`}
-                >
-                  Recently Viewed
-                </button>
-                <button
-                  type="button"
-                  data-tab-id="all-doctors"
-                  aria-current={activeTab === "all-doctors" ? "location" : undefined}
-                  onClick={() => {
-                    setActiveTab("all-doctors");
-                    scrollToSection("all-doctors");
-                  }}
-                  className={`whitespace-nowrap relative text-sm md:text-base font-semibold pb-2 border-b-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action rounded-sm ${
-                    activeTab === "all-doctors"
-                      ? "text-brand-orange border-brand-orange font-bold"
-                      : "text-gray-500 hover:text-black border-transparent"
-                  }`}
-                >
-                  Top Doctors Globally
-                </button>
-                <button
-                  type="button"
-                  data-tab-id="compare"
-                  aria-current={activeTab === "compare" ? "location" : undefined}
-                  onClick={() => {
-                    setActiveTab("compare");
-                    handleOpenModal();
-                  }}
-                  className={`whitespace-nowrap relative text-sm md:text-base font-semibold pb-2 border-b-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action rounded-sm ${
-                    activeTab === "compare"
-                      ? "text-brand-orange border-brand-orange font-bold"
-                      : "text-gray-500 hover:text-black border-transparent"
-                  }`}
-                >
-                  Compare Doctors
-                </button>
+            <div className="relative flex items-center gap-2 border-b border-border/60">
+              <nav
+                aria-label="Doctors directory sections"
+                className="relative flex-1 min-w-0 flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none py-2"
+                style={{ WebkitOverflowScrolling: "touch" }}
+              >
+                {[
+                  {
+                    id: "top-doctors" as const,
+                    label: "Top Doctors",
+                    onClick: () => {
+                      setActiveTab("top-doctors");
+                      scrollToSection("top-doctors");
+                    },
+                  },
+                  {
+                    id: "recently-viewed" as const,
+                    label: "Recently Viewed",
+                    onClick: () => {
+                      setActiveTab("recently-viewed");
+                      scrollToSection("recently-viewed");
+                    },
+                  },
+                  {
+                    id: "all-doctors" as const,
+                    label: "Top Doctors Globally",
+                    onClick: () => {
+                      setActiveTab("all-doctors");
+                      scrollToSection("all-doctors");
+                    },
+                  },
+                  {
+                    id: "compare" as const,
+                    label: "Compare Doctors",
+                    onClick: () => {
+                      setActiveTab("compare");
+                      handleOpenModal();
+                    },
+                  },
+                ].map((tab) => {
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      data-tab-id={tab.id}
+                      aria-current={isActive ? "location" : undefined}
+                      onClick={tab.onClick}
+                      className={`min-h-10 px-3.5 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap border-b-2 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action shrink-0 ${
+                        isActive
+                          ? "bg-surface-teal text-action border-b-action font-bold shadow-2xs"
+                          : "text-ink-muted hover:text-ink hover:bg-surface-muted border-b-transparent font-semibold"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
               </nav>
+
+              {/* Subtle right-edge scroll hint on narrow viewports */}
+              <div
+                aria-hidden="true"
+                className="lg:hidden pointer-events-none w-6 self-stretch shrink-0 -ml-6 bg-gradient-to-l from-surface to-transparent"
+              />
             </div>
 
             {/* Filter Pills */}
-            <div className="flex flex-nowrap items-center gap-2 overflow-x-auto py-2 md:flex-wrap">
-              <button
-                onClick={() => {
-                  setSelectedSpecialty("All Specialties");
-                  setSelectedCountry("All Countries");
-                  setSearchQuery("");
-                }}
-                className={`flex h-8 md:h-9 shrink-0 items-center rounded-full px-4 text-xs md:text-sm font-semibold transition-colors cursor-pointer ${
-                  selectedSpecialty === "All Specialties" && selectedCountry === "All Countries" && !searchQuery
-                    ? "bg-brand-orange text-white"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                }`}
-              >
-                All Doctors
-              </button>
-
-              <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 self-center bg-gray-300" />
-
-              {/* By Specialty Dropdown */}
-              <div className="relative shrink-0">
+            <div className="py-2.5">
+              <div className="flex flex-nowrap items-center gap-2 overflow-x-auto py-0.5 md:flex-wrap md:gap-2.5 md:overflow-visible">
                 <button
                   type="button"
-                  onClick={() => {
-                    setIsSpecialtyDropdownOpen(!isSpecialtyDropdownOpen);
-                    setIsCountryDropdownOpen(false);
-                  }}
-                  className={`flex h-8 md:h-9 items-center gap-2 rounded-full border px-3.5 text-xs md:text-sm font-medium transition-colors cursor-pointer ${
-                    selectedSpecialty !== "All Specialties"
-                      ? "border-brand-orange bg-brand-orange/5 text-brand-orange font-bold"
-                      : "border-gray-300 bg-white text-gray-700 hover:border-gray-400"
-                  }`}
-                >
-                  <span className="truncate max-w-[150px]">
-                    {selectedSpecialty === "All Specialties" ? "By Treatment" : selectedSpecialty}
-                  </span>
-                  <ChevronDown className="w-3.5 h-3.5 shrink-0" />
-                </button>
-
-                {isSpecialtyDropdownOpen && (
-                  <div className="absolute left-0 mt-2 w-64 max-h-72 overflow-y-auto rounded-2xl bg-white p-2 shadow-xl border border-gray-100 z-50">
-                    {DOCTOR_SPECIALTIES.map((spec) => (
-                      <button
-                        key={spec}
-                        onClick={() => {
-                          setSelectedSpecialty(spec);
-                          setIsSpecialtyDropdownOpen(false);
-                        }}
-                        className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
-                          selectedSpecialty === spec
-                            ? "bg-brand-orange text-white"
-                            : "text-gray-700 hover:bg-gray-50"
-                        }`}
-                      >
-                        {spec}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* By Country Dropdown */}
-              <div className="relative shrink-0">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsCountryDropdownOpen(!isCountryDropdownOpen);
-                    setIsSpecialtyDropdownOpen(false);
-                  }}
-                  className={`flex h-8 md:h-9 items-center gap-2 rounded-full border px-3.5 text-xs md:text-sm font-medium transition-colors cursor-pointer ${
-                    selectedCountry !== "All Countries"
-                      ? "border-brand-orange bg-brand-orange/5 text-brand-orange font-bold"
-                      : "border-gray-300 bg-white text-gray-700 hover:border-gray-400"
-                  }`}
-                >
-                  <span className="truncate max-w-[130px]">
-                    {selectedCountry === "All Countries" ? "By Country" : selectedCountry}
-                  </span>
-                  <ChevronDown className="w-3.5 h-3.5 shrink-0" />
-                </button>
-
-                {isCountryDropdownOpen && (
-                  <div className="absolute left-0 mt-2 w-56 max-h-72 overflow-y-auto rounded-2xl bg-white p-2 shadow-xl border border-gray-100 z-50">
-                    {DOCTOR_COUNTRIES.map((c) => (
-                      <button
-                        key={c}
-                        onClick={() => {
-                          setSelectedCountry(c);
-                          setIsCountryDropdownOpen(false);
-                        }}
-                        className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
-                          selectedCountry === c
-                            ? "bg-brand-orange text-white"
-                            : "text-gray-700 hover:bg-gray-50"
-                        }`}
-                      >
-                        {c}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {(selectedSpecialty !== "All Specialties" || selectedCountry !== "All Countries" || searchQuery) && (
-                <button
                   onClick={() => {
                     setSelectedSpecialty("All Specialties");
                     setSelectedCountry("All Countries");
                     setSearchQuery("");
                   }}
-                  className="flex items-center gap-1 text-xs text-brand-orange hover:underline font-semibold ml-auto shrink-0 cursor-pointer"
+                  className={`flex h-9 shrink-0 items-center rounded-lg px-3.5 text-xs sm:text-sm font-semibold leading-none transition-all cursor-pointer border ${
+                    selectedSpecialty === "All Specialties" && selectedCountry === "All Countries" && !searchQuery
+                      ? "bg-action text-white border-action shadow-2xs"
+                      : "bg-surface-muted/70 text-ink-muted border-border hover:text-ink hover:bg-surface-muted"
+                  }`}
                 >
-                  <X className="w-3.5 h-3.5" />
-                  <span>Reset</span>
+                  All Doctors
                 </button>
-              )}
+
+                <span aria-hidden="true" className="mx-0.5 h-5 w-px shrink-0 self-center bg-border" />
+
+                {/* By Specialty Dropdown */}
+                <div className="relative shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsSpecialtyDropdownOpen(!isSpecialtyDropdownOpen);
+                      setIsCountryDropdownOpen(false);
+                    }}
+                    className={`flex h-9 items-center gap-2 rounded-lg border px-3.5 text-xs sm:text-sm transition-all duration-150 cursor-pointer ${
+                      selectedSpecialty !== "All Specialties"
+                        ? "bg-surface-teal text-action border-action font-bold shadow-2xs"
+                        : "bg-surface text-ink-muted border-border hover:border-action/60 hover:text-ink font-medium"
+                    }`}
+                  >
+                    <span className="truncate max-w-[150px]">
+                      {selectedSpecialty === "All Specialties" ? "By Treatment" : selectedSpecialty}
+                    </span>
+                    <ChevronDown className="w-4 h-4 shrink-0" />
+                  </button>
+
+                  {isSpecialtyDropdownOpen && (
+                    <div className="absolute left-0 mt-2 w-64 max-h-72 overflow-y-auto rounded-xl bg-surface p-1.5 shadow-xl border border-border z-50 animate-in fade-in zoom-in-95 duration-150">
+                      {DOCTOR_SPECIALTIES.map((spec) => (
+                        <button
+                          key={spec}
+                          type="button"
+                          onClick={() => {
+                            setSelectedSpecialty(spec);
+                            setIsSpecialtyDropdownOpen(false);
+                          }}
+                          className={`w-full text-left px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                            selectedSpecialty === spec
+                              ? "text-action font-bold bg-surface-teal"
+                              : "text-ink hover:bg-surface-muted"
+                          }`}
+                        >
+                          {spec}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* By Country Dropdown */}
+                <div className="relative shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsCountryDropdownOpen(!isCountryDropdownOpen);
+                      setIsSpecialtyDropdownOpen(false);
+                    }}
+                    className={`flex h-9 items-center gap-2 rounded-lg border px-3.5 text-xs sm:text-sm transition-all duration-150 cursor-pointer ${
+                      selectedCountry !== "All Countries"
+                        ? "bg-surface-teal text-action border-action font-bold shadow-2xs"
+                        : "bg-surface text-ink-muted border-border hover:border-action/60 hover:text-ink font-medium"
+                    }`}
+                  >
+                    <span className="truncate max-w-[130px]">
+                      {selectedCountry === "All Countries" ? "By Country" : selectedCountry}
+                    </span>
+                    <ChevronDown className="w-4 h-4 shrink-0" />
+                  </button>
+
+                  {isCountryDropdownOpen && (
+                    <div className="absolute left-0 mt-2 w-56 max-h-72 overflow-y-auto rounded-xl bg-surface p-1.5 shadow-xl border border-border z-50 animate-in fade-in zoom-in-95 duration-150">
+                      {DOCTOR_COUNTRIES.map((c) => (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => {
+                            setSelectedCountry(c);
+                            setIsCountryDropdownOpen(false);
+                          }}
+                          className={`w-full text-left px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                            selectedCountry === c
+                              ? "text-action font-bold bg-surface-teal"
+                              : "text-ink hover:bg-surface-muted"
+                          }`}
+                        >
+                          {c}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {(selectedSpecialty !== "All Specialties" || selectedCountry !== "All Countries" || searchQuery) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedSpecialty("All Specialties");
+                      setSelectedCountry("All Countries");
+                      setSearchQuery("");
+                    }}
+                    className="flex items-center gap-1 text-xs text-action hover:underline font-semibold ml-auto shrink-0 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    <span>Reset</span>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 

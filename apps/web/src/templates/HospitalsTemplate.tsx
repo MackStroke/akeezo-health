@@ -172,7 +172,7 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
       handleOpenModal("Hospital Comparison Consultation");
       return;
     }
-    scrollToSectionWithHeaderOffset(tabId, 80);
+    scrollToSectionWithHeaderOffset(tabId, 20);
   };
 
   const scrollToHospital = (index: number) => {
@@ -359,72 +359,67 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
             {/* Navigation Tabs and Filter Bar */}
             <div
               data-slot="sticky-section-subnav"
-              className="sticky top-[51px] lg:top-[122px] z-30 bg-background/95 backdrop-blur-md pt-2.5 pb-3 md:px-10 px-4 border-b border-gray-200 shadow-2xs transition-all"
+              className="sticky top-[51px] lg:top-[122px] z-40 bg-surface/95 backdrop-blur-md border-b border-border shadow-xs transition-colors motion-reduce:transition-none md:px-10 px-4"
             >
-              <div className="pt-2 pb-0 relative border-b border-gray-200">
-                <div className="flex md:gap-8 gap-4 overflow-x-auto scrollbar-hide scroll-smooth" style={{ scrollbarWidth: "none" }}>
-                  <button
-                    onClick={() => handleTabClick("top-hospitals")}
-                    data-tab-id="top-hospitals"
-                    className={`whitespace-nowrap relative text-[14px] md:text-[16px] font-semibold transition-colors flex-shrink-0 pb-3 border-b-2 cursor-pointer ${
-                      activeTab === "top-hospitals"
-                        ? "text-brand-orange border-brand-orange"
-                        : "text-zinc-600 hover:text-zinc-900 border-transparent"
-                    }`}
-                  >
-                    Top Hospitals
-                  </button>
-                  <button
-                    onClick={() => handleTabClick("recently-viewed")}
-                    data-tab-id="recently-viewed"
-                    className={`whitespace-nowrap relative text-[14px] md:text-[16px] font-semibold transition-colors flex-shrink-0 pb-3 border-b-2 cursor-pointer ${
-                      activeTab === "recently-viewed"
-                        ? "text-brand-orange border-brand-orange"
-                        : "text-zinc-600 hover:text-zinc-900 border-transparent"
-                    }`}
-                  >
-                    Recently Viewed
-                  </button>
-                  <button
-                    onClick={() => handleTabClick("all-hospitals")}
-                    data-tab-id="all-hospitals"
-                    className={`whitespace-nowrap relative text-[14px] md:text-[16px] font-semibold transition-colors flex-shrink-0 pb-3 border-b-2 cursor-pointer ${
-                      activeTab === "all-hospitals"
-                        ? "text-brand-orange border-brand-orange"
-                        : "text-zinc-600 hover:text-zinc-900 border-transparent"
-                    }`}
-                  >
-                    Explore Hospitals
-                  </button>
-                  <button
-                    onClick={() => handleTabClick("compare")}
-                    data-tab-id="compare"
-                    className="whitespace-nowrap relative text-[14px] md:text-[16px] font-semibold transition-colors flex-shrink-0 pb-3 border-b-2 text-zinc-600 hover:text-brand-orange border-transparent cursor-pointer"
-                  >
-                    Compare Hospitals
-                  </button>
-                </div>
+              <div className="relative flex items-center gap-2 border-b border-border/60">
+                <nav
+                  aria-label="Hospitals directory sections"
+                  className="relative flex-1 min-w-0 flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none py-2"
+                  style={{ WebkitOverflowScrolling: "touch" }}
+                >
+                  {[
+                    { id: "top-hospitals" as const, label: "Top Hospitals" },
+                    { id: "recently-viewed" as const, label: "Recently Viewed" },
+                    { id: "all-hospitals" as const, label: "Explore Hospitals" },
+                    { id: "compare" as const, label: "Compare Hospitals" },
+                  ].map((tab) => {
+                    const isActive = activeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        data-tab-id={tab.id}
+                        aria-current={isActive ? "location" : undefined}
+                        onClick={() => handleTabClick(tab.id)}
+                        className={`min-h-10 px-3.5 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap border-b-2 transition-all duration-150 motion-reduce:transition-none motion-reduce:active:scale-100 active:scale-[0.98] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action shrink-0 ${
+                          isActive
+                            ? "bg-surface-teal text-action border-b-action font-bold shadow-2xs"
+                            : "text-ink-muted hover:text-ink hover:bg-surface-muted border-b-transparent font-semibold"
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </nav>
+
+                {/* Subtle right-edge scroll hint on narrow viewports */}
+                <div
+                  aria-hidden="true"
+                  className="lg:hidden pointer-events-none w-6 self-stretch shrink-0 -ml-6 bg-gradient-to-l from-surface to-transparent"
+                />
               </div>
 
               {/* Filters */}
-              <div className="mt-6">
-                <div className="flex flex-nowrap items-center gap-2 overflow-x-auto py-1 md:flex-wrap md:gap-3 md:overflow-visible">
+              <div className="py-2.5">
+                <div className="flex flex-nowrap items-center gap-2 overflow-x-auto py-0.5 md:flex-wrap md:gap-2.5 md:overflow-visible">
                   <button
+                    type="button"
                     onClick={() => {
                       setSelectedCountry("All Countries");
                       setSelectedTreatment("All Treatments");
                       setSearchQuery("");
                     }}
-                    className={`flex h-9 shrink-0 items-center rounded-full px-4 text-sm font-medium leading-none transition-colors cursor-pointer ${
+                    className={`flex h-9 shrink-0 items-center rounded-lg px-3.5 text-xs sm:text-sm font-semibold leading-none transition-all cursor-pointer border ${
                       selectedCountry === "All Countries" && selectedTreatment === "All Treatments" && !searchQuery
-                        ? "bg-brand-orange text-white"
-                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                        ? "bg-action text-white border-action shadow-2xs"
+                        : "bg-surface-muted/70 text-ink-muted border-border hover:text-ink hover:bg-surface-muted"
                     }`}
                   >
                     All Hospitals
                   </button>
 
-                  <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 self-center bg-gray-300" />
+                  <span aria-hidden="true" className="mx-0.5 h-5 w-px shrink-0 self-center bg-border" />
 
                   {/* By Treatment Dropdown */}
                   <div className="relative inline-block shrink-0">
@@ -434,16 +429,20 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                         setIsTreatmentDropdownOpen(!isTreatmentDropdownOpen);
                         setIsCountryDropdownOpen(false);
                       }}
-                      className="flex cursor-pointer select-none items-center justify-between rounded-full transition-colors duration-200 bg-white text-gray-800 border border-gray-300 hover:border-brand-orange h-9 px-4 text-sm gap-2"
+                      className={`flex cursor-pointer select-none items-center justify-between rounded-lg transition-all duration-150 border h-9 px-3.5 text-xs sm:text-sm gap-2 ${
+                        selectedTreatment !== "All Treatments"
+                          ? "bg-surface-teal text-action border-action font-bold shadow-2xs"
+                          : "bg-surface text-ink-muted border-border hover:border-action/60 hover:text-ink font-medium"
+                      }`}
                     >
                       <span className="truncate whitespace-nowrap text-left capitalize">
                         {selectedTreatment === "All Treatments" ? "By Treatment" : selectedTreatment}
                       </span>
-                      <ChevronDown className="w-4 h-4 text-gray-500 shrink-0" />
+                      <ChevronDown className="w-4 h-4 shrink-0" />
                     </button>
 
                     {isTreatmentDropdownOpen && (
-                      <div className="absolute left-0 mt-2 w-64 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                      <div className="absolute left-0 mt-2 w-64 max-h-72 overflow-y-auto bg-surface rounded-xl shadow-xl border border-border py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
                         {HOSPITAL_TREATMENTS.map((tr) => (
                           <button
                             key={tr}
@@ -452,8 +451,10 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                               setSelectedTreatment(tr);
                               setIsTreatmentDropdownOpen(false);
                             }}
-                            className={`w-full text-left px-4 py-2 text-xs font-medium transition-colors hover:bg-orange-50 hover:text-brand-orange ${
-                              selectedTreatment === tr ? "text-brand-orange font-bold bg-orange-50/50" : "text-gray-700"
+                            className={`w-full text-left px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                              selectedTreatment === tr
+                                ? "text-action font-bold bg-surface-teal"
+                                : "text-ink hover:bg-surface-muted"
                             }`}
                           >
                             {tr}
@@ -471,16 +472,20 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                         setIsCountryDropdownOpen(!isCountryDropdownOpen);
                         setIsTreatmentDropdownOpen(false);
                       }}
-                      className="flex cursor-pointer select-none items-center justify-between rounded-full transition-colors duration-200 bg-white text-gray-800 border border-gray-300 hover:border-brand-orange h-9 px-4 text-sm gap-2"
+                      className={`flex cursor-pointer select-none items-center justify-between rounded-lg transition-all duration-150 border h-9 px-3.5 text-xs sm:text-sm gap-2 ${
+                        selectedCountry !== "All Countries"
+                          ? "bg-surface-teal text-action border-action font-bold shadow-2xs"
+                          : "bg-surface text-ink-muted border-border hover:border-action/60 hover:text-ink font-medium"
+                      }`}
                     >
                       <span className="truncate whitespace-nowrap text-left capitalize">
                         {selectedCountry === "All Countries" ? "By Country" : selectedCountry}
                       </span>
-                      <ChevronDown className="w-4 h-4 text-gray-500 shrink-0" />
+                      <ChevronDown className="w-4 h-4 shrink-0" />
                     </button>
 
                     {isCountryDropdownOpen && (
-                      <div className="absolute left-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                      <div className="absolute left-0 mt-2 w-48 max-h-72 overflow-y-auto bg-surface rounded-xl shadow-xl border border-border py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
                         {HOSPITAL_COUNTRIES.map((c) => (
                           <button
                             key={c}
@@ -489,8 +494,10 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                               setSelectedCountry(c);
                               setIsCountryDropdownOpen(false);
                             }}
-                            className={`w-full text-left px-4 py-2 text-xs font-medium transition-colors hover:bg-orange-50 hover:text-brand-orange ${
-                              selectedCountry === c ? "text-brand-orange font-bold bg-orange-50/50" : "text-gray-700"
+                            className={`w-full text-left px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                              selectedCountry === c
+                                ? "text-action font-bold bg-surface-teal"
+                                : "text-ink hover:bg-surface-muted"
                             }`}
                           >
                             {c}
@@ -499,6 +506,21 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                       </div>
                     )}
                   </div>
+
+                  {(selectedCountry !== "All Countries" || selectedTreatment !== "All Treatments" || searchQuery) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCountry("All Countries");
+                        setSelectedTreatment("All Treatments");
+                        setSearchQuery("");
+                      }}
+                      className="flex items-center gap-1 text-xs text-action hover:underline font-semibold ml-auto shrink-0 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                      <span>Reset</span>
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
