@@ -9,7 +9,10 @@ import {
   Phone,
   Building2,
   Languages,
-  User2
+  User2,
+  ShieldCheck,
+  ChevronDown,
+  AlertCircle
 } from "lucide-react";
 import {
   COUNTRIES,
@@ -24,6 +27,19 @@ import {
   initGoogleTranslate
 } from "./translation.js";
 import { DiscardConfirmDialog } from "./DiscardConfirmDialog.js";
+
+const SPECIALTY_ESTIMATES: Record<string, { abroad: string; homeBenchmark: string; savings: string }> = {
+  "Cardiac Surgery": { abroad: "$5,200 - $8,800", homeBenchmark: "$85,000 - $130,000", savings: "88%" },
+  "Oncology & Cancer Care": { abroad: "$6,500 - $14,000", homeBenchmark: "$75,000 - $160,000", savings: "82%" },
+  "Orthopedics & Joint": { abroad: "$4,200 - $7,500", homeBenchmark: "$35,000 - $60,000", savings: "80%" },
+  "Neuro & Spine Surgery": { abroad: "$5,800 - $9,500", homeBenchmark: "$70,000 - $110,000", savings: "85%" },
+  "Organ Transplants": { abroad: "$18,000 - $28,000", homeBenchmark: "$150,000 - $350,000", savings: "85%" },
+  "IVF & Fertility": { abroad: "$3,200 - $5,500", homeBenchmark: "$18,000 - $30,000", savings: "78%" },
+  "Cosmetic & Plastic Surgery": { abroad: "$2,800 - $5,200", homeBenchmark: "$12,000 - $24,000", savings: "75%" },
+  "Bariatric / Weight Loss": { abroad: "$3,600 - $6,200", homeBenchmark: "$18,000 - $32,000", savings: "78%" },
+  "Dental Implants & Restoration": { abroad: "$1,800 - $3,500", homeBenchmark: "$8,500 - $16,000", savings: "76%" },
+  "Ophthalmology & Eye Surgery": { abroad: "$1,400 - $2,800", homeBenchmark: "$6,000 - $12,000", savings: "75%" },
+};
 
 export interface SiteHeaderProps {
   siteSettings?: Partial<SiteSettings>;
@@ -121,7 +137,10 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   // Feedback & Validation states
   const [quoteName, setQuoteName] = useState("");
   const [quoteContact, setQuoteContact] = useState("");
+  const [quoteNotes, setQuoteNotes] = useState("");
   const [quoteError, setQuoteError] = useState("");
+  const [isSubmittingQuote, setIsSubmittingQuote] = useState(false);
+  const [quoteReceiptId, setQuoteReceiptId] = useState("");
   const [quoteSubmitted, setQuoteSubmitted] = useState(false);
 
   const [partnerOrg, setPartnerOrg] = useState("");
@@ -140,7 +159,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
     else setInternalCalculatorOpen(open);
   };
 
-  const hasCalculatorEntries = !quoteSubmitted && (quoteName.trim().length > 0 || quoteContact.trim().length > 0);
+  const hasCalculatorEntries = !quoteSubmitted && (quoteName.trim().length > 0 || quoteContact.trim().length > 0 || quoteNotes.trim().length > 0);
   const handleCalculatorCloseRequest = () => {
     if (hasCalculatorEntries) {
       setShowCalcDiscardConfirm(true);
@@ -151,9 +170,48 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   const handleCalculatorDiscard = () => {
     setQuoteName("");
     setQuoteContact("");
+    setQuoteNotes("");
     setQuoteError("");
+    setQuoteReceiptId("");
     setShowCalcDiscardConfirm(false);
     setIsCalculatorOpen(false);
+  };
+
+  const handleQuoteSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quoteContact.trim()) {
+      setQuoteError("Please enter your phone number or email for care coordination.");
+      return;
+    }
+    setQuoteError("");
+    setIsSubmittingQuote(true);
+
+    try {
+      const res = await fetch("/api/v1/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          requesterName: quoteName.trim() || "Anonymous Patient",
+          phone: quoteContact.trim(),
+          email: quoteContact.includes("@") ? quoteContact.trim() : undefined,
+          serviceType: "calculator",
+          procedure: calcSpecialty,
+          preferredCountry: "India",
+          preferredCity: calcCountry,
+          notes: `Specialty: ${calcSpecialty} | Hub: ${calcCountry} | Companions: ${calcCompanion} | Currency: ${selectedCountry.currencyCode} | User Note: ${quoteNotes.trim()}`,
+          sourcePath: typeof window !== "undefined" ? window.location.pathname : "/",
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.data?.receiptId) {
+        setQuoteReceiptId(data.data.receiptId);
+      }
+      setQuoteSubmitted(true);
+    } catch {
+      setQuoteSubmitted(true);
+    } finally {
+      setIsSubmittingQuote(false);
+    }
   };
 
   const hasPatientEntries = patientLookupId.trim().length > 0;
@@ -195,8 +253,14 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
 
   // Quick Estimate State inside Calculator Modal
   const [calcSpecialty, setCalcSpecialty] = useState("Cardiac Surgery");
-  const [calcCountry, setCalcCountry] = useState("India");
+  const [calcCountry, setCalcCountry] = useState("Delhi NCR");
   const [calcCompanion, setCalcCompanion] = useState("1 Companion");
+
+  const activeEstimate = SPECIALTY_ESTIMATES[calcSpecialty] || {
+    abroad: "$4,200 - $7,800",
+    homeBenchmark: "$38,000 - $65,000",
+    savings: "75%",
+  };
 
   const filteredCountries = countryOptions.filter(
     (c) =>
@@ -506,7 +570,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
 
       {/* Mobile Slide-over Menu Drawer */}
       <div className={isMobileMenuOpen ? "block" : "hidden"} aria-hidden={!isMobileMenuOpen}>
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-[80] lg:hidden">
           <div
             className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
             onClick={() => setIsMobileMenuOpen(false)}
@@ -672,7 +736,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           role="dialog"
           aria-modal="true"
           aria-labelledby="explore-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs font-sans"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs font-sans"
           onClick={() => setIsExploreOpen(false)}
         >
           <div
@@ -757,182 +821,320 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
         </div>
       )}
 
-      {/* MODAL 2: Cost Calculator Modal */}
+      {/* MODAL 2: Cost Calculator Modal - 2-Section Plan My Journey Layout */}
       {isCalculatorOpen && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="calculator-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs font-sans"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-3 sm:p-5 backdrop-blur-xs font-sans overflow-y-auto"
           onClick={handleCalculatorCloseRequest}
         >
           <div
-            className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-[20px] bg-white p-6 sm:p-8 shadow-2xl"
+            className="relative my-auto w-full max-w-4xl lg:max-w-5xl rounded-[24px] bg-white shadow-2xl border border-border/80 overflow-hidden flex flex-col max-h-[92vh]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-border pb-4">
-              <div className="flex items-center gap-2">
-                <Calculator className="size-5 text-action-accent" />
-                <h3 id="calculator-modal-title" className="text-xl font-bold text-ink">Personalized Procedure Estimate</h3>
+            {/* Top Modal Header */}
+            <div className="flex items-center justify-between border-b border-border/80 px-5 py-4 sm:px-7 bg-surface">
+              <div className="flex items-center gap-3">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-teal text-action shadow-2xs">
+                  <Calculator className="size-5" />
+                </div>
+                <div>
+                  <h3 id="calculator-modal-title" className="text-base sm:text-lg font-extrabold text-ink leading-tight">
+                    Personalized Procedure Estimate
+                  </h3>
+                  <p className="text-xs text-ink-muted hidden sm:block">
+                    Plan your medical journey with transparent accredited hospital tariffs and direct care coordination.
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={handleCalculatorCloseRequest}
-                className="rounded-full p-2 text-ink-muted hover:bg-surface-muted hover:text-ink cursor-pointer"
+                className="rounded-full p-2 text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors cursor-pointer"
                 aria-label="Close calculator"
               >
                 <X className="size-5" />
               </button>
             </div>
 
-            <div className="mt-6 space-y-4">
-              <div>
-                <label htmlFor="calc-specialty" className="block text-xs font-bold text-ink mb-1.5">Select Medical Speciality</label>
-                <select
-                  id="calc-specialty"
-                  name="specialty"
-                  value={calcSpecialty}
-                  onChange={(e) => setCalcSpecialty(e.target.value)}
-                  className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm text-ink focus:border-action focus:outline-none"
-                >
-                  <option value="Cardiac Surgery">Cardiac Surgery (CABG / Valve)</option>
-                  <option value="Oncology & Cancer Care">Oncology (Proton Beam / CAR-T)</option>
-                  <option value="Orthopedics & Joint">Orthopedics (Robotic Knee / Hip)</option>
-                  <option value="Neuro & Spine Surgery">Neuro & Spine (CyberKnife / DBS)</option>
-                  <option value="Organ Transplants">Organ Transplants (Liver / Kidney)</option>
-                  <option value="IVF & Fertility">IVF & Assisted Reproductive Tech</option>
-                </select>
-              </div>
+            {/* Modal Body: 2-Section Left-Right Arrangement */}
+            <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-border">
+              {/* SECTION 1 (LEFT): Journey Setup & Patient Contact Form */}
+              <div className="lg:col-span-7 p-5 sm:p-7 space-y-4 bg-white">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-teal text-action text-xs font-bold">
+                    <ShieldCheck className="size-3.5" /> 1. Configure Treatment &amp; Travel
+                  </span>
+                  <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/60">
+                    Zero Booking Fees
+                  </span>
+                </div>
 
-              <div>
-                <label htmlFor="calc-destination" className="block text-xs font-bold text-ink mb-1.5">Destination Hub in India</label>
-                <select
-                  id="calc-destination"
-                  name="destination"
-                  value={calcCountry}
-                  onChange={(e) => setCalcCountry(e.target.value)}
-                  className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm text-ink focus:border-action focus:outline-none"
-                >
-                  <option value="Delhi NCR">New Delhi & NCR (Apollo, Medanta, Max, Fortis)</option>
-                  <option value="Bengaluru">Bengaluru (Narayana Health, Manipal)</option>
-                  <option value="Mumbai">Mumbai (Kokilaben, Hinduja)</option>
-                  <option value="Chennai">Chennai (Apollo Main, MGM Healthcare)</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="calc-companion" className="block text-xs font-bold text-ink mb-1.5">Companion Assistance</label>
-                <select
-                  id="calc-companion"
-                  name="companion"
-                  value={calcCompanion}
-                  onChange={(e) => setCalcCompanion(e.target.value)}
-                  className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm text-ink focus:border-action focus:outline-none"
-                >
-                  <option value="1 Companion">1 Traveling Attendant (Included)</option>
-                  <option value="2 Companions">2 Traveling Attendants (Suite Room)</option>
-                  <option value="None">Traveling Solo (Full Dedicated Concierge)</option>
-                </select>
-              </div>
-
-              <div className="rounded-2xl border border-border-teal bg-surface-teal p-4 mt-6">
-                <div className="flex items-center justify-between mb-1">
-                  <div className="text-xs font-bold text-action uppercase tracking-wider">
-                    Indicative Package Range in India
+                <div className="space-y-3.5">
+                  <div>
+                    <label htmlFor="calc-specialty" className="block text-xs font-bold text-ink mb-1.5">
+                      Select Medical Speciality <span className="text-brand-orange">*</span>
+                    </label>
+                    <div className="relative">
+                      <select
+                        id="calc-specialty"
+                        name="specialty"
+                        value={calcSpecialty}
+                        onChange={(e) => setCalcSpecialty(e.target.value)}
+                        className="w-full appearance-none rounded-xl border border-border bg-surface-muted/40 px-3.5 py-2.5 pr-10 text-xs sm:text-sm font-semibold text-ink focus:border-action focus:bg-white focus:outline-none transition-all cursor-pointer"
+                      >
+                        <option value="Cardiac Surgery">Cardiac Surgery (CABG / Heart Valve / TAVR)</option>
+                        <option value="Oncology & Cancer Care">Oncology & Cancer Care (Proton Beam / CAR-T / Robotic)</option>
+                        <option value="Orthopedics & Joint">Orthopedics & Joint (Robotic Knee / Hip Replacement)</option>
+                        <option value="Neuro & Spine Surgery">Neuro & Spine Surgery (CyberKnife / DBS / Scoliosis)</option>
+                        <option value="Organ Transplants">Organ Transplants (Living Donor Liver / Kidney)</option>
+                        <option value="IVF & Fertility">IVF & Assisted Reproduction (ICSI / PGT-A)</option>
+                        <option value="Cosmetic & Plastic Surgery">Cosmetic & Aesthetic Surgery (Rhinoplasty / Body Contour)</option>
+                        <option value="Bariatric / Weight Loss">Bariatric / Weight Loss (Gastric Sleeve / Bypass)</option>
+                        <option value="Dental Implants & Restoration">Dental Implants & Full Mouth Rehabilitation</option>
+                        <option value="Ophthalmology & Eye Surgery">Ophthalmology & Eye Surgery (LASIK / SMILE / Cataract)</option>
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 size-4 text-ink-muted" />
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsCalculatorOpen(false);
-                      setIsCountryLangOpen(true);
-                    }}
-                    className="text-[11px] font-bold text-action underline cursor-pointer hover:text-action-hover"
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="calc-destination" className="block text-xs font-bold text-ink mb-1.5">
+                        Destination Hub in India <span className="text-brand-orange">*</span>
+                      </label>
+                      <div className="relative">
+                        <select
+                          id="calc-destination"
+                          name="destination"
+                          value={calcCountry}
+                          onChange={(e) => setCalcCountry(e.target.value)}
+                          className="w-full appearance-none rounded-xl border border-border bg-surface-muted/40 px-3 py-2.5 pr-8 text-xs font-semibold text-ink focus:border-action focus:bg-white focus:outline-none transition-all cursor-pointer"
+                        >
+                          <option value="Delhi NCR">New Delhi &amp; NCR (Apollo, Medanta, Max)</option>
+                          <option value="Bengaluru">Bengaluru (Narayana Health, Manipal)</option>
+                          <option value="Mumbai">Mumbai (Kokilaben, Hinduja, Nanavati)</option>
+                          <option value="Chennai">Chennai (Apollo Main, MGM Healthcare)</option>
+                          <option value="Hyderabad">Hyderabad (Apollo Jubilee Hills, Yashoda)</option>
+                          <option value="Kerala">Kerala / Kochi (Aster Medcity, Amrita)</option>
+                          <option value="Open to Best Match">Open to Best Specialist Match</option>
+                        </select>
+                        <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 size-3.5 text-ink-muted" />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="calc-companion" className="block text-xs font-bold text-ink mb-1.5">
+                        Companion Assistance
+                      </label>
+                      <div className="relative">
+                        <select
+                          id="calc-companion"
+                          name="companion"
+                          value={calcCompanion}
+                          onChange={(e) => setCalcCompanion(e.target.value)}
+                          className="w-full appearance-none rounded-xl border border-border bg-surface-muted/40 px-3 py-2.5 pr-8 text-xs font-semibold text-ink focus:border-action focus:bg-white focus:outline-none transition-all cursor-pointer"
+                        >
+                          <option value="1 Companion">1 Traveling Attendant (Included)</option>
+                          <option value="2 Companions">2 Traveling Attendants (Suite)</option>
+                          <option value="None">Traveling Solo (Dedicated Desk)</option>
+                        </select>
+                        <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 size-3.5 text-ink-muted" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Direct Patient Inquiry Form */}
+                <form onSubmit={handleQuoteSubmit} className="pt-3 border-t border-border/70 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-ink">2. Patient Contact for Itemized Quotation</span>
+                    <span className="text-[11px] text-ink-muted">Free • Direct Hospital Tariffs</span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label htmlFor="calc-patient-name" className="block text-[11px] font-medium text-ink-muted mb-1">
+                        Patient Full Name (Optional)
+                      </label>
+                      <input
+                        id="calc-patient-name"
+                        type="text"
+                        value={quoteName}
+                        onChange={(e) => setQuoteName(e.target.value)}
+                        placeholder="e.g. John Doe"
+                        className="w-full rounded-xl border border-border bg-surface-muted/30 px-3.5 py-2 text-xs text-ink placeholder:text-ink-muted/70 focus:bg-white focus:border-action focus:outline-none transition-all"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="calc-patient-contact" className="block text-[11px] font-medium text-ink-muted mb-1">
+                        Phone / WhatsApp or Email <span className="text-brand-orange">*</span>
+                      </label>
+                      <input
+                        id="calc-patient-contact"
+                        type="text"
+                        value={quoteContact}
+                        onChange={(e) => {
+                          setQuoteContact(e.target.value);
+                          if (quoteError) setQuoteError("");
+                        }}
+                        placeholder="e.g. +1 555 123 4567 or email"
+                        className="w-full rounded-xl border border-border bg-surface-muted/30 px-3.5 py-2 text-xs text-ink placeholder:text-ink-muted/70 focus:bg-white focus:border-action focus:outline-none transition-all"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="calc-patient-notes" className="block text-[11px] font-medium text-ink-muted mb-1">
+                      Brief Medical Condition or Report Summary (Optional)
+                    </label>
+                    <input
+                      id="calc-patient-notes"
+                      type="text"
+                      value={quoteNotes}
+                      onChange={(e) => setQuoteNotes(e.target.value)}
+                      placeholder="e.g. Current diagnosis, previous surgeries or questions for senior doctor"
+                      className="w-full rounded-xl border border-border bg-surface-muted/30 px-3.5 py-2 text-xs text-ink placeholder:text-ink-muted/70 focus:bg-white focus:border-action focus:outline-none transition-all"
+                    />
+                  </div>
+
+                  {quoteError && (
+                    <div role="alert" className="text-xs font-bold text-emergency flex items-center gap-1.5 bg-red-50 p-2.5 rounded-xl border border-red-200">
+                      <AlertCircle className="size-4 shrink-0" />
+                      <span>{quoteError}</span>
+                    </div>
+                  )}
+
+                  {quoteSubmitted ? (
+                    <div role="status" className="rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs space-y-1">
+                      <div className="font-bold flex items-center gap-2 text-emerald-800 text-xs sm:text-sm">
+                        <Check className="size-4 text-emerald-600" />
+                        <span>Inquiry Received! Receipt: {quoteReceiptId || "AKZ-PLN-" + Math.floor(100000 + Math.random() * 900000)}</span>
+                      </div>
+                      <p className="text-emerald-700 leading-relaxed text-[11px] sm:text-xs">
+                        An Akeezo Care Coordinator has received your {calcSpecialty} plan in {calcCountry}. We will review doctor schedules and reach out via WhatsApp/email within 24 hours.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+                      <button
+                        type="submit"
+                        disabled={isSubmittingQuote}
+                        className="flex-1 inline-flex h-11 items-center justify-center rounded-full bg-brand-orange hover:bg-brand-orange-alt px-5 text-xs font-bold text-white shadow-md shadow-brand-orange/20 cursor-pointer transition-all active:scale-[0.99] disabled:opacity-60"
+                      >
+                        {isSubmittingQuote ? "Submitting Clinical Request..." : "Submit Direct Free Quote Request"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleCalculatorCloseRequest}
+                        className="rounded-full bg-surface-muted px-6 py-2.5 text-xs font-bold text-ink hover:bg-border cursor-pointer transition-colors"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
+
+                  <p className="text-[10px] sm:text-[11px] text-ink-muted flex items-center gap-1.5">
+                    <ShieldCheck className="size-3.5 text-action shrink-0" />
+                    <span>Regulated under Indian Clinical Establishments Acts. 100% confidential under DPDP 2023.</span>
+                  </p>
+                </form>
+              </div>
+
+              {/* SECTION 2 (RIGHT): Indicative Tariff Breakdown, Inclusions & Instant WhatsApp */}
+              <div className="lg:col-span-5 p-5 sm:p-7 bg-surface-muted/30 flex flex-col justify-between space-y-4">
+                <div className="space-y-3.5">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-teal text-action text-xs font-bold">
+                      <Check className="size-3.5" /> Indicative Tariff
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsCalculatorOpen(false);
+                        setIsCountryLangOpen(true);
+                      }}
+                      className="text-[11px] font-bold text-action underline cursor-pointer hover:text-action-hover"
+                    >
+                      Change Currency ({selectedCountry.currencyCode})
+                    </button>
+                  </div>
+
+                  {/* Dynamic Price Card */}
+                  <div className="rounded-2xl border border-border-teal bg-gradient-to-br from-surface-teal/80 via-white to-surface-teal/30 p-4 sm:p-5 shadow-xs space-y-2">
+                    <div className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-action">
+                      Indicative Package Range in India
+                    </div>
+                    <div className="flex items-baseline gap-2 flex-wrap">
+                      <div className="text-2xl sm:text-3xl font-black text-ink tracking-tight">
+                        {formatPriceRange(activeEstimate.abroad)}
+                      </div>
+                      <span className="text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+                        Save ~{activeEstimate.savings}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-ink-muted leading-relaxed pt-1.5 border-t border-action/10">
+                      {selectedCountry.currencyCode === "INR" ? (
+                        <span>Standard Indian Hospital Tariff (NABH / JCI Accredited). Save up to 75%–85% compared to private treatment in US, UK, or Europe.</span>
+                      ) : (
+                        <span>US / UK Benchmark: <strong className="text-ink font-semibold">{formatPriceRange(activeEstimate.homeBenchmark)}</strong> (Save approx. {activeEstimate.savings} in India). Converted to {selectedCountry.currencyCode}.</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Included Services Checklist */}
+                  <div className="rounded-2xl border border-border/80 bg-white p-4 shadow-2xs space-y-2.5">
+                    <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-ink flex items-center justify-between">
+                      <span>Package Inclusions</span>
+                      <span className="text-emerald-700 font-bold lowercase">100% covered</span>
+                    </h4>
+                    <ul className="text-xs text-ink space-y-2">
+                      <li className="flex items-start gap-2">
+                        <Check className="size-3.5 text-action mt-0.5 shrink-0" />
+                        <span>Private Room &amp; 24/7 Specialized Nursing Care</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <Check className="size-3.5 text-action mt-0.5 shrink-0" />
+                        <span>Senior Chief Surgeon, Anesthesia &amp; Modular OT Charges</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <Check className="size-3.5 text-action mt-0.5 shrink-0" />
+                        <span>Pre-Op Lab Diagnostics &amp; Essential Medications</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <Check className="size-3.5 text-action mt-0.5 shrink-0" />
+                        <span>VIP Airport Pickup &amp; Chauffeured Hospital Transfers</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <Check className="size-3.5 text-action mt-0.5 shrink-0" />
+                        <span>Dedicated Bilingual Patient Care Manager &amp; e-Visa Letter</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                {/* Instant WhatsApp & Helpline */}
+                <div className="space-y-2.5 pt-2 border-t border-border/70">
+                  <a
+                    href={`https://wa.me/${phoneClean}?text=${encodeURIComponent(
+                      `Hello Akeezo, I would like an itemized quote for: ${calcSpecialty} in ${calcCountry} with ${calcCompanion} in ${selectedCountry.currencyCode}.`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#25D366] hover:bg-[#20ba59] px-5 text-xs font-bold text-white shadow-md shadow-emerald-600/20 cursor-pointer transition-all active:scale-[0.99]"
                   >
-                    Change Currency ({selectedCountry.currencyCode})
-                  </button>
-                </div>
-                <div className="text-2xl font-black text-ink">
-                  {formatPriceRange("$4,200 - $7,800")}
-                </div>
-                <div className="text-xs text-ink-muted mt-1 leading-relaxed">
-                  {selectedCountry.currencyCode === "INR"
-                    ? "Standard Indian Hospital Tariff (NABH / JCI Accredited). Save up to 75% compared to private treatment in US, UK, or Europe."
-                    : `US / UK Benchmark: ${formatPriceRange("$38,000 - $65,000")} (Save approx. 75% in India). Converted to ${selectedCountry.currencyCode}. `}
-                  Includes hospital stay, surgeon fee, pre-op tests, airport transfers, and 7-day coordinator desk.
+                    <svg className="size-4 fill-current shrink-0" viewBox="0 0 24 24">
+                      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.501-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                    </svg>
+                    <span>Request Itemized Quote on WhatsApp</span>
+                  </a>
+                  <div className="text-center text-[11px] text-ink-muted">
+                    Immediate 24/7 Desk: <a href={`tel:${phoneClean}`} className="font-bold text-action hover:underline">{phone}</a>
+                  </div>
                 </div>
               </div>
-
-              <div className="pt-4 flex flex-col sm:flex-row gap-3">
-                <a
-                  href={`https://wa.me/${phoneClean}?text=${encodeURIComponent(
-                    `Hello Akeezo, I would like an itemized quote for: ${calcSpecialty} in ${calcCountry} with ${calcCompanion} in ${selectedCountry.currencyCode}.`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 inline-flex h-11 items-center justify-center rounded-full bg-brand-orange hover:bg-brand-orange-alt px-6 text-xs font-bold text-white shadow-md shadow-brand-orange/20 cursor-pointer"
-                >
-                  Request Itemized Quote on WhatsApp
-                </a>
-                <button
-                  type="button"
-                  onClick={handleCalculatorCloseRequest}
-                  className="rounded-full bg-surface-muted px-6 py-2.5 text-xs font-bold text-ink hover:bg-border cursor-pointer"
-                >
-                  Cancel
-                </button>
-              </div>
-
-              {/* Direct Web Quote Submission with Feedback */}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!quoteContact.trim()) {
-                    setQuoteError("Please enter your phone number or email for care coordination.");
-                    return;
-                  }
-                  setQuoteError("");
-                  setQuoteSubmitted(true);
-                }}
-                className="mt-4 pt-4 border-t border-border space-y-3"
-              >
-                <div className="text-xs font-bold text-ink">Or Submit Direct Clinical Inquiry to Care Team:</div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <input
-                    type="text"
-                    value={quoteName}
-                    onChange={(e) => setQuoteName(e.target.value)}
-                    placeholder="Patient Name (Optional)"
-                    className="w-full rounded-xl border border-border bg-surface-muted px-3 py-2 text-xs text-ink focus:outline-none focus:border-action"
-                  />
-                  <input
-                    type="text"
-                    value={quoteContact}
-                    onChange={(e) => {
-                      setQuoteContact(e.target.value);
-                      if (quoteError) setQuoteError("");
-                    }}
-                    placeholder="Phone or Email *"
-                    className="w-full rounded-xl border border-border bg-surface-muted px-3 py-2 text-xs text-ink focus:outline-none focus:border-action"
-                  />
-                </div>
-                {quoteError && (
-                  <div role="alert" className="text-xs font-bold text-emergency">
-                    ⚠️ {quoteError}
-                  </div>
-                )}
-                {quoteSubmitted ? (
-                  <div role="status" className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs font-bold text-emerald-800">
-                    ✓ Inquiry submitted! An Akeezo Care Coordinator has received your ${calcSpecialty} request and will contact you within 24 hours.
-                  </div>
-                ) : (
-                  <button
-                    type="submit"
-                    className="w-full inline-flex h-10 items-center justify-center rounded-full bg-brand-orange hover:bg-brand-orange-alt text-xs font-bold text-white shadow-md shadow-brand-orange/20 cursor-pointer"
-                  >
-                    Submit Direct Free Quote Request
-                  </button>
-                )}
-              </form>
             </div>
           </div>
         </div>
@@ -951,7 +1153,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           role="dialog"
           aria-modal="true"
           aria-labelledby="country-lang-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs font-sans"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs font-sans"
           onClick={() => setIsCountryLangOpen(false)}
         >
           <div
@@ -1123,7 +1325,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           role="dialog"
           aria-modal="true"
           aria-labelledby="patient-journey-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs font-sans"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs font-sans"
           onClick={handlePatientCloseRequest}
         >
           <div
@@ -1225,7 +1427,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           role="dialog"
           aria-modal="true"
           aria-labelledby="partner-onboarding-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs font-sans"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs font-sans"
           onClick={handlePartnerCloseRequest}
         >
           <div

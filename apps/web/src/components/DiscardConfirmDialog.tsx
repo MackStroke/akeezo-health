@@ -35,7 +35,7 @@ export const DiscardConfirmDialog: React.FC<DiscardConfirmDialogProps> = ({
       aria-labelledby="discard-alert-title"
       aria-describedby="discard-alert-desc"
       data-testid="discard-confirm-dialog"
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs font-sans animate-in fade-in duration-150"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs font-sans animate-in fade-in duration-150"
       onClick={(e) => {
         e.stopPropagation();
         // Clicking backdrop of the alert dialog defaults to Complete / keep editing
