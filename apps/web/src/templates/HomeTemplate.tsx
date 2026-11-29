@@ -238,12 +238,7 @@ export const HomeTemplate: React.FC<HomeTemplateProps> = ({ data }) => {
 
       {/* Main Landmark for Accessibility and SEO */}
       <main id="main-content">
-        {/* Semantic H1 per design.md guidance */}
-        <h1 className="sr-only">
-          AKEEZO Healthcare Platform — Heal In India, Heal By Akeezo. Discover Accredited Hospitals, Top Doctors & Medical Tourism in India.
-        </h1>
-
-        {/* 2. Hero Centerpiece (CureMeAbroad: Centered brand centerpiece with generous whitespace) */}
+        {/* 2. Hero Centerpiece */}
         <section className="relative overflow-hidden pt-12 pb-14 sm:pt-16 sm:pb-20 text-center" aria-label="Akeezo Platform Hero">
           {/* Subtle dual-brand ambient glow (Brand Teal & Brand Orange) */}
           <div
@@ -258,22 +253,19 @@ export const HomeTemplate: React.FC<HomeTemplateProps> = ({ data }) => {
               <span>Heal in India · Accredited Hospital & Specialist Network</span>
             </div>
 
-            {/* Official Akeezo Logo Centerpiece per design.md geometry with explicit dimensions to eliminate CLS */}
-            <div className="mx-auto mb-6 flex justify-center items-center h-[72px] sm:h-[96px]">
+            {/* Hero Headline Quote Centerpiece */}
+            <div className="mx-auto mb-5 flex justify-center items-center">
               <a
                 href="/"
                 aria-label="Akeezo Healthcare Platform Home"
                 className="inline-block transition-opacity hover:opacity-90 cursor-pointer"
               >
-                <img
-                  src="/logo/logo with tagline-dark.svg"
-                  alt="Akeezo - Heal In India, Heal By Akeezo"
-                  width={480}
-                  height={96}
-                  loading="eager"
-                  decoding="sync"
-                  className="h-[72px] sm:h-[96px] w-auto max-w-[340px] sm:max-w-[480px] object-contain"
-                />
+                <h1 className="font-heading text-4xl sm:text-5xl lg:text-[56px] font-black tracking-tight leading-[1.12] text-ink">
+                  <span className="block">Heal in India</span>
+                  <span className="block mt-1 sm:mt-1.5 text-action">
+                    Heal with <span className="text-brand-orange">Akeezo</span>
+                  </span>
+                </h1>
               </a>
             </div>
 
@@ -723,7 +715,6 @@ export const HomeTemplate: React.FC<HomeTemplateProps> = ({ data }) => {
                   subtitle={dest.tagline || "Accredited surgical centers and specialists."}
                   image={dest.image || "/images/destination-placeholder.svg"}
                   fallbackImage="/images/destination-placeholder.svg"
-                  imageHeightClass="h-[220px]"
                   imageElement={
                     <img
                       draggable={false}
