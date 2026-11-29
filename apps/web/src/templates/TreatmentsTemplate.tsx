@@ -235,7 +235,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
           </div>
           <div>
             <a
-              className="group/btn inline-flex items-center gap-1 whitespace-nowrap transition-all duration-150 text-[12px] md:text-xs md:font-medium text-black hover:text-action"
+              className="group/btn inline-flex items-center gap-1 whitespace-nowrap transition-all duration-150 text-[12px] md:text-xs md:font-medium text-black hover:text-action after:absolute after:inset-0 after:z-20"
               aria-label={`Learn more about ${treatment.title}, Learn More`}
               href={treatment.href}
             >
@@ -817,7 +817,7 @@ export const TreatmentsTemplate: React.FC<TreatmentsTemplateProps> = ({ data }) 
                                   </div>
                                   <div>
                                     <a
-                                      className="group/btn inline-flex items-center gap-1 whitespace-nowrap transition-all duration-150 text-[12px] md:text-xs md:font-medium text-black hover:text-action"
+                                      className="group/btn inline-flex items-center gap-1 whitespace-nowrap transition-all duration-150 text-[12px] md:text-xs md:font-medium text-black hover:text-action after:absolute after:inset-0 after:z-20"
                                       aria-label={`Learn more about ${treatment.title}, Learn More`}
                                       href={treatment.href}
                                     >

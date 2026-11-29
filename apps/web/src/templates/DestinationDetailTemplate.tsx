@@ -441,7 +441,7 @@ export function DestinationDetailTemplate({ data }: DestinationDetailTemplatePro
                     {destination.hospitals.map((hosp) => (
                       <div
                         key={hosp.id}
-                        className="rounded-xl border border-border p-4 hover:border-action transition-all flex flex-col justify-between bg-surface-muted/30"
+                        className="relative cursor-pointer group rounded-xl border border-border p-4 hover:border-action hover:shadow-sm transition-all flex flex-col justify-between bg-surface-muted/30"
                       >
                         <div>
                           <div className="flex items-start justify-between gap-2 mb-2">
@@ -480,7 +480,7 @@ export function DestinationDetailTemplate({ data }: DestinationDetailTemplatePro
                           </span>
                           <a
                             href={`/hospitals/${hosp.slug}`}
-                            className="text-xs font-bold text-action hover:underline inline-flex items-center gap-1"
+                            className="text-xs font-bold text-action group-hover:underline inline-flex items-center gap-1 after:absolute after:inset-0 after:z-10"
                           >
                             <span>Hospital Details</span>
                             <ArrowRight className="size-3" />

@@ -568,7 +568,7 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                   {TOP_HOSPITALS.map((h, idx) => (
                     <div
                       key={h.id}
-                      className="flex-shrink-0 w-[300px] sm:w-[360px] md:w-[420px] lg:w-[480px] bg-white rounded-2xl overflow-hidden border border-gray-200/80 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col group"
+                      className="relative cursor-pointer flex-shrink-0 w-[300px] sm:w-[360px] md:w-[420px] lg:w-[480px] bg-white rounded-2xl overflow-hidden border border-gray-200/80 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col group"
                     >
                       {/* Image & Rank Badge */}
                       <div className="relative h-56 md:h-64 w-full overflow-hidden bg-gray-100">
@@ -621,15 +621,19 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                         <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
                           <button
                             type="button"
-                            onClick={() => handleOpenModal(h.name)}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-orange hover:text-brand-orange-hover cursor-pointer"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              handleOpenModal(h.name);
+                            }}
+                            className="relative z-20 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-orange hover:text-brand-orange-hover cursor-pointer"
                           >
                             <span>Free Quote</span>
                             <ArrowRight className="w-3.5 h-3.5" />
                           </button>
                           <a
                             href={h.href}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-gray-700 hover:text-black transition-colors"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-gray-700 hover:text-black transition-colors after:absolute after:inset-0 after:z-[15]"
                           >
                             <span>Learn More</span>
                             <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
@@ -759,7 +763,7 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                       </p>
                       <a
                         href={h.href}
-                        className="mt-2 text-[11px] font-semibold text-gray-700 hover:text-black inline-flex items-center gap-1"
+                        className="mt-2 text-[11px] font-semibold text-gray-700 hover:text-black inline-flex items-center gap-1 after:absolute after:inset-0 after:z-10"
                       >
                         Learn More <ChevronRight className="w-3 h-3 text-gray-400" />
                       </a>
@@ -812,7 +816,7 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                     return (
                       <div
                         key={h.id}
-                        className="bg-white rounded-2xl shadow-xs hover:shadow-xl border border-gray-200/90 transition-all duration-300 flex flex-col overflow-hidden group/hospital-card"
+                        className="relative cursor-pointer bg-white rounded-2xl shadow-xs hover:shadow-xl border border-gray-200/90 transition-all duration-300 flex flex-col overflow-hidden group/hospital-card"
                       >
                         {/* Hospital Cover Image */}
                         <div className="relative h-48 w-full overflow-hidden bg-gray-100">
@@ -874,14 +878,18 @@ export function HospitalsTemplate({ data }: HospitalsTemplateProps) {
                           <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
                             <button
                               type="button"
-                              onClick={() => handleOpenModal(h.name)}
-                              className="text-xs font-semibold text-brand-orange hover:text-brand-orange-hover cursor-pointer"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                handleOpenModal(h.name);
+                              }}
+                              className="relative z-20 text-xs font-semibold text-brand-orange hover:text-brand-orange-hover cursor-pointer"
                             >
                               Get Quote
                             </button>
                             <a
                               href={h.href}
-                              className="text-xs font-semibold text-gray-700 hover:text-black inline-flex items-center gap-1"
+                              className="text-xs font-semibold text-gray-700 hover:text-black inline-flex items-center gap-1 after:absolute after:inset-0 after:z-[15]"
                             >
                               View Profile <ChevronRight className="w-3 h-3 text-gray-400" />
                             </a>

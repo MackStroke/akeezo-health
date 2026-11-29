@@ -59,7 +59,7 @@ export const CommunityThreadCard: React.FC<CommunityThreadCardProps> = ({ thread
   const dateFormatted = formatUtcDate(thread.createdAt);
 
   return (
-    <article className="group bg-surface rounded-xl border border-border hover:border-action/40 transition-colors p-5 sm:p-6 flex flex-col justify-between">
+    <article className="relative cursor-pointer group bg-surface rounded-xl border border-border hover:border-action/40 transition-colors p-5 sm:p-6 flex flex-col justify-between">
       <div>
         {/* Meta strip: Author & topic classification */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5 pb-3 border-b border-border/70">
@@ -114,7 +114,7 @@ export const CommunityThreadCard: React.FC<CommunityThreadCardProps> = ({ thread
         <h3 className="text-base sm:text-lg font-bold text-ink group-hover:text-action transition-colors leading-snug mb-2">
           <a
             href={`/community/${thread.slug}`}
-            className="hover:underline focus:outline-none focus:ring-2 focus:ring-action rounded-sm"
+            className="hover:underline focus:outline-none focus:ring-2 focus:ring-action rounded-sm after:absolute after:inset-0 after:z-10"
           >
             {thread.title}
           </a>
@@ -178,7 +178,7 @@ export const CommunityThreadCard: React.FC<CommunityThreadCardProps> = ({ thread
       </div>
 
       {/* Footer Actions & Stats */}
-      <div className="pt-3.5 border-t border-border/70 flex items-center justify-between text-xs text-ink-muted">
+      <div className="relative z-20 pt-3.5 border-t border-border/70 flex items-center justify-between text-xs text-ink-muted">
         <div className="flex items-center gap-3">
           <button
             type="button"

@@ -676,7 +676,7 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
               {TOP_DOCTORS.map((doc) => (
                 <div
                   key={doc.id}
-                  className="w-[260px] md:w-[280px] shrink-0 group flex flex-col bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden relative"
+                  className="w-[260px] md:w-[280px] shrink-0 group flex flex-col bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden relative cursor-pointer"
                 >
                   {/* Akeezo Theme Top Doctor Badge Overlay */}
                   <div className="absolute z-10 right-3.5 top-3.5 drop-shadow-md">
@@ -686,7 +686,7 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                   {/* Wishlist Button */}
                   <button
                     onClick={(e) => toggleWishlist(doc.id, e)}
-                    className="absolute z-10 left-3.5 top-3.5 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm border border-gray-200 flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-white transition-colors cursor-pointer shadow-xs"
+                    className="absolute z-20 left-3.5 top-3.5 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm border border-gray-200 flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-white transition-colors cursor-pointer shadow-xs"
                     aria-label="Add to wishlist"
                   >
                     <Heart
@@ -737,15 +737,20 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
 
                     <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
                       <button
-                        onClick={() => handleOpenModal(doc)}
-                        className="text-xs font-semibold text-brand-orange hover:text-brand-orange-hover flex items-center gap-1 transition-colors cursor-pointer"
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleOpenModal(doc);
+                        }}
+                        className="relative z-20 text-xs font-semibold text-brand-orange hover:text-brand-orange-hover flex items-center gap-1 transition-colors cursor-pointer"
                       >
                         <span>Consult</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                       <a
                         href={doc.href}
-                        className="text-xs font-medium text-gray-500 hover:text-black flex items-center gap-1 transition-colors"
+                        className="text-xs font-medium text-gray-500 hover:text-black flex items-center gap-1 transition-colors after:absolute after:inset-0 after:z-[15]"
                       >
                         <span>View Profile</span>
                         <ChevronRight className="w-3.5 h-3.5" />
@@ -863,7 +868,7 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
               {RECENTLY_VIEWED_DOCTORS.map((doc) => (
                 <div
                   key={`recent-${doc.id}`}
-                  className="bg-white rounded-2xl border border-gray-200 p-4 shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+                  className="relative cursor-pointer group bg-white rounded-2xl border border-gray-200 p-4 shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
                 >
                   <div className="flex gap-3">
                     <img
@@ -893,7 +898,7 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                     </span>
                     <a
                       href={doc.href}
-                      className="text-xs font-semibold text-brand-orange hover:text-brand-orange-hover flex items-center gap-1"
+                      className="text-xs font-semibold text-brand-orange hover:text-brand-orange-hover flex items-center gap-1 after:absolute after:inset-0 after:z-10"
                     >
                       <span>View Profile</span>
                       <ChevronRight className="w-3.5 h-3.5" />
@@ -948,7 +953,7 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                 {filteredDoctors.map((doc) => (
                   <div
                     key={doc.id}
-                    className="group bg-white rounded-2xl border border-gray-200 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between overflow-hidden relative"
+                    className="group bg-white rounded-2xl border border-gray-200 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between overflow-hidden relative cursor-pointer"
                   >
                     {/* Akeezo Theme Top Doctor Badge */}
                     <div className="absolute z-10 right-3 top-3 drop-shadow-md">
@@ -958,7 +963,7 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                     {/* Wishlist Button */}
                     <button
                       onClick={(e) => toggleWishlist(doc.id, e)}
-                      className="absolute z-10 left-3 top-3 w-7 h-7 rounded-full bg-white/90 backdrop-blur-sm border border-gray-200 flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-white transition-colors cursor-pointer shadow-xs"
+                      className="absolute z-20 left-3 top-3 w-7 h-7 rounded-full bg-white/90 backdrop-blur-sm border border-gray-200 flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-white transition-colors cursor-pointer shadow-xs"
                       aria-label="Add to wishlist"
                     >
                       <Heart
@@ -1024,15 +1029,20 @@ export function DoctorsTemplate({ data }: DoctorsTemplateProps) {
                       {/* Card Actions */}
                       <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
                         <button
-                          onClick={() => handleOpenModal(doc)}
-                          className="text-xs font-semibold text-brand-orange hover:text-brand-orange-hover flex items-center gap-1 cursor-pointer"
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleOpenModal(doc);
+                          }}
+                          className="relative z-20 text-xs font-semibold text-brand-orange hover:text-brand-orange-hover flex items-center gap-1 cursor-pointer"
                         >
                           <span>Consult</span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </button>
                         <a
                           href={doc.href}
-                          className="text-xs font-medium text-gray-500 hover:text-black flex items-center gap-1"
+                          className="text-xs font-medium text-gray-500 hover:text-black flex items-center gap-1 after:absolute after:inset-0 after:z-[15]"
                         >
                           <span>Profile</span>
                           <ChevronRight className="w-3.5 h-3.5" />

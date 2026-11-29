@@ -714,7 +714,7 @@ export const HomeTemplate: React.FC<HomeTemplateProps> = ({ data }) => {
             ).map((dest: any, idx: number) => (
               <div
                 key={dest.country || idx}
-                className="group relative overflow-hidden rounded-[20px] border border-border bg-white shadow-xs hover:shadow-md transition-all duration-300 flex flex-col"
+                className="group relative cursor-pointer overflow-hidden rounded-[20px] border border-border bg-white shadow-xs hover:shadow-md transition-all duration-300 flex flex-col"
               >
                 <div className="h-44 w-full overflow-hidden bg-surface-muted relative">
                   <img
@@ -733,13 +733,18 @@ export const HomeTemplate: React.FC<HomeTemplateProps> = ({ data }) => {
                 </div>
                 <div className="p-5 flex-1 flex flex-col justify-between">
                   <div>
-                    <h3 className="text-lg font-bold text-ink">{dest.country}</h3>
+                    <h3 className="text-lg font-bold text-ink group-hover:text-action transition-colors">{dest.country}</h3>
                     <p className="text-xs text-ink-muted mt-1">{dest.cityHighlights || "Major healthcare hubs"}</p>
                     <p className="text-xs text-ink-muted/80 mt-2 line-clamp-2">{dest.tagline || "Accredited surgical centers and specialists."}</p>
                   </div>
                   <div className="mt-4 pt-3 border-t border-border flex items-center justify-between text-xs">
                     <span className="font-semibold text-action">{dest.hospitalCount || 25}+ Partner Hospitals</span>
-                    <a href="/hospitals" className="font-bold text-brand-orange hover:underline">Explore &rarr;</a>
+                    <a
+                      href={dest.slug ? `/destinations/${dest.slug}` : `/destinations/${(dest.country || "").toLowerCase().trim().replace(/\s+/g, "-")}`}
+                      className="font-bold text-brand-orange hover:underline after:absolute after:inset-0 after:z-10"
+                    >
+                      Explore &rarr;
+                    </a>
                   </div>
                 </div>
               </div>
