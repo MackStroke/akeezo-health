@@ -343,7 +343,6 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
           subtitle={dest.cityHighlights || dest.tagline}
           image={dest.image || "/images/destination-placeholder.svg"}
           fallbackImage="/images/destination-placeholder.svg"
-          imageHeightClass="h-[260px]"
           imageElement={
             <img
               draggable={false}
@@ -667,7 +666,7 @@ export const DestinationsTemplate: React.FC<DestinationsTemplateProps> = ({ data
                   SECTION 3: PROMOTIONAL FREE CONSULTATION BANNER
                   ------------------------------------------------------------- */}
               <div className="px-4 md:px-10 space-y-12 md:space-y-16">
-                <div className="group flex flex-col lg:flex-row lg:items-stretch gap-6 lg:gap-8 relative overflow-hidden bg-surface-muted p-6 md:p-12 rounded-3xl border border-gray-100 shadow-xs">
+                <div className="group flex flex-col lg:flex-row lg:items-stretch gap-6 lg:gap-8 relative overflow-hidden p-6 md:p-12 rounded-3xl border border-gray-100 shadow-xs">
                   <div className="order-1 flex flex-col items-center text-center lg:w-[45%] lg:items-start lg:justify-between lg:text-left">
                     <div className="flex flex-col items-center lg:items-start">
                       <div className="inline-flex items-center gap-2 rounded-full bg-surface-teal border border-border-teal px-3 py-1 text-xs font-bold text-action mb-4 shadow-2xs">
